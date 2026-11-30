@@ -53,7 +53,7 @@ H.ST = {active:'근무', leave:'휴직', left:'퇴사'};
 H.ST_PRT = {active:'근무', leave:'휴업', left:'계약종료'};   // 도급(파트너)은 휴업·계약종료로 표기
 H.STL = s => (s && s.team === 'PRT') ? H.ST_PRT : H.ST;
 H.stPill = (s, team) => { const L = team === 'PRT' ? H.ST_PRT : H.ST; return s === 'leave' ? `<span class="pill p-leave">${L.leave}</span>` : s === 'left' ? `<span class="pill p-mute">${L.left}</span>` : '<span class="pill p-ok">근무</span>'; };
-H.PT = {none:'공제 없음', freelance33:'3.3%', daily:'일용직', salary:'급여', contract:'도급', fixed:'월정액 (3.3%)'};
+H.PT = {none:'공제 없음', freelance33:'3.3%', daily:'일용직', salary:'급여', contract:'도급', fixed:'월정액 (지출증빙)'};
 // 1130 월정액(도급식 고정 지급): 현장 인건비는 0 · 경영에서 한 달 한 번 고정 지급으로 빠짐
 H.isFixed = sid => { const s = (H.S.staffAll || H.S.staff || []).find(x => x.id === sid); return !!s && s.pay_type === 'fixed'; };
 H.fixedAmt = (sid, ym) => { const v = (((H.S.settings||{}).fixed_pay)||{})[sid]; if (v == null) return 0; if (typeof v === 'number') return v;
@@ -126,7 +126,7 @@ H.payNotify = async (staffId, amount, onDate, label) => {
 };
 H.deduct = (type, amount, days) => {
   amount = +amount||0;
-  if (type === 'freelance33' || type === 'fixed') return Math.floor(amount * 0.033 / 10) * 10;
+  if (type === 'freelance33') return Math.floor(amount * 0.033 / 10) * 10;   // 1130 월정액(fixed)은 지출증빙이라 공제 없음
   if (type === 'daily') { // 일용근로: 하루 15만원 넘는 부분 × 6% × (1-55%) × 1.1 (지방세 포함)
     const perDay = days ? amount / days : amount; const tax = Math.max(0, perDay - 150000) * 0.06 * 0.45 * 1.1;
     const t = Math.floor(tax * (days||1) / 10) * 10; return t < 1000 * (days||1) ? 0 : t; }
