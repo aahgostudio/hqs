@@ -224,13 +224,13 @@ H.render = async () => {
   document.body.dataset.tab = k;
   document.title = `${S.owner ? 'HQ' : 'HQS'} · ${v.label} · 어닝플레이스`;
   // 1125d 대표: 매장 탭(어닝플레이스·리츠종합클린·리츠부동산·아고스튜디오) + 매장 메뉴 / 관리자: 예전 그대로
-  const ob = S.owner && H.ownerBar ? H.ownerBar(k) : null;
+  const ob = S.owner && H.ownerBar ? H.ownerBar(k) : (!S.owner && H.mgrBar ? H.mgrBar(k, ORDER.filter(x => H.views[x] && !H.views[x].owner)) : null);   // 1130 관리자: [리츠종합클린 | 레이블]
   const tabs = ob ? ob.html : ORDER.filter(x => H.views[x] && (!H.views[x].owner || S.owner))
     .map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${H.views[x].label}</a>`).join('');
   const shell = `<header class="top${ob ? ' own' : ''}"><div class="topin">
-      ${ob ? `<a class="brand" href="#hqhome" data-a="storeGo" data-k="ep" title="본사 홈" style="text-decoration:none;color:inherit"><span class="opl">O</span><div><b>오피니</b><small>오피니 빌리지 · 어닝플레이스</small></div></a>`
+      ${ob && S.owner ? `<a class="brand" href="#hqhome" data-a="storeGo" data-k="ep" title="본사 홈" style="text-decoration:none;color:inherit"><span class="opl">O</span><div><b>오피니</b><small>오피니 빌리지 · 어닝플레이스</small></div></a>`
         : `<a class="brand" href="#home" title="본사 홈" style="text-decoration:none;color:inherit"><img class="logo" src="../logo.svg" alt=""><div><b>어닝플레이스 ${S.owner ? 'HQ' : 'HQS'}</b><small>${S.owner ? '대표 · 본사 홈' : '본사일정관리팀'}</small></div></a>
-      <nav class="tabs" aria-label="메뉴">${tabs}</nav>`}
+      ${ob ? '' : `<nav class="tabs" aria-label="메뉴">${tabs}</nav>`}`}
       <div class="me">${S.isOwner ? `<button class="mode ${S.owner?'owner':'mgr'}" data-a="modeSwap" title="${S.owner?'눌러서 관리자(HQS) 화면 보기':'눌러서 대표 화면으로 돌아가기'}" style="border:0;cursor:pointer">${S.owner?'대표 모드 ⇄':'관리자 모드 · 미리보기 ⇄'}</button>` : `<span class="mode mgr">관리자 모드</span>`}${H.attChip ? H.attChip() : ''}${H.bossChip()}<span style="color:var(--sub)">${H.esc(S.name||'')}</span><button class="btn ghost sm" data-a="logout">로그아웃</button></div>
     </div>${ob ? ob.html : ''}</header><main class="wrap" id="main"><div class="spin"></div></main><button class="fab" data-a="quickAdd" aria-label="올리기">＋</button>`;
   if (!document.querySelector('header.top') || H._lastShell !== tabs + S.owner) { $('#app').innerHTML = shell; H._lastShell = tabs + S.owner; }
