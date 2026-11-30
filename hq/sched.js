@@ -233,7 +233,7 @@ function jobCard(j){
   const seen = a => a.seen_at && new Date(a.seen_at) >= new Date(j.changed_at);
   const active = j.status!=='done' && j.status!=='cancelled';
   const bossChip = boss ? `<span class="who ok">✓ ${esc(H.S.owner ? (H.S.name||'대표') : '대표님')}${active?`<button class="x" data-a="bossOn" data-j="${j.id}" aria-label="배정 빼기">✕</button>`:''}</span>` : '';   // 대표님도 직원처럼
-  const people = bossChip + ap.map(a => `<span class="who ok ${seen(a)?'':'unseen'}" title="${seen(a)?'확인함 '+H.ago(a.seen_at):'아직 안 봤어요'}">${seen(a)?'✓':'!'} ${esc(H.P(a.staff_id).name)}${active?`<button class="x" data-a="unassign" data-j="${j.id}" data-s="${a.staff_id}" aria-label="배정 빼기">✕</button>`:''}</span>`).join('')
+  const people = bossChip + ap.map(a => `<span class="who ok ${seen(a)?'':'unseen'}" title="${seen(a)?'확인함 '+H.ago(a.seen_at):'아직 안 봤어요'}">${seen(a)?'✓':'!'} ${esc(H.P(a.staff_id).name)}${j.status!=='cancelled'?`<button class="x" data-a="unassign" data-j="${j.id}" data-s="${a.staff_id}" aria-label="배정 빼기">✕</button>`:''}</span>`).join('')
     + wait.map(a => `<span class="who wait">${esc(H.P(a.staff_id).name)} 신청<button data-a="approve" data-j="${j.id}" data-s="${a.staff_id}">승인</button><button class="no" data-a="reject" data-j="${j.id}" data-s="${a.staff_id}">거절</button></span>`).join('')
     + hp.map(x => `<span class="who ext" title="외부지원${x.src?' · '+esc(x.src):''}">외부 · ${esc(x.name)}${j.status!=='cancelled'?`<button class="x" data-a="helperDel" data-j="${j.id}" data-h="${x.id}" aria-label="외부지원 빼기">✕</button>`:''}</span>`).join('')
     + (j.status!=='cancelled' && j.status!=='quote' ? `<button class="btn ghost sm" data-a="assign" data-j="${j.id}">+ 직접 배정</button>` : '')
@@ -347,7 +347,8 @@ H.ACT.approve = async el => { const j = J(el.dataset.j), sid = el.dataset.s;
   if (n >= j.headcount) await H.q(sb.from('jobs').update({status:'full'}).eq('id', j.id));
   H.toast(`${H.P(sid).name}님 확정 · 카톡으로 알려주세요`); H.refresh(); };
 H.ACT.reject = async el => { await H.q(sb.from('assignments').update({status:'rejected', decided_at:new Date().toISOString()}).match({job_id:+el.dataset.j, staff_id:el.dataset.s})); H.toast('거절했어요'); H.refresh(); };
-H.ACT.unassign = async el => { const sid = el.dataset.s; if (!confirm(`${H.P(sid).name}님을 이 일정에서 뺄까요?`)) return;
+H.ACT.unassign = async el => { const sid = el.dataset.s, jd = J(el.dataset.j), done = jd && jd.status === 'done';   // 1130 마감된 일정도 뺄 수 있게
+  if (!confirm(`${H.P(sid).name}님을 이 일정에서 뺄까요?${done ? '\n(마감된 일정이라 정산·지급액에서도 빠져요)' : ''}`)) return;
   await H.q(sb.from('assignments').update({status:'cancelled', decided_at:new Date().toISOString()}).match({job_id:+el.dataset.j, staff_id:sid}));
   const jj = J(el.dataset.j); if (!jj || H.crewN(jj) - 1 < jj.headcount) await sb.from('jobs').update({status:'open'}).eq('id', +el.dataset.j).eq('status','full'); H.refresh(); };
 
