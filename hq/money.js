@@ -30,6 +30,7 @@ H.view('money', {label:'경영', owner:true,
         <div><span>− 부동산 배분</span><b style="font-size:20px">${won(R.shareTot)}</b></div>
         <div><span>− 외주 · 매입</span><b style="font-size:20px">${won(R.puTot)}</b></div>
         <div><span>− 운영비</span><b style="font-size:20px">${won(R.exTot)}</b></div>
+        ${R.fixedTot ? `<div><span>− 월정액 <small style="opacity:.75">${R.fixedRows.filter(x=>x.amt).map(x=>esc(x.s.name)).join('·')}</small></span><b style="font-size:20px">${won(R.fixedTot)}</b></div>` : ''}
         <div><span>미수금</span><b style="font-size:20px;color:#FCA5A5">${won(R.unpaid)}</b></div>
         <div class="net"><span>순수익 <small style="opacity:.75">확정 · 예약금은 받은 날 · 현장은 끝난 날 기준 (정산 탭과 같은 기준)</small></span><b>${won(R.netDone)}</b>${R.bossN ? `<small style="display:block;opacity:.85;margin-top:2px">그중 대표님 현장 몫 ${won(R.bossDone)} (${R.bossN}현장) · 빼면 ${won(R.netDone - R.bossDone)}</small>` : ''}${R.planN ? `<small style="display:block;opacity:.8;margin-top:2px">이 달 일정 다 끝나면 예상 ${won(R.net)}</small>` : ''}</div>
       </div></section>
@@ -58,8 +59,8 @@ H.view('money', {label:'경영', owner:true,
         ${[['OPS','직영'],['SPT','지원'],['PRT','지원 온 도급']].map(([tm,l])=>{ const rows = (H.S.staff||[]).filter(s=>s.team===tm && s.status!=='left').map(s => R.payBy[s.id] ? Object.assign(R.payBy[s.id], {ded: R.payBy[s.id].ded ?? H.deduct(s.pay_type, R.payBy[s.id].gross, R.payBy[s.id].n)}) : {s, n:0, gross:0, extra:0, ded:0, paid:false, items:[]}).filter(p => tm !== 'PRT' || p.n); if (!rows.length) return '';
           return `<tr class="grp"><td colspan="7">${l}</td></tr>` + rows.map(p=>`<tr><td><button class="st-name" data-a="payDetail" data-s="${p.s.id}"><b>${esc(p.s.name)}</b></button> <span class="note">${esc(p.s.role||'')}</span>${p.s.status==='leave'?` <span class="pill p-leave">${H.STL(p.s).leave}</span>`:''}</td>
             <td><select class="in sm" data-c="payType" data-s="${p.s.id}">${Object.entries(H.PT).map(([k,v])=>`<option value="${k}" ${p.s.pay_type===k?'selected':''}>${v}</option>`).join('')}</select></td>
-            <td class="num">${p.n}</td><td class="num">${won(p.gross)}${p.extra?`<div class="note">추가수당 ${won(p.extra)}</div>`:''}</td><td class="num">${p.s.pay_type==='salary'?'<span class="note">급여에서</span>':won(p.ded)}</td><td class="num"><b>${won(p.gross-p.ded)}</b>${H.payHtml?H.payHtml(p.s.id, p.gross-p.ded):''}${H.acctHtml?H.acctHtml(p.s.id):''}</td>
-            <td>${!p.n?'<span class="note">-</span>':p.paid?'<span class="pill p-ok">지급 완료</span>':`<button class="btn sm" data-a="payDone" data-s="${p.s.id}">지급 완료로</button>`}</td></tr>`).join(''); }).join('') || '<tr><td colspan="7" class="empty">이 달 지급액이 들어간 현장이 없어요</td></tr>'}
+            <td class="num">${p.n}</td><td class="num">${won(p.gross)}${p.extra?`<div class="note">추가수당 ${won(p.extra)}</div>`:''}</td><td class="num">${p.s.pay_type==='fixed'?`<input class="in sm" type="number" step="10000" data-c="fixedAmt" data-s="${p.s.id}" value="${H.fixedAmt(p.s.id, MYM())||''}" placeholder="월정액" style="width:112px"><div class="note">월정액 · 3.3% ${won(H.deduct('fixed', H.fixedAmt(p.s.id, MYM())))}</div>`:p.s.pay_type==='salary'?'<span class="note">급여에서</span>':won(p.ded)}</td><td class="num"><b>${won(p.s.pay_type==='fixed' ? H.fixedAmt(p.s.id, MYM()) - H.deduct('fixed', H.fixedAmt(p.s.id, MYM())) : p.gross-p.ded)}</b>${H.payHtml?H.payHtml(p.s.id, p.s.pay_type==='fixed' ? H.fixedAmt(p.s.id, MYM()) - H.deduct('fixed', H.fixedAmt(p.s.id, MYM())) : p.gross-p.ded):''}${H.acctHtml?H.acctHtml(p.s.id):''}</td>
+            <td>${p.s.pay_type==='fixed'?'<span class="note">말일 지급</span>':!p.n?'<span class="note">-</span>':p.paid?'<span class="pill p-ok">지급 완료</span>':`<button class="btn sm" data-a="payDone" data-s="${p.s.id}">지급 완료로</button>`}</td></tr>`).join(''); }).join('') || '<tr><td colspan="7" class="empty">이 달 지급액이 들어간 현장이 없어요</td></tr>'}
         ${R.pay.length?`<tr><td colspan="3"><b>합계</b></td><td class="num"><b>${won(R.labor)}</b></td><td class="num">${won(R.pay.reduce((n,p)=>n+p.ded,0))}</td><td class="num"><b>${won(R.labor-R.pay.reduce((n,p)=>n+p.ded,0))}</b></td><td></td></tr>`:''}
         </tbody></table></div>
         <p class="note">지급 방식: 3.3% / 공제 없음 / 일용직 / 급여 / 도급 · 일용직은 하루 15만원 넘는 부분만 원천징수로 계산 (세무사 확인)</p></section>
@@ -171,7 +172,9 @@ H.calcMonth = () => {
   R.rev = R.cleanRev + R.resRev;
   R.unpaid = jobs.filter(j=>j.job_date<today).reduce((n,j)=>n + (j.balance_amount && !j.collected_at && j.contract_mode!=='A' ? +j.balance_amount : 0) + (+j.deposit_amount && !j.deposit_paid ? +j.deposit_amount : 0), 0)
     + deals.reduce((n,d)=>n+(d.sides||[]).filter(x=>x.paid===false).reduce((a,x)=>a+(+x.amount||0),0),0);
-  R.net = R.rev - R.labor - R.shareTot - R.puTot - R.exTot;   // 이 달 일정 전부 (예정 포함)
+  // 1130 월정액(도급식 고정 지급): 한 달 한 번 빠짐
+  R.fixedRows = (S.staff||[]).filter(x => x.pay_type === 'fixed' && x.status !== 'left').map(x => ({s:x, amt:H.fixedAmt(x.id, MYM())})); R.fixedTot = R.fixedRows.reduce((n,x)=>n+x.amt,0);
+  R.net = R.rev - R.labor - R.shareTot - R.puTot - R.exTot - R.fixedTot;   // 이 달 일정 전부 (예정 포함)
   // 1104Y: 확정 = 작업 끝난 현장 · 받은 부동산 수수료만 — 아직 안 한 현장은 '예정'으로만
   const done = x => x.j.status === 'done' || !!x.j.work_done_at;
   R.doneN = R.cleanJobs.filter(done).length; R.planN = R.cleanJobs.length - R.doneN;
@@ -179,13 +182,17 @@ H.calcMonth = () => {
   R.laborDone = R.cleanJobs.filter(done).reduce((n,x)=>n+x.lab,0);
   R.resRevDone = deals.reduce((n,d)=>n+(d.sides||[]).filter(x=>x.paid!==false).reduce((a,x)=>a+(+x.amount||0),0),0);
   R.revDone = R.cleanRevDone + R.resRevDone;
-  R.netDone = R.revDone - R.laborDone - R.shareTot - R.puTot - R.exTot;
+  R.netDone = R.revDone - R.laborDone - R.shareTot - R.puTot - R.exTot - R.fixedTot;
   const bj = R.cleanJobs.filter(done).filter(x => H.bossShare(x.j) > 0); R.bossN = bj.length; R.bossDone = bj.reduce((n,x)=>n+H.bossShare(x.j),0);
   return R;
 };
 
 H.ACT.monSec = el => { V.money.sec = el.dataset.k; H.render(); };
 H.ACT.monNav = el => { const m = V.money.month; V.money.month = new Date(m.getFullYear(), m.getMonth()+(+el.dataset.n), 1); H._dirty = Date.now(); H.render(); };
+const MYM = () => { const m = V.money.month; return m.getFullYear() + '-' + String(m.getMonth()+1).padStart(2,'0'); };
+H.CHANGE.fixedAmt = async el => { const m = Object.assign({}, (H.S.settings||{}).fixed_pay || {}), old = m[el.dataset.s];
+  m[el.dataset.s] = {amt: +el.value || 0, from: old && old.from ? (old.from < MYM() ? old.from : MYM()) : MYM()};   // 처음 적은 달부터
+  try { await H.q(sb.from('settings').upsert({key:'fixed_pay', value:m})); H.S.settings.fixed_pay = m; H.toast('월정액을 저장했어요'); H.render(); } catch(e){ H.toast('저장 실패 · ' + (e.message||e)); } };
 H.CHANGE.payType = async el => { await H.q(sb.from('staff').update({pay_type: el.value}).eq('id', el.dataset.s)); const s = H.S.staff.find(x=>x.id===el.dataset.s); if (s) s.pay_type = el.value; H.toast('지급 방식을 바꿨어요'); H.render(); };
 H.CHANGE.shareRate = async el => { const v = el.value === '' ? null : +el.value;
   await H.q(sb.from('pay_rules').upsert({staff_id: el.dataset.s, share_rate: v})); const r = (H.S.payRules||[]).find(p=>p.staff_id===el.dataset.s); if (r) r.share_rate = v; else (H.S.payRules = H.S.payRules||[]).push({staff_id:el.dataset.s, share_rate:v}); H.toast('배분율을 저장했어요'); H.render(); };
@@ -237,7 +244,7 @@ H.ACT.monXlsx = async () => {
   if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
   const S = H.S, R = H.calcMonth(), m = V.money.month, wb = XLSX.utils.book_new();
   const add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), name);
-  add('요약', [['항목','금액'],['클린 매출',R.cleanRev],['부동산 매출',R.resRev],['클린 인건비',R.labor],['부동산 배분',R.shareTot],['외주·매입',R.puTot],['운영비',R.exTot],['확정 순수익',R.netDone],['예상 순수익 (예정 포함)',R.net],['미수금',R.unpaid],[],['클린 증빙 발행',R.clean.issued],['클린 증빙 안 함',R.clean.not],['부동산 증빙 발행',R.res.issued],['부동산 증빙 안 함',R.res.not]]);
+  add('요약', [['항목','금액'],['클린 매출',R.cleanRev],['부동산 매출',R.resRev],['클린 인건비',R.labor],['부동산 배분',R.shareTot],['외주·매입',R.puTot],['운영비',R.exTot],['월정액',R.fixedTot],['확정 순수익',R.netDone],['예상 순수익 (예정 포함)',R.net],['미수금',R.unpaid],[],['클린 증빙 발행',R.clean.issued],['클린 증빙 안 함',R.clean.not],['부동산 증빙 발행',R.res.issued],['부동산 증빙 안 함',R.res.not]]);
   const cl = [['날짜','현장','계약금액','도급','예약금','예약금 결제','예약금 증빙','예약금 발행','잔금','잔금 결제','잔금 증빙','잔금 발행','추가금','추가금 내역','본사 매출','인건비','외주']];
   R.cleanJobs.forEach(({j,rev,lab,pu}) => cl.push([j.job_date, j.title, j.total_amount||0, j.contract_mode||'', j.deposit_amount||0, j.deposit_how||'', j.deposit_proof||'', j.deposit_issued?'O':'', j.balance_amount||0, j.balance_how||'', j.balance_proof||'', j.balance_issued?'O':'', H.extrasSum(j), (j.extras||[]).map(x=>`${x.name} ${x.amount}${x.issued?'(발행)':''}`).join(', '), rev, lab, pu]));
   add('클린 매출', cl);

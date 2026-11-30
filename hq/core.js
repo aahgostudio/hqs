@@ -53,7 +53,11 @@ H.ST = {active:'근무', leave:'휴직', left:'퇴사'};
 H.ST_PRT = {active:'근무', leave:'휴업', left:'계약종료'};   // 도급(파트너)은 휴업·계약종료로 표기
 H.STL = s => (s && s.team === 'PRT') ? H.ST_PRT : H.ST;
 H.stPill = (s, team) => { const L = team === 'PRT' ? H.ST_PRT : H.ST; return s === 'leave' ? `<span class="pill p-leave">${L.leave}</span>` : s === 'left' ? `<span class="pill p-mute">${L.left}</span>` : '<span class="pill p-ok">근무</span>'; };
-H.PT = {none:'공제 없음', freelance33:'3.3%', daily:'일용직', salary:'급여', contract:'도급'};
+H.PT = {none:'공제 없음', freelance33:'3.3%', daily:'일용직', salary:'급여', contract:'도급', fixed:'월정액 (3.3%)'};
+// 1130 월정액(도급식 고정 지급): 현장 인건비는 0 · 경영에서 한 달 한 번 고정 지급으로 빠짐
+H.isFixed = sid => { const s = (H.S.staffAll || H.S.staff || []).find(x => x.id === sid); return !!s && s.pay_type === 'fixed'; };
+H.fixedAmt = (sid, ym) => { const v = (((H.S.settings||{}).fixed_pay)||{})[sid]; if (v == null) return 0; if (typeof v === 'number') return v;
+  return ym && v.from && ym < v.from ? 0 : +v.amt || 0; };   // {amt, from:'YYYY-MM'} — from 달부터 빠짐
 H.PROOF = ['세금계산서','현금영수증','카드','플랫폼','없음','발행안함'];   // 발행안함 = 현금영수증 대상인데 안 하기로 한 것
 H.HOW = ['계좌이체','카드','현금','플랫폼'];
 
@@ -78,7 +82,7 @@ H.isPrt = sid => H.P(sid).team === 'PRT';
 // 도급 사장님이 확정되면 그 팀이 인원을 다 데려오니 자리 다 찬 걸로 (v30)
 H.prtOn = j => H.isPartner(j) && (j.assignments||[]).some(a => a.status === 'approved' && H.isPrt(a.staff_id));   // 도급 현장일 때만 — 우리 직영 현장에 도급 사장님이 '지원'으로 오면 일반 인원으로 셈
 H.crewN = j => H.prtOn(j) ? Math.max(j.headcount||0, 1) : (j.assignments||[]).filter(a => a.status === 'approved').length + (j.boss_on && !H.S.needV4 ? 1 : 0) + H.helpers(j).length;
-H.jobLabor = j => (j.assignments||[]).filter(a => a.status === 'approved').reduce((n,a) => n + (+a.pay_amount||0) + (+a.extra_amount||0), 0)
+H.jobLabor = j => (j.assignments||[]).filter(a => a.status === 'approved' && !H.isFixed(a.staff_id)).reduce((n,a) => n + (+a.pay_amount||0) + (+a.extra_amount||0), 0)
   + H.helpers(j).reduce((n,x) => n + (+x.pay||0) + (+x.extra||0), 0);
 // 1107: 대표님이 직접 뛴 현장의 대표님 몫 = 잔금 − 그 현장 직원 지급액 (예약금은 회사 몫)
 H.bossShare = j => { if (!j || !j.boss_on || H.prtOnly(j) || ['cancelled','quote'].includes(j.status)) return 0;
@@ -122,7 +126,7 @@ H.payNotify = async (staffId, amount, onDate, label) => {
 };
 H.deduct = (type, amount, days) => {
   amount = +amount||0;
-  if (type === 'freelance33') return Math.floor(amount * 0.033 / 10) * 10;
+  if (type === 'freelance33' || type === 'fixed') return Math.floor(amount * 0.033 / 10) * 10;
   if (type === 'daily') { // 일용근로: 하루 15만원 넘는 부분 × 6% × (1-55%) × 1.1 (지방세 포함)
     const perDay = days ? amount / days : amount; const tax = Math.max(0, perDay - 150000) * 0.06 * 0.45 * 1.1;
     const t = Math.floor(tax * (days||1) / 10) * 10; return t < 1000 * (days||1) ? 0 : t; }

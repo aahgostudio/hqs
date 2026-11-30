@@ -8,7 +8,7 @@ const ROLE_LV = {'교육생':'교육생', '팀원':'가정청소 팀원 (일반)
 const P = {d: null, jobs: [], pays: [], open: {}, mOff: 0, mJobs: [], mOpen: {}}; H._payState = P;
 const levelPay = () => Object.assign({}, LEVEL_PAY_DEF, (H.S.settings||{}).level_pay || {});
 const lvOf = s => (((H.S.settings||{}).staff_hr||{})[s.id]||{}).level || ROLE_LV[s.role] || '';
-const baseOf = (s, a) => a.pay_amount != null ? +a.pay_amount : (levelPay()[lvOf(s)] || 0);
+const baseOf = (s, a) => s && s.pay_type === 'fixed' ? 0 : a.pay_amount != null ? +a.pay_amount : (levelPay()[lvOf(s)] || 0);   // 1130 월정액은 현장마다 0
 const md = d => `${+d.slice(5,7)}/${+d.slice(8,10)}`;
 const nick = s => s.name.length >= 3 ? s.name.slice(1) : s.name;
 
@@ -101,7 +101,8 @@ function meCard(wait){
   return `<div class="mec"><div class="mh"><span>내 수익 <small style="font-size:10.5px;opacity:.7">· 돈 받은 날 기준</small></span><small class="${wait.length ? 'w' : ''}">${wait.length ? '잔금 수금 대기 ' + wait.length : '잔금 수금 완료 ✓'}</small></div>
     <div class="mt"><button data-a="pyMeTab" data-t="day" aria-pressed="${tab==='day'}">오늘</button><button data-a="pyMeTab" data-t="mon" aria-pressed="${tab==='mon'}">이번 달</button></div>
     <div class="mv">${neg(dep + site)}<small>${sub}</small></div>
-    ${vatBox(vat, dep + site)}
+    ${vatBox(vat, dep + site)}${(() => { if (tab !== 'mon') return ''; const fx = (H.S.staff||[]).filter(x => x.pay_type === 'fixed' && x.status !== 'left'), ym = H.ymd(H.today()).slice(0,7), amt = fx.reduce((n,x)=>n+H.fixedAmt(x.id, ym),0);   // 1130 월정액
+      return amt ? `<div class="vt"><span>👤 월정액 <small>(${fx.map(x=>esc(x.name)).join('·')} · 말일 지급)</small></span><b>−${won(amt)}</b></div><div class="vk">월정액까지 빼면 <b>${won(dep + site - vat - amt)}</b></div>` : ''; })()}
     <div class="m3"><div><b>${won(dep)}</b>예약금 ${depN}건</div><div>${neg(site)}현장 ${siteN}곳</div><div>${neg(star)}★ 내가 간 곳 ${starN}곳</div></div>
     ${extra}</div>`;
 }
