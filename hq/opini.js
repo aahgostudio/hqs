@@ -7,9 +7,9 @@ const {esc} = H;
 H.STAGES = [[1,'팝업'],[2,'부스'],[3,'샵'],[5,'스토어'],[10,'라운지'],[30,'센터'],[50,'타워'],[100,'랜드마크']];
 H.stageOf = n => { let r = '팝업'; for (const [m, nm] of H.STAGES) if (n >= m) r = nm; return r; };
 H.STORES = [
-  {k:'ep',   name:'어닝플레이스', icon:'🏢', fixed:'랜드마크', color:'#1B2240', views:['hqhome','impact','money','staff'],
-   lab:{hqhome:'본사 홈', impact:'효과 기록판', money:'경영 (전체 돈)', staff:'직원 (전체)'}},
-  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','chat','pay','team','ops','promo','impact'],
+  {k:'ep',   name:'어닝플레이스', icon:'🏢', fixed:'랜드마크', color:'#1B2240', views:['hqhome','chat','impact','money','staff'],   // 1130 대화는 회사 전체 탭으로 (청소·부동산 방이 섞여 있어서)
+   lab:{hqhome:'본사 홈', chat:'💬 대화', impact:'효과 기록판', money:'경영 (전체 돈)', staff:'직원 (전체)'}},
+  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','ops','promo','impact'],
    lab:{home:'홈', impact:'리츠 효과'}},
   {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty'], lab:{realty:'홈'}},
   {k:'ago',  name:'아고스튜디오', no:3, grp:'AGO', color:'#1F4D3A', views:['ago','select'], lab:{ago:'홈', select:'셀렉트'}}
@@ -30,9 +30,9 @@ H.ACT.storeGo = el => { const st = H.STORES.find(s => s.k === el.dataset.k); if 
 H.ownerBar = k => {
   const cur = H.storeOfView(k);
   try { localStorage.setItem('hq_store', cur.k); } catch(_){}
-  const tabs = H.STORES.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? st.icon + ' ' : `<i></i>`}${esc(st.name)}<small>${H.storeStage(st)}</small></button>`).join('')
+  const tabs = H.STORES.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? st.icon + ' ' : `<i></i>`}${esc(st.name)}<small>${H.storeStage(st)}</small>${st.views.includes('chat') && st.k !== cur.k && H.S.chatUnread ? `<b class="stbd">${H.S.chatUnread}</b>` : ''}</button>`).join('')
     + `<button class="stp add" data-a="opiJoin">＋ 협력사</button>`;
-  const sub = cur.views.filter(x => H.views[x]).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}</a>`).join('');
+  const sub = cur.views.filter(x => H.views[x]).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="매장 메뉴">${sub}</nav>`};
 };
 H.ACT.opiJoin = () => H.open(`<h3>협력사 입점</h3><p class="note" style="line-height:1.7">외부 사장님이 입점하면 여기에 탭이 하나 더 생겨요.<br>첫 협력사는 도급팀 4주 시범으로 시작할 예정이에요 (로드맵 4단계).</p><div class="sacts"><button class="btn" data-a="close">확인</button></div>`);
@@ -60,7 +60,7 @@ H.view('hqhome', {label:'본사 홈', owner:true,
     return `<section class="ophero"><div class="hl"><span class="chip">오피니 빌리지</span><span class="chip">🏙 어닝플레이스 · 랜드마크 단계</span>
         <h1>어닝 빌리지</h1><p>입점하면 '내 오피니'가 생겨요 — 팝업에서 시작해 랜드마크까지<br>일정 · 직원 · 고객 · 정산을 한 곳에서</p>
         <div class="kp"><div><b>${ins.length}</b><small>인샵</small></div><div><b>0 / 5</b><small>협력사 입점</small></div><div><b>${ppl}</b><small>빌리지 사람</small></div><div><b>${S.opJobs ?? '–'}</b><small>이번 달 현장</small></div></div></div>
-        <div class="hr" style="background-image:url(img/village.jpg?v=1130i)"><span>오피니 빌리지 (구상도)</span></div></section>
+        <div class="hr" style="background-image:url(img/village.jpg?v=1130j)"><span>오피니 빌리지 (구상도)</span></div></section>
       <section class="box oprm"><div class="bh"><h3>🗺 오피니 로드맵</h3><span class="note">지금 ${step}단계</span></div>
         <div class="steps">${ROAD.map(([t, s], i) => `<div class="st ${i+1 < step ? 'd' : i+1 === step ? 'n' : ''}"><i>${i+1 < step ? '✓' : i+1}</i><b>${t}</b><small>${s}</small></div>`).join('')}</div></section>
       <div class="oph"><b>🏙 어닝플레이스 인샵 · 협력사</b><small>누르면 그 매장으로 들어가요</small></div>
@@ -200,3 +200,11 @@ H.ACT.opsSave = async () => { const cur = sInfo(O.k), v = Object.assign({}, cur,
 const homeRender2 = H.views.home.render;
 H.views.home.render = function(){ const html = homeRender2.call(this); return H.S.owner && H.storeHead ? H.storeHead('ritz') + html : html; };
 })(window.HQ);
+
+/* 1130 대화가 어닝플레이스 탭으로 옮겨가서, 다른 탭에 있을 때도 안 읽은 수를 탭에 표시 (2분마다 · 화면 다시 그리지 않고 숫자만) */
+(function(H){ const paint = () => { const b = document.querySelector('.stp[data-k="ep"]'); if (!b || b.classList.contains('on')) return;
+    let x = b.querySelector('.stbd'); const n = H.S.chatUnread || 0;
+    if (!n) { if (x) x.remove(); return; } if (!x) { x = document.createElement('b'); x.className = 'stbd'; b.appendChild(x); } x.textContent = n; };
+  const tick = async () => { if (!H.S.owner || document.hidden || H.cur() === 'chat') return;
+    try { const {data} = await H.sb.rpc('chat_admin_home'); if (data && data.rooms) { H.S.chatUnread = data.rooms.reduce((a,r) => a + (r.closed ? 0 : r.unread||0), 0); paint(); } } catch(_){} };
+  setTimeout(tick, 4000); setInterval(tick, 120000); })(window.HQ);
