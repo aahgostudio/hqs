@@ -249,6 +249,7 @@ function poll(){ clearTimeout(C.t); C.act = Date.now();
     if (H.cur() === 'chat') C.t = setTimeout(go, !C.cur ? 15000 : Date.now() - C.act < 60000 ? 3000 : 5000); };   // 목록만 볼 땐 15초마다
   C.t = setTimeout(go, 3000); }
 document.addEventListener('input', e => { if (e.target && e.target.id === 'chT') C.act = Date.now(); });
+if (window.EPKit && EPKit.live) EPKit.live(() => { if (document.hidden) return; if (H.cur() === 'chat') { C.act = Date.now(); C.hk = 4; tick(); } });   // 1130 실시간: 새 글 오면 바로
 document.addEventListener('visibilitychange', () => { if (!document.hidden) C.act = Date.now(); });
 // 지금 이 방 보고 있음 → 서버에 알려서 이 방 새 글은 어닝톡 알림 안 보냄 (SQL v18) · 방 나가거나 화면 내리면 바로 해제
 let hereR, hereT = 0;

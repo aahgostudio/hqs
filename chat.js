@@ -237,7 +237,7 @@
     // 입력줄: 카카오워크식 · @멘션 · 이모지 (PC는 Enter 전송, 폰은 [↑])
     K().drop(w, fs => { if (view === 'room' && room) sendMany(fs); });   // PC: 끌어다 놓기 · 붙여넣기
     K().attach(w.querySelector('.kit-bar'), {members: memList, onSend: send,
-      onMedia: k => pickMedia(fs => sendMany(fs), k === 'album' ? 'alb' : null)});
+      onMedia: k => pickMedia(fs => GK ? trayAdd(fs) : sendMany(fs), k === 'album' ? 'alb' : null)});
     if (editing) { t.value = editing.body || ''; K().sync(t); t.focus(); }
     else if (replying) t.focus();
     bindBox(box);
@@ -384,6 +384,30 @@
   }
 
   // 📷 누르면: 사진 찍기 / 동영상 찍기 / 앨범 — 폰 기본 선택창(카메라 2개+파일)보다 단순하게
+  // 1130 갤럭시 카톡 안 브라우저는 한 번에 한 장만 고를 수 있음 → 고른 사진을 바구니에 모았다가 한 번에 보내기
+  const GK = /Android/i.test(navigator.userAgent) && /KAKAOTALK/i.test(navigator.userAgent);
+  let tray = [];
+  function trayAdd(fs){ tray = tray.concat(fs).slice(0, 30); trayShow(); }
+  function trayShow(){ document.getElementById('mtray')?.remove(); if (!tray.length) return;
+    const d = document.createElement('div'); d.id = 'mtray';
+    d.innerHTML = `<style>#mtray{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+      #mtray .sh{width:100%;max-width:480px;background:#fff;color:#141A2A;border-radius:22px 22px 0 0;padding:16px 14px calc(14px + env(safe-area-inset-bottom));font-family:inherit}
+      #mtray .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px;max-height:40vh;overflow:auto}
+      #mtray .g div{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#EEF1F6}#mtray .g img,#mtray .g video{width:100%;height:100%;object-fit:cover}
+      #mtray .g button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:12px}
+      #mtray .r{display:flex;gap:8px}#mtray .r button{flex:1;border:0;border-radius:14px;padding:13px 6px;font:inherit;font-weight:800;font-size:14px;background:#F1F5F9;color:inherit}
+      #mtray .r .go{background:#2F6FEB;color:#fff;flex:1.3}#mtray .x{display:block;width:100%;margin-top:8px;border:0;background:none;color:#6B7385;font:inherit;padding:8px}</style>
+      <div class="sh"><b style="font-size:16px">📷 사진 ${tray.length}장 골랐어요</b><div style="font-size:12.5px;color:#6B7385;margin-top:2px">한 장씩 더 고른 뒤 한 번에 보내요</div>
+      <div class="g">${tray.map((f, i) => `<div>${/^video/.test(f.type) ? `<video src="${URL.createObjectURL(f)}" muted></video>` : `<img src="${URL.createObjectURL(f)}" alt="">`}<button data-tx="${i}" aria-label="빼기">✕</button></div>`).join('')}</div>
+      <div class="r"><button data-tm="alb">＋ 한 장 더</button><button data-tm="cam">📷 더 찍기</button><button class="go" data-tgo="1">${tray.length}장 보내기</button></div>
+      <button class="x" data-tcan="1">취소</button></div>`;
+    d.addEventListener('click', e => { const b = e.target.closest('button');
+      if (!b) { if (e.target === d) { tray = []; d.remove(); } return; }
+      if (b.dataset.tx) { tray.splice(+b.dataset.tx, 1); return trayShow(); }
+      if (b.dataset.tm) { d.remove(); return pickMedia(trayAdd, b.dataset.tm); }
+      if (b.dataset.tgo) { const fs = tray; tray = []; d.remove(); return sendMany(fs); }
+      if (b.dataset.tcan) { tray = []; d.remove(); } });
+    document.body.appendChild(d); }
   function pickMedia(onFiles, direct){
     const old = document.getElementById('mpick'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'mpick';
@@ -509,6 +533,7 @@
       loadHome().then(() => { const q = new URLSearchParams(location.search).get('chat') || (APP ? 'list' : null); if (q && home && home.on) open(/^\d+$/.test(q) ? +q : null); });
       clearInterval(homeT); homeT = setInterval(() => { if (!document.hidden && view !== 'room') loadHome(); }, 12000);
       // 1130 알림이 오면(서비스워커가 알려줌) 기다리지 않고 바로 새로고침
+      K().live(p => { if (document.hidden) return; bump(); if (view === 'room' && room) { if (!p.room || p.room === room.room.id) refreshRoom(); else loadHome(); } else if (view) loadHome(); });
       if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (!e.data || e.data.t !== 'push') return; bump(); view === 'room' ? refreshRoom() : loadHome(); });
       setInterval(here, 3000); document.addEventListener('visibilitychange', () => here(true)); addEventListener('pagehide', () => here(true));
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { view === 'room' ? refreshRoom() : loadHome(); } });

@@ -349,5 +349,15 @@
   function pinBar(p, canX){ if (!p || !p.id) return '';
     const e = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     return `<div class="kit-pin" data-kitjump="${p.id}"><span>📌</span><div><b>${e(p.name)}</b> ${e(p.body || (p.photo ? '사진' : ''))}</div>${canX ? `<button type="button" data-kitunpin="1" aria-label="고정 해제">✕</button>` : ''}</div>`; }
-  window.EPKit = {thumb, timg, T, RX, reacts, pinBar, snip, quote, replyBar, shrink, pool, seenLine, seenUpto, SEEN_TAG, needPush, pushOn, pushSync, group, grid, kind, isDoc, docMime, docCard, drop, badge, needBadgeOk, badgeOk, viewer, save, bar, attach, sync, text, day, READ, firstUnread, jump};
+  // 1130 실시간 신호: 새 메시지가 저장되면 서버가 'chat' 채널로 {room} 만 보냄 → 받으면 바로 새로고침 (앱 없이 카톡 안에서도)
+  function live(cb){ const C = window.EP_CONFIG || window.CONFIG || {}; const url = (C.SUPABASE_URL || 'https://ldvknvmsnpbporxhnsli.supabase.co').replace(/^http/, 'ws'), key = C.SUPABASE_KEY || 'sb_publishable_7MeTgyPzwzK47RKG-mUapQ_K5ngrTw5';
+    let ws = null, hb = null, ref = 0, wait = 1000, t = null; const send = o => { try { ws && ws.readyState === 1 && ws.send(JSON.stringify(o)); } catch(_) {} };
+    const go = () => { try { ws = new WebSocket(`${url}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`); } catch(_) { return; }
+      ws.onopen = () => { wait = 1000; send({topic:'realtime:chat', event:'phx_join', payload:{config:{broadcast:{self:false}, presence:{key:''}, private:false}}, ref:String(++ref), join_ref:'1'});
+        clearInterval(hb); hb = setInterval(() => send({topic:'phoenix', event:'heartbeat', payload:{}, ref:String(++ref)}), 25000); };
+      ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.event === 'broadcast' && m.payload) { clearTimeout(t); const p = m.payload.payload || {}; t = setTimeout(() => cb(p), 250); } } catch(_) {} };
+      ws.onclose = () => { clearInterval(hb); setTimeout(go, wait = Math.min(wait * 2, 30000)); }; };
+    go(); document.addEventListener('visibilitychange', () => { if (!document.hidden && (!ws || ws.readyState > 1)) { wait = 1000; go(); } }); }
+
+  window.EPKit = {live, thumb, timg, T, RX, reacts, pinBar, snip, quote, replyBar, shrink, pool, seenLine, seenUpto, SEEN_TAG, needPush, pushOn, pushSync, group, grid, kind, isDoc, docMime, docCard, drop, badge, needBadgeOk, badgeOk, viewer, save, bar, attach, sync, text, day, READ, firstUnread, jump};
 })();
