@@ -199,6 +199,7 @@ button.kpi:hover{border-color:var(--accent-2)}
 .scrim{position:fixed;inset:0;background:rgba(2,6,4,.7);z-index:40;display:flex;justify-content:flex-end}
 .sheet{background:var(--bg);width:min(560px,100%);height:100%;overflow:auto;padding:22px max(22px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 22px;display:flex;flex-direction:column;gap:16px;animation:slide .22s ease-out}
 .sheet>*{flex-shrink:0}
+.imsh{position:fixed;inset:0;background:#0007;z-index:80;display:flex;align-items:flex-end;justify-content:center}.imbox{background:var(--bg,#fff);width:min(520px,100%);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}.imck{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.imck button{border:0;padding:7px 10px;border-radius:9px;background:#F1F5F9;font:inherit;font-size:12.5px;font-weight:700}.imck button.on{background:#EDE9FE;color:#5B21B6;box-shadow:inset 0 0 0 1.5px #7C3AED}.imin{width:100%;border:1px solid var(--line,#E2E8F0);border-radius:10px;padding:9px 10px;font:inherit;margin-top:4px;background:var(--surface,#fff)}
 @keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.sheet{animation:none}.card{transition:none}}
 .sheet-h{display:flex;align-items:center;gap:10px}
@@ -285,12 +286,12 @@ window.addEventListener('unhandledrejection',function(e){window.__epErr((e.reaso
 setTimeout(function(){var r=document.getElementById('root');if(r&&r.querySelector('.spin'))window.__epErr('서버 응답이 없어요 (20초)');},20000);
 </script>
 <script src="regions.js"></script>
-<script src="../status.js?v=1130h"></script>
-<script src="../profile.js?v=1130h"></script>
+<script src="../status.js?v=1130i"></script>
+<script src="../profile.js?v=1130i"></script>
 <script src="../greet.js"></script>
-<script>window.EP_VER='1130h'</script>
-<script src="../chatkit.js?v=1130h"></script>
-<script src="../chat.js?v=1130h"></script>
+<script>window.EP_VER='1130i'</script>
+<script src="../chatkit.js?v=1130i"></script>
+<script src="../chat.js?v=1130i"></script>
 <script src="../mymoney.js"></script>
 <script>
 (function(){
@@ -436,6 +437,23 @@ function bossBar(){ const b=S.boss; if(!b||(b.state==='근무중'&&!b.memo)) ret
   const icon={'근무중':'●','외근중':'🚗','현장':'🧹','휴가중':'🌴','부재':'⏸','Busy':'⛔'}[b.state]||'●';
   let u=''; if(b.until){const d=new Date(b.until); u=d.toDateString()===new Date().toDateString()?` ~${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:` ~${d.getMonth()+1}/${d.getDate()}`;}
   return `<div class="bossbar ${b.state==='Busy'?'busy':''}">대표님: ${icon} ${esc(b.state)}${u}${b.memo?' · '+esc(b.memo):''}</div>`; }
+/* 1130 임장 요청: 새 매물 자동 · [실장님께 임장 요청] 버튼 — 요청자 이름은 실장님 화면에 안 보임 */
+const IM_NEED=r=>r.type==='상가'||r.type==='사무실'?'전경·입구,내부,화장실,간판 위치':'전경·입구,거실·방,욕실,주방,창밖 방향';
+const imAddr=r=>r.addr||[r.gu,r.dong,r.loc].filter(Boolean).join(' ');
+const imDue=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+async function imRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.text()).slice(0,120));return r.json()}
+async function imSend(r,src,needs,due,memo){return imRpc('imjang_from_maemul',{p_token:KEY,p_mm_id:String(r.id),p_addr:imAddr(r),p_unit:'',p_needs:needs,p_due:due||null,p_memo:memo||'',p_source:src,p_purpose:[r.deal,(r.type==='상가'&&r.subType)||r.type].filter(Boolean).join(' ')})}
+async function loadIm(){if(!KEY||S.demo)return;try{S.imq=await imRpc('imjang_for_maemul',{p_token:KEY});if(S.data)render()}catch(e){}}
+function imSheet(r){const all=['전경·입구','거실·방','내부','욕실','화장실','주방','창밖 방향','주차장','계량기','간판 위치'],on=new Set(IM_NEED(r).split(','));
+  const d=document.createElement('div');d.className='imsh';d.innerHTML=`<div class="imbox"><b style="font-size:16px">📍 실장님께 임장 요청</b><div class="muted" style="font-size:13px;margin:4px 0 10px">${esc(imAddr(r))}</div>
+  <div style="font-size:12.5px;font-weight:800">필요한 사진</div><div class="imck">${all.map(x=>`<button type="button" class="${on.has(x)?'on':''}">${x}</button>`).join('')}</div>
+  <div style="font-size:12.5px;font-weight:800;margin-top:8px">기한</div><input type="date" class="imin" value="${imDue(3)}">
+  <div style="font-size:12.5px;font-weight:800;margin-top:8px">메모 (선택)</div><input class="imin imm" placeholder="예: 관리실에서 열쇠 받기">
+  <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn" data-x>취소</button><button type="button" class="btn primary" style="flex:1" data-go>요청 보내기</button></div></div>`;
+  document.body.appendChild(d);d.querySelectorAll('.imck button').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+  d.onclick=e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove()};
+  d.querySelector('[data-go]').onclick=async e=>{e.target.disabled=true;const needs=[...d.querySelectorAll('.imck .on')].map(b=>b.textContent).join(',');
+    try{const x=await imSend(r,'button',needs,d.querySelector('input[type=date]').value,d.querySelector('.imm').value);d.remove();toast(x==='already'?'이미 요청돼 있어요':'실장님께 임장 요청을 보냈어요');loadIm()}catch(x){e.target.disabled=false;toast('요청을 못 보냈어요: '+(x&&x.message||x))}}}
 async function loadBoss(){ try{ const r=await fetch(SB_URL+'/rest/v1/rpc/boss_status',{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:'{}'}); if(r.ok){ const b=await r.json(); const ch=JSON.stringify(b)!==JSON.stringify(S.boss)||!S.v2; S.boss=b; S.v2=true; if(ch&&S.data) render(); } }catch(e){} }
 // 다가오는 내 일정 (일정판 서버, 2주)
 const DEMO_EVS=(()=>{const f=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -664,6 +682,7 @@ function viewDetail(id){
     ${me?`<div class="lockbox"><h3>${ic('lock')}나만 보는 정보</h3><dl class="dl" style="margin:0">
       ${row('소유주·임대인',esc(r.owner))}${row('연락처',esc(r.phone))}${row('정확한 주소',r.addr?`<a href="${mapUrl(r)}" target="_blank" rel="noopener">${esc(r.addr)} 📍</a>`:'',1)}${row('출입 방법',esc(r.access),1)}${row('수수료 조건',esc(r.commission))}${row('내 메모',esc(r.privMemo),1)}
     </dl></div>
+    ${noPh(r)?(()=>{const q=(S.imq||{})[r.id];return q&&q.status==='open'?`<div class="contact">📍 실장님께 임장 요청됨 · 기한 ${esc(short(q.due))}</div>`:q&&q.status==='fail'?`<div class="contact">⚠️ 임장 못 들어감 · ${esc(q.reason||'')} <button class="btn" data-imreq="${esc(r.id)}">다시 요청</button></div>`:`<button class="btn primary" style="width:100%;margin:10px 0" data-imreq="${esc(r.id)}">📍 실장님께 임장 요청</button>`})():''}
     <div class="actions"><button class="btn" data-check="${esc(r.id)}">${ic('check')}오늘 확인</button><button class="btn primary" data-edit="${esc(r.id)}">${ic('edit')}수정</button><button class="btn" data-del="${esc(r.id)}" style="color:var(--bad)">${ic('x')}삭제</button></div>`
     :`<div class="contact">${ic('user')}<div>이 매물은 <b>${esc(r.agent)}</b> 담당이에요. 매물번호 <b class="num">${esc(r.id)}</b>로 공동중개를 요청하세요.</div></div>`}
   </section></div>`;
@@ -898,6 +917,7 @@ function bind(){
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const id=b.dataset.del;
     if(!confirm(id+' 매물을 지울까요?\n(지운 매물은 삭제 기록에 남아요. 되살리려면 대표님께 말씀해 주세요)'))return;
     b.disabled=true;try{S.data=await call('deleteListing',{id});S.open=null;S.edit=null;render();toast(id+' 지웠어요')}catch(x){b.disabled=false;toast('지우지 못했어요: '+(x&&x.message||x))}});
+  root.querySelectorAll('[data-imreq]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=allRows().mine.find(x=>String(x.id)===b.dataset.imreq);if(r)imSheet(r)});
   root.querySelectorAll('[data-check]').forEach(b=>b.onclick=async e=>{e.stopPropagation();await act('markChecked',b.dataset.check,'오늘 확인으로 기록했어요')});
   root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=e=>{e.stopPropagation();const r=allRows().mine.find(x=>x.id===b.dataset.edit);S.open=null;S.edit={...r};render()});
   root.querySelectorAll('[data-mf]').forEach(b=>b.onclick=()=>{S.mineFilter=b.dataset.mf;render()});
@@ -960,7 +980,7 @@ function bind(){
       rec.feeItems=shown(fr)?Object.entries(amt).map(([k,x])=>k+' '+x).join(', '):shown(fc)?fd.getAll('feeChk').join(', '):'';
       if(shown(fr))rec.fee=String(Math.round(Object.values(amt).reduce((a,b)=>a+(+b||0),0)*10)/10);
       S.edit=rec;S.busy=true;render();
-      try{S.data=await call('saveListing',rec);if(!rec.id)draftDel();S.edit=null;S.busy=false;toast(rec.id?'저장했어요':'등록했어요. 다른 직원 화면에는 1분 안에 보여요')}
+      try{const before=new Set((S.data&&S.data.mine||[]).map(x=>String(toObj(x).id)));S.data=await call('saveListing',rec);if(!rec.id){draftDel();const nw=(S.data.mine||[]).map(toObj).find(x=>!before.has(String(x.id)));if(nw&&noPh(nw))imSend(nw,'auto',IM_NEED(nw),imDue(3),'').then(loadIm).catch(()=>{})}S.edit=null;S.busy=false;toast(rec.id?'저장했어요':'등록했어요. 다른 직원 화면에는 1분 안에 보여요')}
       catch(x){S.busy=false;render();const er=document.getElementById('ferr');er.textContent='저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. ('+(x&&x.message||x)+')';er.hidden=false}
     };
   }
@@ -1018,7 +1038,7 @@ function demoCall(fn,arg){
 }
 
 (async()=>{
-  try{S.demo=!hasGAS;S.data=await call('getBootstrap');if(new URLSearchParams(location.search).has('new')||draftGet()){S.edit=newEdit();try{const u=new URL(location.href);u.searchParams.delete('new');history.replaceState(null,'',u.pathname+u.search)}catch(_){}}render()}
+  try{S.demo=!hasGAS;S.data=await call('getBootstrap');loadIm();if(new URLSearchParams(location.search).has('new')||draftGet()){S.edit=newEdit();try{const u=new URL(location.href);u.searchParams.delete('new');history.replaceState(null,'',u.pathname+u.search)}catch(_){}}render()}
   catch(e){root.innerHTML=`<div class="loading"><div style="text-align:center;max-width:360px;padding-inline:16px"><b style="color:var(--ink)">매물 정보를 불러오지 못했어요</b><br>시트 접근 권한을 확인하고 새로고침해 주세요.<br><span class="muted" style="font-size:12px">${esc(e&&e.message||e)}</span></div></div>`}
 })();
 })();

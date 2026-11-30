@@ -53,10 +53,11 @@ const imCard = r => { const late = r.status === 'open' && r.due && r.due < H.ymd
   const due = r.status === 'done' ? `<span class="due ok">✓ 완료 ${r.done_at ? md(H.ymd(new Date(r.done_at))) : ''}</span>` : r.status === 'fail' ? `<span class="due no">못 들어감</span>`
     : r.due ? `<span class="due ${late || today ? 'red' : ''}">${today ? '오늘' : late ? '기한 지남' : md(r.due) + '까지'}</span>` : '';
   return `<div class="imq ${r.status !== 'open' ? 'done' : ''}"><div class="t"><b>${esc(r.addr)}${r.unit ? ' · ' + esc(r.unit) : ''}</b>${due}</div>
-    <div class="iw">${H.S.owner ? `요청: ${esc(r.requested_by || '-')}` : '리츠부동산 요청'}${r.purpose ? ' · ' + esc(r.purpose) : ''}${r.photos ? ` · 사진 ${r.photos}장` : ''}${r.reason ? ` · 사유: ${esc(r.reason)}` : ''}</div>
+    <div class="iw">${H.S.owner ? `요청: ${esc(r.requested_by || '-')}` : '리츠부동산 요청'}${r.source === 'auto' ? ' · 🔄 매물노트 자동' : r.source === 'button' ? ' · 📍 직접 요청' : ''}${r.purpose ? ' · ' + esc(r.purpose) : ''}${r.photos ? ` · 사진 ${r.photos}장` : ''}${r.reason ? ` · 사유: ${esc(r.reason)}` : ''}</div>
     ${r.needs ? `<div class="need">${r.needs.split(/[,，]/).map(x => x.trim()).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    ${r.memo ? `<div class="iw">💬 ${esc(r.memo)}</div>` : ''}
     ${r.status === 'open' ? `<div class="acts"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}">🗺 길찾기</a><button class="btn sm ghost" data-a="imFail" data-id="${r.id}">못 들어감 · 사유</button><label class="btn sm" style="cursor:pointer">📷 사진 올리기<input type="file" accept="image/*" multiple hidden data-imup="${r.id}"></label></div>`
-      : `<div class="acts">${r.link ? `<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">매물노트 열기</a>` : ''}<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>${H.S.owner ? `<button class="btn sm ghost" data-a="imReopen" data-id="${r.id}">다시 열기</button>` : ''}</div>`}</div>`; };
+      : `<div class="acts">${r.link ? `<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">매물노트 열기</a>` : ''}${r.mm_id ? `<span class="note">사진은 매물노트에 붙었어요</span>` : `<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>`}${H.S.owner ? `<button class="btn sm ghost" data-a="imReopen" data-id="${r.id}">다시 열기</button>` : ''}</div>`}</div>`; };
 const imBox = (lim) => { const open = L.im.filter(r => r.status === 'open'), done = L.im.filter(r => r.status !== 'open').slice(0, lim ? 3 : 30);
   return `<section class="box"><div class="bh"><h3>🏠 임장 요청 <small class="note">요청받은 매물만 보여요</small></h3><button class="btn sm" data-a="imAdd">＋ 임장 요청</button></div>
     ${open.map(imCard).join('') || '<p class="note">지금 요청된 임장이 없어요</p>'}${done.length ? `<div class="ptitle">끝난 것</div>${done.map(imCard).join('')}` : ''}
@@ -76,10 +77,32 @@ H.ACT.imFail = async el => { const why = prompt('못 들어간 사유를 적어�
 H.ACT.imReopen = async el => { await sb.from('imjang').update({status:'open', reason:null}).eq('id', +el.dataset.id); await H.lbLoad(); H.render(); };
 H.ACT.imPhotos = async el => { const {data} = await sb.storage.from('live').list('imjang/' + el.dataset.id, {limit:100});
   H.open(`<h3>📷 임장 사진</h3><div class="imgs">${(data||[]).map(o => `<a href="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" alt=""></a>`).join('') || '<p class="note">사진이 없어요</p>'}</div><div class="sacts"><button class="btn" data-a="close">닫기</button></div>`); };
+/* 1130 매물노트 요청 → 사진은 수파베이스 말고 그 매물의 구글 드라이브 폴더로 바로 (매물노트에 자동으로 붙음) */
+const MF = ['agent','id','regDate','status','type','deal','gu','dong','loc','floor','area','sale','deposit','rent','fee','moveIn','feature','photo','checked','memo','owner','phone','addr','access','commission','privMemo','rooms','baths','totalFloor','elevator','parking','direction','subType','roomShape','duplex','dirBase','parkCount','feeType','feeTier','feeBasis','feeItems','loan','buildUse','supplyArea','approvalDate','title'];
+const MAPI = 'https://script.google.com/macros/s/AKfycbxZFsXwTIiiq7xd2iFbbAb5vgtS4lRbNuBp0XCrleCQZYAzr_1ja6VnZKhnvh6fkp-h/exec';
+const mcall = async (k, fn, ...args) => { const r = await fetch(MAPI, {method:'POST', body: JSON.stringify({fn, k, args})}); const j = await r.json(); if (!j.ok) throw new Error(j.error || '매물노트 오류'); return j.data; };
+const toData = f => new Promise(async (res) => { try { const bmp = await createImageBitmap(f, {imageOrientation:'from-image'}); const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.85)); }
+  catch(_) { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f); } });
+async function toMaemul(rq, fs) {
+  const st = (H.S.staffAll || []).find(x => String(x.id) === String(rq.req_staff)); const k = (st && st.maemul_code) || H.S.mcode;
+  if (!k) throw new Error('요청한 분의 매물노트 연결이 없어요');
+  const find = d => (d.mine || []).map(a => Object.fromEntries(MF.map((f, i) => [f, a[i] ?? '']))).find(x => String(x.id) === String(rq.mm_id));
+  let rec = find(await mcall(k, 'getBootstrap')); if (!rec) throw new Error('매물을 찾지 못했어요');
+  const t = String(rec.photo || ''), h = t.indexOf('#ids='), m = t.match(/folders\/([^\/?#]+)/);
+  let folder = m ? m[1] : '', ids = h >= 0 ? t.slice(h + 5).split(',').filter(Boolean) : [], ok = 0;
+  for (const f of fs.slice(0, Math.max(0, 20 - ids.length))) { H.toast(`매물노트에 올리는 중… ${ok + 1}/${fs.length}`);
+    try { const r = await mcall(k, 'uploadPhoto', {folder, data: await toData(f), label: rec.loc || rec.dong || ''}); folder = r.folder; ids.push(r.id); ok++; } catch(_) {} }
+  if (!ok) throw new Error('사진을 못 올렸어요');
+  rec = find(await mcall(k, 'getBootstrap')) || rec;   // 그사이 바뀐 내용 덮어쓰지 않게 최신으로 다시
+  rec.photo = 'https://drive.google.com/drive/folders/' + folder + '#ids=' + ids.join(',');
+  await mcall(k, 'saveListing', rec); return ok; }
 document.addEventListener('change', async e => { const i = e.target.closest && e.target.closest('[data-imup]'); if (!i) return; const id = i.dataset.imup, fs = [...(i.files || [])]; if (!fs.length) return;
   H.toast(`사진 ${fs.length}장 올리는 중…`); let ok = 0;
-  for (const f of fs) { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const {error} = await sb.storage.from('live').upload(`imjang/${id}/${Date.now()}-${ok}.${ext}`, f, {contentType: f.type || 'image/jpeg'}); if (!error) ok++; }
-  const r = L.im.find(x => String(x.id) === id); const {error} = await sb.from('imjang').update({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}).eq('id', +id);
+  const rq = L.im.find(x => String(x.id) === id);
+  if (rq && rq.mm_id) { try { ok = await toMaemul(rq, fs); } catch(err) { i.value = ''; return H.toast('매물노트에 못 붙였어요 · ' + (err.message || err)); } }
+  else for (const f of fs) { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const {error} = await sb.storage.from('live').upload(`imjang/${id}/${Date.now()}-${ok}.${ext}`, f, {contentType: f.type || 'image/jpeg'}); if (!error) ok++; }
+  const r = rq; const {error} = await sb.from('imjang').update({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}).eq('id', +id);
   if (error) return H.toast(needSql(error)); H.toast(`사진 ${ok}장 올렸어요 · 임장 완료`); await H.lbLoad(); H.render(); });
 
 /* ---------- 영업 DB ---------- */
