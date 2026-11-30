@@ -992,3 +992,4 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 .alg{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:8px;flex-wrap:wrap}.alg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:var(--c)}
 .asum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.asum div{background:var(--soft);border-radius:12px;padding:8px 10px}.asum b{display:block;font-size:17px}.asum small{font-size:11px;color:var(--sub)}
 @media(max-width:600px){.acal{gap:3px}.ad{min-height:52px;font-size:9px;padding:3px}.ad i{font-size:9px;letter-spacing:-.3px}}
+.awk{margin-top:10px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12.5px}.awk>b{display:block;margin-bottom:4px}.awk div{display:flex;gap:8px;padding:3px 0;border-top:1px solid #0000000a}.awk span{flex:none;width:32px;color:var(--sub);font-weight:700}
