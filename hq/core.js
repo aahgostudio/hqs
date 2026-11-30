@@ -55,7 +55,7 @@ H.STL = s => (s && s.team === 'PRT') ? H.ST_PRT : H.ST;
 H.stPill = (s, team) => { const L = team === 'PRT' ? H.ST_PRT : H.ST; return s === 'leave' ? `<span class="pill p-leave">${L.leave}</span>` : s === 'left' ? `<span class="pill p-mute">${L.left}</span>` : '<span class="pill p-ok">근무</span>'; };
 H.PT = {none:'공제 없음', freelance33:'3.3%', daily:'일용직', salary:'급여', contract:'도급', fixed:'월정액 (지출증빙)'};
 // 1130 월정액(도급식 고정 지급): 현장 인건비는 0 · 경영에서 한 달 한 번 고정 지급으로 빠짐
-H.isFixed = sid => { const s = (H.S.staffAll || H.S.staff || []).find(x => x.id === sid); return !!s && s.pay_type === 'fixed'; };
+H.isFixed = sid => { const s = (H.S.staffAll || H.S.staff || []).find(x => x.id === sid); return !!s && (s.pay_type === 'fixed' || (((H.S.settings||{}).fixed_pay)||{})[sid] != null); };   // 1201 월정액 금액만 넣어도 월정액으로
 H.fixedAmt = (sid, ym) => { const v = (((H.S.settings||{}).fixed_pay)||{})[sid]; if (v == null) return 0; if (typeof v === 'number') return v;
   return ym && v.from && ym < v.from ? 0 : +v.amt || 0; };   // {amt, from:'YYYY-MM'} — from 달부터 빠짐
 H.PROOF = ['세금계산서','현금영수증','카드','플랫폼','없음','발행안함'];   // 발행안함 = 현금영수증 대상인데 안 하기로 한 것

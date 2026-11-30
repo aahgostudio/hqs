@@ -8,7 +8,7 @@ const ROLE_LV = {'교육생':'교육생', '팀원':'가정청소 팀원 (일반)
 const P = {d: null, jobs: [], pays: [], open: {}, mOff: 0, mJobs: [], mOpen: {}}; H._payState = P;
 const levelPay = () => Object.assign({}, LEVEL_PAY_DEF, (H.S.settings||{}).level_pay || {});
 const lvOf = s => (((H.S.settings||{}).staff_hr||{})[s.id]||{}).level || ROLE_LV[s.role] || '';
-const baseOf = (s, a) => s && s.pay_type === 'fixed' ? 0 : a.pay_amount != null ? +a.pay_amount : (levelPay()[lvOf(s)] || 0);   // 1130 월정액은 현장마다 0
+const baseOf = (s, a) => s && (s.pay_type === 'fixed' || (H.isFixed && H.isFixed(s.id))) ? 0 : a.pay_amount != null ? +a.pay_amount : (levelPay()[lvOf(s)] || 0);   // 1130 월정액은 현장마다 0
 const md = d => `${+d.slice(5,7)}/${+d.slice(8,10)}`;
 const nick = s => s.name.length >= 3 ? s.name.slice(1) : s.name;
 
@@ -151,9 +151,10 @@ async function load(d){
     .gte('deposit_paid_at', d + 'T00:00:00+09:00').lte('deposit_paid_at', d + 'T23:59:59+09:00')).catch(() => null) : null;
 }
 function people(){
-  const by = {};
+  const by = {}; P.fixedHere = null;
   P.jobs.forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => {
     const s = H.P(a.staff_id); if (s.team === 'RES') return;
+    if (H.isFixed(s.id)) { P.fixedHere = (P.fixedHere || new Set()).add(s.name); return; }   // 1201 월정액(도급 실장)은 일별 정산에서 빼고 말일 한 번
     const p = by[a.staff_id] = by[a.staff_id] || {s, items: [], base: 0, extra: 0, paid: true};
     const b = baseOf(s, a), x = +a.extra_amount || 0;
     p.items.push({j, a, b, x}); p.base += b; p.extra += x; if (!a.paid) p.paid = false; }));
@@ -173,7 +174,7 @@ function extPeople(){ const out = [];
 // 홈 요약용: 그 날 현장 직원별 보낼 돈 (jobs = assignments 포함)
 H.paySummary = jobs => { const by = {};
   (jobs||[]).filter(j => j.status !== 'cancelled' && j.status !== 'quote').forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => {
-    const s = H.P(a.staff_id); if (s.team === 'RES') return; const p = by[a.staff_id] = by[a.staff_id] || {s, g: 0, paid: true, done: true};
+    const s = H.P(a.staff_id); if (s.team === 'RES' || H.isFixed(s.id)) return; const p = by[a.staff_id] = by[a.staff_id] || {s, g: 0, paid: true, done: true};
     p.g += baseOf(s, a) + (+a.extra_amount || 0); if (!a.paid) p.paid = false; if (!(j.work_done_at || j.done_at || j.status === 'done')) p.done = false; }));
   (jobs||[]).filter(j => j.status !== 'cancelled' && j.status !== 'quote').forEach(j => H.helpers(j).forEach(x => {
     by['h_' + j.id + '_' + x.id] = {s: {name: x.name, ext: true}, g: (+x.pay||0) + (+x.extra||0), ext: true, paid: !!x.paid, done: !!(j.work_done_at || j.done_at || j.status === 'done')}; }));
@@ -192,6 +193,7 @@ H.view('pay', {label:'정산', owner:true,
       <div class="pay-sum"><div><span>남은 입금</span><b>${left.length}명</b></div><div><span>보낼 돈</span><b>${won(left.reduce((a,p) => a + p.net, 0))}</b></div></div>
       ${H.S.owner ? meCard(wait) : ''}
       ${wait.length ? `<div class="pay-warn">수금 대기: ${wait.map(x => esc(x.j.title||'')).join(', ')}</div>` : ''}
+      ${P.fixedHere && P.fixedHere.size ? `<p class="note" style="margin:4px 4px 10px">💼 ${[...P.fixedHere].map(esc).join(', ')} · 월정액(말일 지급)이라 일별 정산에서 빠져요</p>` : ''}
       ${ps.map(p => { const a = (H.S.accts||{})[p.s.id] || {}, op = P.open[p.s.id];
         return `<div class="pay-card ${p.done?'done':''}">
           <div class="pay-h"><div><b>${esc(p.s.name)}</b> <small>${p.s.ext ? `<span class="who ext" style="font-size:11px">외부지원</span>${p.s.src ? ' ' + esc(p.s.src) : ''}` : esc(lvOf(p.s) || p.s.role || '')}</small><div class="pay-sub">${p.items.map(i => esc(i.j.title||'현장')).join(' · ')}</div></div>
