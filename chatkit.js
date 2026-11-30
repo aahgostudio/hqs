@@ -175,6 +175,13 @@
     const f = () => { R.setProperty('--kit-vvh', vv.height + 'px'); R.setProperty('--kit-vvt', vv.offsetTop + 'px'); };
     vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
 
+  // 1130 폰 키보드가 올라오면(갤럭시·카톡 안 브라우저는 화면이 확 줄어듦) 안내 띠·작업 끝 버튼·도구줄을 잠깐 숨겨 대화가 보이게
+  (function(){ const H = document.documentElement, on = e => e && e.target && e.target.tagName === 'TEXTAREA' && e.target.closest('.epc,.kit-bar') && innerWidth < 760;
+    document.addEventListener('focusin', e => { if (on(e)) H.classList.add('kit-typing'); });
+    document.addEventListener('focusout', e => { if (on(e)) setTimeout(() => { const a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA') H.classList.remove('kit-typing'); }, 150); });
+    const st = document.createElement('style'); st.textContent = 'html.kit-typing .epc .epc-note,html.kit-typing .kit-seen,html.kit-typing .epc-done,html.kit-typing .kit-pin,html.kit-typing .kit-tools>:not(.kit-send){display:none!important}html.kit-typing .kit-bar{display:flex;align-items:flex-end;gap:6px}html.kit-typing .kit-bar textarea{flex:1}html.kit-typing .kit-tools{margin:0;padding:0}html.kit-typing .epc-h{padding-top:6px!important;padding-bottom:6px!important}';
+    document.head.appendChild(st); })();
+
   // 새 버전 자동 반영: 서버 ver.txt가 이 화면 버전과 다르면 한 번 새로 불러옴 (글 쓰는 중이면 기다림)
   (function(){ if (!window.EP_VER) return; const base = new URL('../ver.txt', document.currentScript ? document.currentScript.src : location.href).href;
     const check = async () => { try {

@@ -9,6 +9,7 @@ self.addEventListener('push', e => {
       body: d.body || '새 메시지가 왔어요', tag: d.tag || 'talk', renotify: true,
       icon: '/talk-192.png', badge: '/talk-192.png', data: {url: d.url || '/'}
     });
+    try { for (const c of await self.clients.matchAll({type: 'window', includeUncontrolled: true})) c.postMessage({t: 'push', tag: d.tag || ''}); } catch(_) {}   // 1130 열려 있는 화면도 바로 새로고침
     try { const n = (await self.registration.getNotifications()).length; if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch(_) {}
   })());
 });

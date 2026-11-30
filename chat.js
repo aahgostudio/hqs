@@ -169,9 +169,9 @@
   const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
   function custBar(){
     const j = opt.custJob ? opt.custJob(room.room.id) : null; if (!j) return '';
-    if (j.work_done) return `<div style="margin:8px 10px 0;background:#DCFCE7;color:#065F46;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;text-align:center">✅ 작업 끝 · ${hhmm(j.work_done)}<br><span style="font-weight:500;font-size:12px">고객님 화면이 완료 리포트로 바뀌었어요</span></div>`;
+    if (j.work_done) return `<div class="epc-done" style="margin:8px 10px 0;background:#DCFCE7;color:#065F46;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;text-align:center">✅ 작업 끝 · ${hhmm(j.work_done)}<br><span style="font-weight:500;font-size:12px">고객님 화면이 완료 리포트로 바뀌었어요</span></div>`;
     if (!j.can_done) return '';
-    return `<button data-cdone="${j.id}" style="display:block;width:calc(100% - 20px);margin:8px 10px 0;border:0;border-radius:14px;background:#059669;color:#fff;padding:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.3)">✅ 작업 끝 누르기<span style="display:block;font-weight:500;font-size:11.5px;opacity:.9;margin-top:2px">후 사진까지 다 올렸으면 눌러주세요 · 수금 담당만 보여요</span></button>`;
+    return `<button class="epc-done" data-cdone="${j.id}" style="display:block;width:calc(100% - 20px);margin:8px 10px 0;border:0;border-radius:14px;background:#059669;color:#fff;padding:12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.3)">✅ 작업 끝 누르기<span style="display:block;font-weight:500;font-size:11.5px;opacity:.9;margin-top:2px">후 사진까지 다 올렸으면 눌러주세요 · 수금 담당만 보여요</span></button>`;
   }
   function custConfirm(id){
     const j = opt.custJob ? opt.custJob(room.room.id) : null; if (!j) return;
@@ -338,7 +338,7 @@
   let act = Date.now(); const bump = () => { act = Date.now(); };
   function poll(){ clearTimeout(pollT); bump(); let n = 0;
     const go = async () => { const before = msgs.length; await refreshRoom(); if (msgs.length !== before) bump(); if (++n % 5 === 0) custSeen();
-      if (view === 'room' && room) pollT = setTimeout(go, Date.now() - act < 60000 ? 2500 : 10000); };
+      if (view === 'room' && room) pollT = setTimeout(go, Date.now() - act < 60000 ? 2500 : 5000); };
     pollT = setTimeout(go, 2500); }
   document.addEventListener('input', e => { if (e.target && e.target.id === 'epc-t') bump(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bump(); });
@@ -507,7 +507,9 @@
       document.addEventListener('touchstart', e => { const b = e.target.closest('.epc-send'); if (b && document.activeElement && document.activeElement.id === 'epc-t') { e.preventDefault(); b.click(); } }, {passive:false}); if (!opt.token && !opt.demo) return;
       if (opt.token && !opt.demo) { pushKey(); K().pushSync(pushKey, pushSave); }   // 알림 허용해 둔 폰이면 조용히 다시 등록
       loadHome().then(() => { const q = new URLSearchParams(location.search).get('chat') || (APP ? 'list' : null); if (q && home && home.on) open(/^\d+$/.test(q) ? +q : null); });
-      clearInterval(homeT); homeT = setInterval(() => { if (!document.hidden && view !== 'room') loadHome(); }, 25000);
+      clearInterval(homeT); homeT = setInterval(() => { if (!document.hidden && view !== 'room') loadHome(); }, 12000);
+      // 1130 알림이 오면(서비스워커가 알려줌) 기다리지 않고 바로 새로고침
+      if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (!e.data || e.data.t !== 'push') return; bump(); view === 'room' ? refreshRoom() : loadHome(); });
       setInterval(here, 3000); document.addEventListener('visibilitychange', () => here(true)); addEventListener('pagehide', () => here(true));
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { view === 'room' ? refreshRoom() : loadHome(); } });
     },
