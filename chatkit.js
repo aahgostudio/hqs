@@ -60,6 +60,7 @@
 .kit-file i{font-style:normal;flex:none;width:46px;height:46px;border-radius:12px;background:#E8EEF9;color:#2F6FEB;display:grid;place-items:center;font-size:12px;font-weight:900;text-transform:uppercase}
 .kit-file b{display:block;font-size:14px;word-break:break-all;line-height:1.35}.kit-file small{opacity:.65;font-size:12px}
 .kit-drop{position:absolute;inset:0;z-index:50;background:rgba(47,111,235,.12);border:3px dashed #2F6FEB;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:800;color:#2F6FEB;pointer-events:none}
+.ch-b:has(> .kit-grid):not(:has(.kit-q)),.epc-b:has(> .kit-grid):not(:has(.kit-q)),.ch-b:has(> a > img):not(:has(.kit-q)),.epc-b:has(> a > img):not(:has(.kit-q)),.ch-b:has(> video):not(:has(.kit-q)),.epc-b:has(> video):not(:has(.kit-q)){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}.ch-b:has(> a > img) img,.epc-b:has(> a > img) img,.ch-b > video,.epc-b > video{display:block;border-radius:14px!important;margin:0!important}
 .kit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:3px;width:min(250px,62vw);border-radius:12px;overflow:hidden}
 .kit-grid.g3{grid-template-columns:repeat(3,1fr);width:min(270px,66vw)}
 .kit-grid a{position:relative;display:block;aspect-ratio:1;background:#DDE2EA}
