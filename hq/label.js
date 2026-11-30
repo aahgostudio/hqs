@@ -137,7 +137,7 @@ H.ACT.sdPasteSave = async () => { const rows = document.getElementById('sdp').va
   if (error) return H.toast(needSql(error)); H.close(); H.toast(`${rows.length}곳 올렸어요`); await H.lbLoad(); H.render(); };
 
 /* ---------- 화면 ---------- */
-const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 레이블 SQL(update_label.sql)을 넣으면 임장·영업 DB가 열려요</p></section>` : '';
+const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
 const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">인샵 ${LB.no}호 · ${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
 H.view('label', {label:'레이블', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
