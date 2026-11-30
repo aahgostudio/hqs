@@ -102,7 +102,7 @@ function meCard(wait){
     <div class="mt"><button data-a="pyMeTab" data-t="day" aria-pressed="${tab==='day'}">오늘</button><button data-a="pyMeTab" data-t="mon" aria-pressed="${tab==='mon'}">이번 달</button></div>
     <div class="mv">${neg(dep + site)}<small>${sub}</small></div>
     ${vatBox(vat, dep + site)}${(() => { if (tab !== 'mon') return ''; const fx = (H.S.staff||[]).filter(x => x.pay_type === 'fixed' && x.status !== 'left'), ym = H.ymd(H.today()).slice(0,7), amt = fx.reduce((n,x)=>n+H.fixedAmt(x.id, ym),0);   // 1130 월정액
-      return amt ? `<div class="vt"><span>👤 월정액 <small>(${fx.map(x=>esc(x.name)).join('·')} · 말일 지급)</small></span><b>−${won(amt)}</b></div><div class="vk">월정액까지 빼면 <b>${won(dep + site - vat - amt)}</b></div>` : ''; })()}
+      return amt ? `<div class="vt"><span>👤 월정액 <small>(${fx.map(x=>esc(x.name)).join('·')} · 익월 10일 지급)</small></span><b>−${won(amt)}</b></div><div class="vk">월정액까지 빼면 <b>${won(dep + site - vat - amt)}</b></div>` : ''; })()}
     <div class="m3"><div><b>${won(dep)}</b>예약금 ${depN}건</div><div>${neg(site)}현장 ${siteN}곳</div><div>${neg(star)}★ 내가 간 곳 ${starN}곳</div></div>
     ${extra}</div>`;
 }
@@ -154,7 +154,7 @@ function people(){
   const by = {}; P.fixedHere = null;
   P.jobs.forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => {
     const s = H.P(a.staff_id); if (s.team === 'RES') return;
-    if (H.isFixed(s.id)) { P.fixedHere = (P.fixedHere || new Set()).add(s.name); return; }   // 1201 월정액(도급 실장)은 일별 정산에서 빼고 말일 한 번
+    if (H.isFixed(s.id)) { P.fixedHere = (P.fixedHere || new Set()).add(s.name); return; }   // 1201 월정액(도급 실장)은 일별 정산에서 빼고 익월 10일 한 번
     const p = by[a.staff_id] = by[a.staff_id] || {s, items: [], base: 0, extra: 0, paid: true};
     const b = baseOf(s, a), x = +a.extra_amount || 0;
     p.items.push({j, a, b, x}); p.base += b; p.extra += x; if (!a.paid) p.paid = false; }));
@@ -193,7 +193,7 @@ H.view('pay', {label:'정산', owner:true,
       <div class="pay-sum"><div><span>남은 입금</span><b>${left.length}명</b></div><div><span>보낼 돈</span><b>${won(left.reduce((a,p) => a + p.net, 0))}</b></div></div>
       ${H.S.owner ? meCard(wait) : ''}
       ${wait.length ? `<div class="pay-warn">수금 대기: ${wait.map(x => esc(x.j.title||'')).join(', ')}</div>` : ''}
-      ${P.fixedHere && P.fixedHere.size ? `<p class="note" style="margin:4px 4px 10px">💼 ${[...P.fixedHere].map(esc).join(', ')} · 월정액(말일 지급)이라 일별 정산에서 빠져요</p>` : ''}
+      ${P.fixedHere && P.fixedHere.size ? `<p class="note" style="margin:4px 4px 10px">💼 ${[...P.fixedHere].map(esc).join(', ')} · 월정액(익월 10일 지급)이라 일별 정산에서 빠져요</p>` : ''}
       ${ps.map(p => { const a = (H.S.accts||{})[p.s.id] || {}, op = P.open[p.s.id];
         return `<div class="pay-card ${p.done?'done':''}">
           <div class="pay-h"><div><b>${esc(p.s.name)}</b> <small>${p.s.ext ? `<span class="who ext" style="font-size:11px">외부지원</span>${p.s.src ? ' ' + esc(p.s.src) : ''}` : esc(lvOf(p.s) || p.s.role || '')}</small><div class="pay-sub">${p.items.map(i => esc(i.j.title||'현장')).join(' · ')}</div></div>
