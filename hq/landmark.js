@@ -51,6 +51,12 @@ function landmark6(o){const W=o.w,H=o.h,S=o.S||12,I=iso(S,o.ox||W*0.5,o.oy||H*0.
     return r;};
   const led=(x0,y0,x1,y1,z)=>ln([x0,y1,z],[x1,y1,z],'#FFD27A',3,`filter="url(#${id}b)"`)+ln([x1,y0,z],[x1,y1,z],'#FFD27A',3,`filter="url(#${id}b)"`)+ln([x0,y1,z],[x1,y1,z],'#FFF1C9',1.1)+ln([x1,y0,z],[x1,y1,z],'#FFF1C9',1.1);
   const slab=(x0,y0,x1,y1,z,t=0.5)=>box(x0,y0,z,x1,y1,z+t,WH[0],WH[1],WH[2]);
+  if(o.village){   // 빌리지: 넓은 땅 + 협력사 거리
+    s+=f([[-14,-16,0],[52,-16,0],[52,30,0],[-14,30,0]],'#26314D');
+    for(let i=-14;i<52;i+=3)s+=ln([i,-16,0],[i,30,0],'#ffffff08');for(let j=-16;j<30;j+=3)s+=ln([-14,j,0],[52,j,0],'#ffffff08');
+    s+=f([[21,-16,0],[24,-16,0],[24,30,0],[21,30,0]],'#3A4566');for(let j=-15;j<30;j+=2.5)s+=f([[22.35,j,0.01],[22.65,j,0.01],[22.65,j+1.2,0.01],[22.35,j+1.2,0.01]],'#E8D9A8','opacity=".55"');
+    s+=f([[-14,20,0],[52,20,0],[52,23,0],[-14,23,0]],'#3A4566');for(let i=-13;i<52;i+=2.5)s+=f([[i,21.35,0.01],[i+1.2,21.35,0.01],[i+1.2,21.65,0.01],[i,21.65,0.01]],'#E8D9A8','opacity=".55"');
+  }
   // 땅 · 주차 · 잔디
   s+=f([[-8,-7,0],[26,-7,0],[26,22,0],[-8,22,0]],'#2E3A57');for(let i=-7;i<26;i+=2.5)s+=ln([i,-7,0],[i,22,0],'#ffffff0b');for(let j=-6;j<22;j+=2.5)s+=ln([-8,j,0],[26,j,0],'#ffffff0b');
   s+=f([[-8,16,0],[26,16,0],[26,22,0],[-8,22,0]],'#2D5A40');
@@ -87,9 +93,37 @@ function landmark6(o){const W=o.w,H=o.h,S=o.S||12,I=iso(S,o.ox||W*0.5,o.oy||H*0.
   for(const [x,y] of [[11.2,1.4],[17.2,1.4],[11.2,5.6],[17.2,5.6]])s+=box(x-0.12,y-0.12,14.6,x+0.12,y+0.12,16.6,'#8A5B34','#734A29','#5E3C21');
   for(const [x,y,r] of [[11.4,-0.1,0.7],[17,0,0.7],[12.6,5.9,0.55],[16.4,5.9,0.55]])s+=tree(x,y,14.6,r);
   s+=man(13.5,3.6,14.6,'#F59E0B',0.8)+man(15.2,4.1,14.6,'#60A5FA',0.8);
+  // 하진 레이블 사무실 강조 (옆동 1층)
+  if(o.hi==='hajin'){const g=`stroke="#2DD4BF" stroke-width="5" fill="none" filter="url(#${id}h)"`;
+    s+=f([[10.4,6.4,4],[17.8,6.4,4],[17.8,6.4,7.9],[10.4,6.4,7.9]],'none',g)+f([[17.8,-0.8,4],[17.8,6.4,4],[17.8,6.4,7.9],[17.8,-0.8,7.9]],'none',g);
+    s+=f([[10.4,6.4,4],[17.8,6.4,4],[17.8,6.4,7.9],[10.4,6.4,7.9]],'none','stroke="#5EEAD4" stroke-width="2.2"')+f([[17.8,-0.8,4],[17.8,6.4,4],[17.8,6.4,7.9],[17.8,-0.8,7.9]],'none','stroke="#5EEAD4" stroke-width="2.2"');
+    const[px,py]=P(12,6.4,8.4);s+=`<g transform="translate(${px.toFixed(1)},${py.toFixed(1)})"><line x1="0" y1="0" x2="-30" y2="-46" stroke="#5EEAD4" stroke-width="1.6"/><rect x="${-30-S*12.2}" y="-68" width="${S*12.2}" height="${S*2.4}" rx="${S*1.1}" fill="#0F766E" stroke="#5EEAD4" stroke-width="1.4"/><text x="${-30-S*12.2+S*0.9}" y="${-68+S*1.62}" font-size="${S*1.15}" font-weight="900" fill="#fff" font-family="Noto Sans KR,sans-serif">📍 내 사무실 · 옆동 1층</text></g>`;}
+  if(o.village){   // 협력사 거리 (오른쪽) + 광장
+    const shop=(x,y,w,d,h,c,name)=>{let r=box(x,y,0,x+w,y+d,h,'#EFE9DF','#DCD3C5','#C2B7A6');
+      r+=f([[x+0.4,y+d,0.3],[x+w-0.4,y+d,0.3],[x+w-0.4,y+d,h*0.62],[x+0.4,y+d,h*0.62]],`url(#${id}w)`)+f([[x+0.4,y+d,0.3],[x+w-0.4,y+d,0.3],[x+w-0.4,y+d,h*0.62],[x+0.4,y+d,h*0.62]],`url(#${id}g)`);
+      r+=f([[x+w,y+0.4,0.3],[x+w,y+d-0.4,0.3],[x+w,y+d-0.4,h*0.62],[x+w,y+0.4,h*0.62]],`url(#${id}w)`,'opacity=".85"');
+      r+=f([[x-0.1,y+d,h*0.64],[x+w+0.1,y+d,h*0.64],[x+w+0.1,y+d+0.9,h*0.52],[x-0.1,y+d+0.9,h*0.52]],c);   // 차양
+      r+=f([[x+0.3,y+d,h*0.7],[x+w-0.3,y+d,h*0.7],[x+w-0.3,y+d,h-0.3],[x+0.3,y+d,h-0.3]],c)+txL(x+0.6,y+d+0.01,h*0.74,S*0.04,name,'#ffffff',S*0.95,900);
+      return r;};
+    const lot=(x,y,w,d)=>f([[x,y,0.02],[x+w,y,0.02],[x+w,y+d,0.02],[x,y+d,0.02]],'#ffffff08','stroke="#ffffff55" stroke-width="1.4" stroke-dasharray="6 5"')+txL(x+0.8,y+d,0.6,S*0.05,'입점 대기','#ffffff99',S*0.95,800);
+    s+=lot(34,-12,8,6)+lot(43,-12,7,6)+lot(43,-3,7,6);
+    s+=shop(25.5,-12,7,6,6.5,'#B45309','임상욱팀')+shop(34,-3,8,6,5.5,'#64748B','협력사 2');
+    s+=lot(25.5,-3,7,6);
+    // 광장 분수
+    const[fx,fy]=P(33,12,0);s+=`<ellipse cx="${fx}" cy="${fy}" rx="${S*4.6*1.32}" ry="${S*2.3*1.32}" fill="#3B5A8C" stroke="#E8EEF7" stroke-width="2"/><ellipse cx="${fx}" cy="${fy}" rx="${S*2.4*1.32}" ry="${S*1.2*1.32}" fill="#7FB4E8" opacity=".8"/><rect x="${fx-2}" y="${fy-S*2.4}" width="4" height="${S*2.4}" fill="#E8EEF7"/><circle cx="${fx}" cy="${fy-S*2.6}" r="${S*0.6}" fill="#BFE3FF" opacity=".8"/>`;
+    for(const [x,y,r] of [[27,7,1.1],[39,8,1.2],[27,16.5,1],[40,16.5,1.1],[46,6,1.2],[47,14,1],[30,25,1.1],[10,25,1.2],[-4,25,1],[44,25,1.2]])s+=tree(x,y,0,r);
+    s+=man(31,9.5,0,'#F472B6')+man(36,14,0,'#60A5FA')+man(29,14.5,0,'#FBBF24')+man(38,10,0,'#34D399');
+  }
   // 바깥 나무
   for(const [x,y,r] of [[-5,17,1.2],[-2,19,1],[5,19.5,1.1],[13,18.5,1.2],[20,15,1.1],[21,4,1.1],[22,9,1.3]]) s+=tree(x,y,0,r);
-  return `<svg width="${W}" height="${H}" viewBox="0 120 ${W} ${H-120}">${s}</svg>`;}
+  return `<svg width="${W}" height="${H}" viewBox="${o.vb||('0 120 '+W+' '+(H-120))}">${s}</svg>`;}
 
+H.village = o => landmark6(Object.assign({id:'EV', village:true, w:1200, h:760, S:7.2, oy:430, ox:430, k:1.32, vb:'0 170 1200 560'}, o||{}));
 H.landmark = o => landmark6(Object.assign({id:'EP', w:860, h:780, S:12.2, oy:520, ox:390, k:1.32}, o||{}));
+// 빌리지 크게 보기 (전체 화면)
+H.ACT = H.ACT || {};
+H.ACT.opiVillage = () => { document.getElementById('opvil')?.remove(); const d = document.createElement('div'); d.id = 'opvil';
+  d.innerHTML = `<div class="vh"><b>🏘 오피니 빌리지</b><small>어닝플레이스 빌딩 · 협력사 거리 · 광장</small><button type="button" aria-label="닫기">✕</button></div><div class="vb">${H.village()}</div>
+    <div class="vl"><span><i style="background:#16347A"></i>리츠종합클린</span><span><i style="background:#5B2D9C"></i>리츠부동산</span><span><i style="background:#1F6B4A"></i>아고스튜디오</span><span><i style="background:#1B2240;box-shadow:0 0 0 1.5px #FCD34D"></i>본사</span><span><i style="background:#0F766E"></i>하진 레이블</span><span><i style="background:#B8893E"></i>교육·공유오피스</span><span><i style="background:#B45309"></i>협력사</span></div>`;
+  d.addEventListener('click', e => { if (e.target.closest('button') || e.target === d) d.remove(); }); document.body.appendChild(d); };
 })(window.HQ);

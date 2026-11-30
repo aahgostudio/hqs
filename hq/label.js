@@ -138,7 +138,8 @@ H.ACT.sdPasteSave = async () => { const rows = document.getElementById('sdp').va
 
 /* ---------- 화면 ---------- */
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
-const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">인샵 ${LB.no}호 · ${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
+const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE · 옆동 1층</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 빌리지 보기</button></div>${H.landmark({hi:'hajin'})}</section>` : '';   // 1201 내 사무실
+const head = () => office() + `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">옆동 1층 · ${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
 H.view('label', {label:'레이블', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업 DB', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + sdBox(0); }});
