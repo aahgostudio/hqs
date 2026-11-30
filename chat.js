@@ -412,18 +412,19 @@
     const old = document.getElementById('mpick'); if (old) old.remove();
     const d = document.createElement('div'); d.id = 'mpick';
     d.innerHTML = `<style>#mpick{position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
-  #mpick .sh{width:100%;max-width:480px;background:#fff;color:#141A2A;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-family:inherit}
+  #mpick .sh{width:100%;max-width:480px;background:#fff;color:#141A2A;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-family:inherit}
   #mpick .sh button{border:0;background:#F4F6FA;border-radius:18px;padding:18px 6px;font:inherit;font-size:14px;font-weight:700;color:inherit;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
   #mpick .sh button i{font-style:normal;display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#fff;color:#334155}
   #mpick .sh .x{grid-column:1/-1;background:none;padding:12px;color:#6B7385;font-weight:600}</style>
-  <div class="sh"><button data-pk="cam"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></i>사진 찍기</button><button data-pk="vid"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></i>동영상 찍기</button><button data-pk="alb"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></i>앨범</button>${/Android/i.test(navigator.userAgent) && /KAKAOTALK/i.test(navigator.userAgent) ? '<p style="grid-column:1/-1;margin:0;font-size:12.5px;color:#92400E;background:#FFF7E6;border-radius:12px;padding:9px 12px;line-height:1.5">카톡 안에서는 사진이 한 장씩만 올라가요.<br>홈 화면 <b>일정판</b> 아이콘으로 열면 여러 장 한 번에 돼요.</p>' : ''}<button class="x" data-pk="x">취소</button></div>`;
+  <div class="sh"><button data-pk="cam"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg></i>사진 찍기</button><button data-pk="vid"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></i>동영상 찍기</button><button data-pk="alb"><i><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg></i>앨범</button><button data-pk="doc"><i style="font-size:26px">📄</i>파일</button>${/Android/i.test(navigator.userAgent) && /KAKAOTALK/i.test(navigator.userAgent) ? '<p style="grid-column:1/-1;margin:0;font-size:12.5px;color:#92400E;background:#FFF7E6;border-radius:12px;padding:9px 12px;line-height:1.5">카톡 안에서는 사진이 한 장씩만 올라가요.<br>홈 화면 <b>일정판</b> 아이콘으로 열면 여러 장 한 번에 돼요.</p>' : ''}<button class="x" data-pk="x">취소</button></div>`;
     d.addEventListener('click', e => {
       const b = e.target.closest('[data-pk]'); if (!b && e.target !== d) return;
       const k = b ? b.dataset.pk : 'x'; d.remove(); if (k === 'x') return;
       const i = document.createElement('input'); i.type = 'file'; i.style.display = 'none';
       if (k === 'cam') { i.accept = 'image/*'; i.setAttribute('capture', 'environment'); }
       else if (k === 'vid') { i.accept = 'video/*'; i.setAttribute('capture', 'environment'); }
-      else if (/Android/i.test(navigator.userAgent)) { i.accept = '.jpg,.jpeg,.png,.webp,.heic,.mp4,.mov,.3gp,.webm'; if (!/KAKAOTALK/i.test(navigator.userAgent)) i.multiple = true; }   // 갤럭시: 바로 사진·파일 고르기 · 1126 카톡 밖(일정판 앱·크롬)이면 여러 장
+      else if (k === 'doc') { i.accept = '.pdf,.hwp,.hwpx,.xls,.xlsx,.doc,.docx,.ppt,.pptx,.zip,.txt,.csv'; }   // 1130 문서는 따로
+      else if (/Android/i.test(navigator.userAgent)) { i.accept = 'image/*,video/*'; if (!/KAKAOTALK/i.test(navigator.userAgent)) i.multiple = true; }   // 1130 갤럭시: '내 파일' 대신 갤러리가 열리게   // 갤럭시: 바로 사진·파일 고르기 · 1126 카톡 밖(일정판 앱·크롬)이면 여러 장
     else { i.accept = 'image/*,video/*'; i.multiple = true; }   // 갤럭시(카톡 안)는 여러 장 선택이면 창이 안 열려서 한 장씩
       i.onchange = () => { const fs = [...(i.files || [])]; i.remove(); if (fs.length) onFiles(fs); };
       document.body.appendChild(i); i.click();
@@ -434,7 +435,11 @@
   
   // 1124: 사진 여러 장 — 3장씩 동시에 올리고, 다 올라가면 고른 순서대로 대화방에 붙임 · 입력칸에 '사진 올리는 중 2/5'
   let slotKey = null; const slot = async () => slotKey || (slotKey = await rpc('staff_avatar_slot', {p_token: opt.token}));
-  async function sendMany(fs){
+  async function sniff(f){ if (K().kind(f)) return f;
+    try { const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()), h = [...b].map(x => x.toString(16).padStart(2, '0')).join(''), a = String.fromCharCode(...b.slice(4, 12));
+      const t = h.startsWith('ffd8') ? ['image/jpeg','jpg'] : h.startsWith('89504e47') ? ['image/png','png'] : /ftyp(heic|heix|mif1|msf1)/.test(a) ? ['image/heic','heic'] : h.startsWith('52494646') ? ['image/webp','webp'] : /ftyp/.test(a) ? ['video/mp4','mp4'] : null;
+      return t ? new File([f], (f.name || 'photo') .replace(/\.[^.]*$/, '') + '.' + t[1], {type: t[0]}) : f; } catch(_) { return f; } }
+  async function sendMany(fs){ fs = await Promise.all(fs.map(sniff));
     const imgs = fs.filter(f => K().kind(f) === 'img'), rest = fs.filter(f => K().kind(f) !== 'img');
     for (const f of rest) await sendPhoto(f);
     if (!imgs.length) return; if (opt.demo) { for (const f of imgs) await sendPhoto(f); return; }
