@@ -176,7 +176,7 @@
     vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
 
   // 1130 폰 키보드가 올라오면(갤럭시·카톡 안 브라우저는 화면이 확 줄어듦) 안내 띠·작업 끝 버튼·도구줄을 잠깐 숨겨 대화가 보이게
-  (function(){ const H = document.documentElement, on = e => e && e.target && e.target.tagName === 'TEXTAREA' && e.target.closest('.epc,.kit-bar') && innerWidth < 760;
+  (function(){ const H = document.documentElement, on = e => e && e.target && e.target.tagName === 'TEXTAREA' && e.target.closest('.epc,.kit-bar') && matchMedia('(pointer:coarse)').matches;
     document.addEventListener('focusin', e => { if (on(e)) H.classList.add('kit-typing'); });
     document.addEventListener('focusout', e => { if (on(e)) setTimeout(() => { const a = document.activeElement; if (!a || a.tagName !== 'TEXTAREA') H.classList.remove('kit-typing'); }, 150); });
     const st = document.createElement('style'); st.textContent = 'html.kit-typing .epc .epc-note,html.kit-typing .kit-seen,html.kit-typing .epc-done,html.kit-typing .kit-pin,html.kit-typing .kit-tools>:not(.kit-send){display:none!important}html.kit-typing .kit-bar{display:flex;align-items:flex-end;gap:6px}html.kit-typing .kit-bar textarea{flex:1}html.kit-typing .kit-tools{margin:0;padding:0}html.kit-typing .epc-h{padding-top:6px!important;padding-bottom:6px!important}';
