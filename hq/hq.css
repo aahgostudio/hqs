@@ -980,3 +980,15 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 #opst .oprop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#opst .oprop button{border:2px solid transparent;background:#F6F7FA;border-radius:14px;padding:8px 4px 7px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;line-height:1.3}
 #opst .oprop span{display:block;font-size:22px}#opst .oprop button.on{border-color:#2F5BD8;background:#fff}#opst .oprop .lk{color:#9A968A}#opst .oprop .lk span{filter:grayscale(1);opacity:.4}#opst .oprop small{display:block;font-size:9.5px;font-weight:600}
 #opst .osv{display:flex;gap:8px;margin-top:12px}#opst .osv .btn{flex:1;justify-content:center}
+/* 1130 출근부 */
+.attc{border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:800;padding:7px 12px;border-radius:99px;cursor:pointer;color:#16347A}
+.attc.on{background:#E9F7EF;border-color:#BFE8CF;color:#1D7A4C}.attc.done{color:var(--sub)}
+.attok{background:#E9F7EF;color:#1D7A4C;border-radius:14px;padding:11px 13px;font-weight:800;display:flex;justify-content:space-between}.attok small{font-weight:500}
+.attno{background:#FFF7E6;color:#92400E;border-radius:14px;padding:11px 13px;font-weight:800}
+.btn.warn{background:#F59E0B;border-color:#F59E0B;color:#fff}
+.acal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.acal .ah{font-size:11px;text-align:center;color:var(--mute);font-weight:700}
+.ad{min-height:58px;border-radius:10px;background:var(--soft);padding:4px 5px;font-size:10.5px;line-height:1.35;overflow:hidden}.ad b{font-size:11.5px;display:block}.ad i{font-style:normal;font-weight:800;display:block;white-space:nowrap}.ad small{display:block;color:#92400E;white-space:nowrap}
+.ad.o{background:#EAF0FF}.ad.o i{color:#2F5BD8}.ad.s{background:#E9F7EF}.ad.s i{color:#1D7A4C}.ad.w{background:#FFF3E0;box-shadow:inset 0 0 0 1.5px #F59E0B}.ad.x{background:transparent}
+.alg{display:flex;gap:12px;font-size:11px;color:var(--sub);margin-top:8px;flex-wrap:wrap}.alg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:var(--c)}
+.asum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.asum div{background:var(--soft);border-radius:12px;padding:8px 10px}.asum b{display:block;font-size:17px}.asum small{font-size:11px;color:var(--sub)}
+@media(max-width:600px){.acal{gap:3px}.ad{min-height:52px;font-size:9px;padding:3px}.ad i{font-size:9px;letter-spacing:-.3px}}
