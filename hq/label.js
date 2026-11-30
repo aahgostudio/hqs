@@ -53,7 +53,7 @@ const imCard = r => { const late = r.status === 'open' && r.due && r.due < H.ymd
   const due = r.status === 'done' ? `<span class="due ok">✓ 완료 ${r.done_at ? md(H.ymd(new Date(r.done_at))) : ''}</span>` : r.status === 'fail' ? `<span class="due no">못 들어감</span>`
     : r.due ? `<span class="due ${late || today ? 'red' : ''}">${today ? '오늘' : late ? '기한 지남' : md(r.due) + '까지'}</span>` : '';
   return `<div class="imq ${r.status !== 'open' ? 'done' : ''}"><div class="t"><b>${esc(r.addr)}${r.unit ? ' · ' + esc(r.unit) : ''}</b>${due}</div>
-    <div class="iw">요청: ${esc(r.requested_by || '-')}${r.purpose ? ' · ' + esc(r.purpose) : ''}${r.photos ? ` · 사진 ${r.photos}장` : ''}${r.reason ? ` · 사유: ${esc(r.reason)}` : ''}</div>
+    <div class="iw">${H.S.owner ? `요청: ${esc(r.requested_by || '-')}` : '리츠부동산 요청'}${r.purpose ? ' · ' + esc(r.purpose) : ''}${r.photos ? ` · 사진 ${r.photos}장` : ''}${r.reason ? ` · 사유: ${esc(r.reason)}` : ''}</div>
     ${r.needs ? `<div class="need">${r.needs.split(/[,，]/).map(x => x.trim()).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
     ${r.status === 'open' ? `<div class="acts"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}">🗺 길찾기</a><button class="btn sm ghost" data-a="imFail" data-id="${r.id}">못 들어감 · 사유</button><label class="btn sm" style="cursor:pointer">📷 사진 올리기<input type="file" accept="image/*" multiple hidden data-imup="${r.id}"></label></div>`
       : `<div class="acts">${r.link ? `<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">매물노트 열기</a>` : ''}<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>${H.S.owner ? `<button class="btn sm ghost" data-a="imReopen" data-id="${r.id}">다시 열기</button>` : ''}</div>`}</div>`; };
@@ -64,7 +64,7 @@ const imBox = (lim) => { const open = L.im.filter(r => r.status === 'open'), don
 H.ACT.imAdd = () => H.open(`<h3>🏠 임장 요청</h3><form id="imf" class="grid" onsubmit="return false">
   <div class="field full"><label>주소</label><input class="in" name="addr" placeholder="예: 해운대구 재송동 1039-5"></div>
   <div class="field"><label>호실</label><input class="in" name="unit" placeholder="204호"></div><div class="field"><label>방문 기한</label><input class="in" name="due" type="date"></div>
-  <div class="field"><label>요청한 사람</label><input class="in" name="by" value="${H.S.owner ? '대표님' : esc(H.S.name || '')}"></div><div class="field"><label>무슨 매물</label><input class="in" name="purpose" placeholder="원룸 매물 확인"></div>
+  <div class="field"><label>요청한 사람 <small style="font-weight:500">(실장님 화면엔 안 보여요)</small></label><input class="in" name="by" value="${H.S.owner ? '대표님' : esc(H.S.name || '')}"></div><div class="field"><label>무슨 매물</label><input class="in" name="purpose" placeholder="원룸 매물 확인"></div>
   <div class="field full"><label>필요한 사진 · 확인 항목 (쉼표로)</label><input class="in" name="needs" placeholder="거실·주방·욕실 사진, 창 방향, 출입 메모"></div>
   <div class="field full"><label>매물노트 링크 (있으면)</label><input class="in" name="link" placeholder="https://..."></div></form>
   <div class="sacts"><button class="btn ghost" data-a="close">닫기</button><button class="btn" data-a="imSave">요청 넣기</button></div>`);
