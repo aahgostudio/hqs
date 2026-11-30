@@ -1016,3 +1016,5 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 @media(max-width:600px){.sdr{grid-template-columns:1fr auto}.sdr .rs{grid-column:1;font-size:12px;color:var(--sub)}}
 
 .stbd{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:#EF4444;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;margin-left:4px}
+
+.ophero .hr.eplm{background:linear-gradient(180deg,#5B79A8 0%,#2D3F66 55%,#1A2440 100%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;min-height:300px}.ophero .hr.eplm svg{width:100%;height:auto;max-height:420px;display:block}
