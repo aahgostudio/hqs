@@ -29,6 +29,17 @@ H.toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on')
 H.fail = e => { console.error(e); let b = document.getElementById('errbar'); if (!b){ b = document.createElement('div'); b.id='errbar'; b.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#FDECEC;color:#B91C1C;border:1px solid #F5B5B5;border-radius:12px;padding:10px 14px;font-size:13.5px;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.15);cursor:pointer'; b.onclick=()=>b.remove(); document.body.appendChild(b); } b.textContent = '문제가 생겼어요 (눌러서 닫기)\n' + [e && e.message || e, e && e.details, e && e.hint].filter(Boolean).join('\n'); };
 H.copy = async (t, m) => { try { await navigator.clipboard.writeText(t); H.toast(m || '복사했어요'); } catch(_) { prompt('복사해서 쓰세요', t); } };
 H.q = async p => { const r = await p; if (r.error) throw r.error; return r.data; };
+/* 1201h 직원 일당은 대표님 전용 표(assignment_pay)에 — 대표님 화면만 읽어서 붙임 · 표가 아직 없으면 예전대로 */
+H.payMerge = async (rows, nested = true) => { if (!H.S.owner || !rows || !rows.length || H._noPayTbl) return rows;
+  const ids = [...new Set(rows.map(r => nested ? r.id : r.job_id).filter(Boolean))], map = new Map();
+  try { for (let i = 0; i < ids.length; i += 150) { const {data, error} = await sb.from('assignment_pay').select('*').in('job_id', ids.slice(i, i + 150)); if (error) throw error; (data||[]).forEach(p => map.set(p.job_id + ':' + p.staff_id, p)); } }
+  catch (e) { if (/assignment_pay/.test(String(e.message || e))) H._noPayTbl = true; return rows; }
+  const put = a => { const p = map.get(a.job_id + ':' + a.staff_id); if (p) { a.pay_amount = p.pay_amount; a.extra_amount = p.extra_amount; a.pay_memo = p.pay_memo; } };
+  rows.forEach(r => nested ? (r.assignments || []).forEach(put) : put(r)); return rows; };
+H.paySet = async (job_id, staff_id, v) => {   // v: {pay_amount?, extra_amount?, pay_memo?}
+  if (!H._noPayTbl) { const {error} = await sb.from('assignment_pay').upsert(Object.assign({job_id, staff_id, updated_at: new Date().toISOString()}, v), {onConflict: 'job_id,staff_id'});
+    if (!error) return; if (!/assignment_pay/.test(error.message)) throw error; H._noPayTbl = true; }
+  await H.q(sb.from('assignments').update(v).match({job_id, staff_id})); };
 H.photoUrl = (path, bucket) => `${C.SUPABASE_URL}/storage/v1/object/public/${bucket === 'chat' ? 'chat' : 'live'}/${path}`;
 H.liveUrl = code => `${location.origin}/live/?s=${code}`;
 H.setting = k => H.S.settings ? H.S.settings[k] : null;
@@ -173,7 +184,7 @@ H.syncMaemulCodes = async () => {
 H.loadRange = async (from, to) => {
   const S = H.S; const f = H.ymd(from), t = H.ymd(to);
   const [jobs, evs, av, ph] = await Promise.all([
-    H.q(sb.from('jobs').select('*, assignments(*)').gte('job_date', f).lte('job_date', t).order('job_date').order('start_time', {nullsFirst:true})),
+    H.q(sb.from('jobs').select('*, assignments(*)').gte('job_date', f).lte('job_date', t).order('job_date').order('start_time', {nullsFirst:true})).then(H.payMerge),
     H.q(sb.from('events').select('*').gte('ev_date', f).lte('ev_date', t).order('ev_date').order('ev_time', {nullsFirst:true})),
     H.q(sb.from('availability').select('*').gte('day', f).lte('day', t)),
     H.q(sb.from('job_photos').select('*').order('created_at', {ascending:false}).limit(2000))

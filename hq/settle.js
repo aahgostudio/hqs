@@ -6,7 +6,7 @@ const md = d => `${+d.slice(5,7)}/${+d.slice(8,10)}`;
 let SD = null;
 
 async function load(d){
-  const jobs = (await H.q(sb.from('jobs').select('*, assignments(*)').eq('job_date', d).order('start_time')))
+  const jobs = (await H.q(sb.from('jobs').select('*, assignments(*)').eq('job_date', d).order('start_time')).then(H.payMerge))
     .filter(j => j.status !== 'cancelled' && j.status !== 'quote');
   const ids = new Set(); jobs.forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => ids.add(a.staff_id)));
   if (H.loadAccts) await H.loadAccts([...ids]).catch(() => {});

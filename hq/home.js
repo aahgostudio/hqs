@@ -6,7 +6,7 @@ H.view('home', {label:'홈',
     const T = H.today(); const [m0, m1] = H.monthRange(T);
     const from = H.addDays(m0 < H.addDays(T,-35) ? m0 : H.addDays(T,-35), 0), to = H.addDays(T, 21) > m1 ? H.addDays(T,21) : m1;
     await Promise.all([H.loadRange(from, to), H.loadFeed()]);
-    const [pu, dl] = H.S.owner ? await Promise.all([   // 1201g 관리자는 돈 표 안 읽음
+    const [pu, dl] = H.S.owner ? await Promise.all([   // 1201h 관리자는 돈 표 안 읽음
       H.q(H.sb.from('purchases').select('*').eq('proof_status','요청함')),
       H.q(H.sb.from('deals').select('*').gte('deal_date', H.ymd(m0)).lte('deal_date', H.ymd(m1)))
     ]) : [[], []];

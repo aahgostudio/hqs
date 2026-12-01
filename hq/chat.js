@@ -429,7 +429,7 @@ H.ACT.chPay = async () => { const R = C.room.room, nm = (R.members||[])[0] ? (R.
   await rpc('chat_admin_send', {p_room: C.cur, p_body: `${nm}님 ${n} 넣었어요\n고맙습니다`, p_photo: null}); await tick(); H.toast('입금 알림을 보내고 기록했어요'); };
 // 고객님 확인 줄 누르면 → 고객님 방 링크·안내 멘트 창
 H.ACT.chLive = async () => { const r = (C.home.rooms||[]).find(x => x.id === C.cur); if (!r || !r.job_id) return H.toast('연결된 현장을 찾지 못했어요');
-  if (!(H.S.jobs||[]).some(j => j.id == r.job_id)) { const d = await H.q(H.sb.from('jobs').select('*, assignments(*)').eq('id', r.job_id)); if (!d || !d.length) return H.toast('현장을 불러오지 못했어요'); (H.S.jobs = H.S.jobs || []).push(d[0]); }
+  if (!(H.S.jobs||[]).some(j => j.id == r.job_id)) { const d = await H.q(H.sb.from('jobs').select('*, assignments(*)').eq('id', r.job_id)).then(H.payMerge); if (!d || !d.length) return H.toast('현장을 불러오지 못했어요'); (H.S.jobs = H.S.jobs || []).push(d[0]); }
   if (!H.ACT.liveSheet) return H.toast('잠시 후 다시 눌러주세요');
   H.ACT.liveSheet({dataset: {j: String(r.job_id)}}); };
 H.ACT.chWorkDone = async () => {   // v30: 대표님·관리자가 직접 [작업 끝] (혼자 가는 현장 · 수금 담당 없는 현장)

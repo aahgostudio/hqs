@@ -644,7 +644,7 @@ H.ACT.payPick = el => { const inp = document.querySelector(`[name="pay_${el.data
 H.CHANGE.payFmt = el => { const n = H.nnum(el.value); if (n != null && !isNaN(n)) el.value = n.toLocaleString(); payNetUpd(el.name.replace(/^(pay|extra)_/, '')); };
 H.FORM.pay = async v => { const id = +v.get('id'); const j = J(id);
   for (const a of j.assignments.filter(a=>a.status==='approved'))
-    await H.q(sb.from('assignments').update({pay_amount:H.nnum(v.get('pay_'+a.staff_id)), extra_amount:H.nnum(v.get('extra_'+a.staff_id)), pay_memo:H.nn(v.get('memo_'+a.staff_id))}).match({job_id:id, staff_id:a.staff_id}));
+    await H.paySet(id, a.staff_id, {pay_amount:H.nnum(v.get('pay_'+a.staff_id)), extra_amount:H.nnum(v.get('extra_'+a.staff_id)), pay_memo:H.nn(v.get('memo_'+a.staff_id))});
   const up = {status:'done'};
   if (H.helpers(j).length) up.helpers = H.helpers(j).map(x => Object.assign({}, x, {pay:H.nnum(v.get('pay_h_'+x.id)), extra:H.nnum(v.get('extra_h_'+x.id)), memo:H.nn(v.get('memo_h_'+x.id))}));
   await H.q(sb.from('jobs').update(up).eq('id', id));

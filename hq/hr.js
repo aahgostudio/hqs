@@ -21,7 +21,7 @@ H.ACT.stCard = async el => {
   H.open(`<div class="hr"><div class="spin"></div></div>`, true);
   const isRes = s.team === 'RES';
   const [asg, nr, av, evs] = await Promise.all([
-    H.q(sb.from('assignments').select('*, jobs(id, job_date, title, status, kind, teams)').eq('staff_id', s.id)),
+    H.q(sb.from('assignments').select('*, jobs(id, job_date, title, status, kind, teams)').eq('staff_id', s.id)).then(r => H.payMerge(r, false)),
     H.q(sb.from('notice_reads').select('read_at, confirmed_at').eq('staff_id', s.id)).catch(() => []),
     H.q(sb.from('availability').select('day, kind').eq('staff_id', s.id).gte('day', ym(new Date()) + '-01')).catch(() => []),
     isRes ? H.q(sb.from('events').select('ev_date, kind, title').eq('staff_id', s.id).order('ev_date', {ascending:false}).limit(200)).catch(() => []) : []

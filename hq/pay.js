@@ -19,7 +19,7 @@ async function loadMonth(){
   const to = P.mOff === 0 ? T : m1;
   P.mKeys = [2, 1, 0].map(n => { const d = new Date(base.getFullYear(), base.getMonth() - n, 1); return H.ymd(d).slice(0, 7); });   // [2달 전, 전월, 이번]
   P.mLabel = base.getMonth() + 1;
-  P.mJobs = (await H.q(sb.from('jobs').select('id,job_date,title,kind,status,helpers,extras,refunds,boss_on,contract_mode,prt_hq_extra,total_amount,deposit_amount,balance_amount,work_done_at,collected_at,assignments(*)').gte('job_date', H.ymd(from)).lte('job_date', H.ymd(to)).order('job_date')))
+  P.mJobs = (await H.q(sb.from('jobs').select('id,job_date,title,kind,status,helpers,extras,refunds,boss_on,contract_mode,prt_hq_extra,total_amount,deposit_amount,balance_amount,work_done_at,collected_at,assignments(*)').gte('job_date', H.ymd(from)).lte('job_date', H.ymd(to)).order('job_date')).then(H.payMerge))
     .filter(j => j.status !== 'cancelled' && j.status !== 'quote');
   // 1109: 이 달에 받은 예약금 (받은 날 기준 — 대표님 공식: 예약금 + 잔금 − 인건비)
   P.mDeps = H.S.owner ? await H.q(sb.from('jobs').select('id,deposit_amount,kind,title,deposit_paid_at').eq('deposit_paid', true).neq('status', 'cancelled')
@@ -141,7 +141,7 @@ function monthBox(){
 }
 async function load(d){
   P.d = d;
-  P.jobs = (await H.q(sb.from('jobs').select('*, assignments(*)').eq('job_date', d).order('start_time')))
+  P.jobs = (await H.q(sb.from('jobs').select('*, assignments(*)').eq('job_date', d).order('start_time')).then(H.payMerge))
     .filter(j => j.status !== 'cancelled' && j.status !== 'quote');
   const ids = new Set(); P.jobs.forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => ids.add(a.staff_id)));
   if (H.loadAccts) await H.loadAccts([...ids]).catch(() => {});
@@ -219,13 +219,13 @@ H.ACT.pyAlpha = async el => {
   let v = el.dataset.v;
   if (v === 'ask') { const t = prompt('추가 금액 (원, 예: 15000 · 만원 단위면 1.5)'); if (!t) return; v = +String(t).replace(/[^0-9.]/g,''); if (v < 1000) v = Math.round(v * 10000); }
   const nx = v === '0' ? 0 : (+a.extra_amount || 0) + (+v);
-  await H.q(sb.from('assignments').update({extra_amount: nx}).match({job_id: j.id, staff_id: el.dataset.s}));
+  await H.paySet(j.id, el.dataset.s, {extra_amount: nx});
   a.extra_amount = nx; H._dirty = Date.now(); H.render();
 };
 H.ACT.pyBase = async el => {
   const {j, a} = findA(el.dataset.s, el.dataset.j); if (!a) return;
   const t = prompt('이 현장 기본 지급액 (원)', baseOf(H.P(el.dataset.s), a)); if (t == null) return;
-  const v = +String(t).replace(/[^0-9]/g,''); await H.q(sb.from('assignments').update({pay_amount: v}).match({job_id: j.id, staff_id: el.dataset.s}));
+  const v = +String(t).replace(/[^0-9]/g,''); await H.paySet(j.id, el.dataset.s, {pay_amount: v});
   a.pay_amount = v; H._dirty = Date.now(); H.render();
 };
 H.ACT.pyDone = async el => {
@@ -236,7 +236,7 @@ H.ACT.pyDone = async el => {
     await H.q(sb.from('jobs').update({helpers: list}).eq('id', j.id));
     H._dirty = Date.now(); H.toast(`외부지원 ${p.s.name}님 입금 완료 기록`); await load(P.d); H.render(); return;
   }
-  for (const i of p.items) await H.q(sb.from('assignments').update({pay_amount: i.b, paid: true}).match({job_id: i.j.id, staff_id: p.s.id}));
+  for (const i of p.items) { await H.paySet(i.j.id, p.s.id, {pay_amount: i.b}); await H.q(sb.from('assignments').update({paid: true}).match({job_id: i.j.id, staff_id: p.s.id})); }
   await H.payNotify(p.s.id, p.net, P.d, P.d === H.ymd(new Date()) ? '' : `${md(P.d)} 정산`);
   H._dirty = Date.now();   // 홈·다른 화면이 예전 데이터로 '안 눌렀다'고 뜨지 않게
   H.toast(`${p.s.name}님 입금 완료 기록`); await load(P.d); await loadMonth().catch(() => {}); H.render();

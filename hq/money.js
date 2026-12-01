@@ -7,7 +7,7 @@ H.view('money', {label:'경영', owner:true,
   async load(){
     const [m0, m1] = H.monthRange(V.money.month); const f = ymd(m0), t = ymd(m1);
     const [jobs, deals, shares, rules, ex, pu, staff, depRcv] = await Promise.all([
-      H.q(sb.from('jobs').select('*, assignments(*)').gte('job_date', f).lte('job_date', t).order('job_date')),
+      H.q(sb.from('jobs').select('*, assignments(*)').gte('job_date', f).lte('job_date', t).order('job_date')).then(H.payMerge),
       H.q(sb.from('deals').select('*').gte('deal_date', f).lte('deal_date', t).order('deal_date')),
       H.q(sb.from('deal_shares').select('*')),
       H.q(sb.from('pay_rules').select('*')),
