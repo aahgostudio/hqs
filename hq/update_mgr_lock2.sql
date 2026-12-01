@@ -1,4 +1,4 @@
--- 1201m 관리자 잠금 2단계 · 편집창 비우고 붙여넣기
+-- 1201n 관리자 잠금 2단계 · 편집창 비우고 붙여넣기
 -- ① 부동산 계약(deals): 대표님만
 -- ② 운영비(expenses)·외주 지급(purchases): 관리자는 넣기 + 자기가 넣은 것만 보기/고치기 · 전체·합계는 대표님만
 drop policy if exists "admin_all" on public.deals;
