@@ -6,10 +6,10 @@ H.view('home', {label:'홈',
     const T = H.today(); const [m0, m1] = H.monthRange(T);
     const from = H.addDays(m0 < H.addDays(T,-35) ? m0 : H.addDays(T,-35), 0), to = H.addDays(T, 21) > m1 ? H.addDays(T,21) : m1;
     await Promise.all([H.loadRange(from, to), H.loadFeed()]);
-    const [pu, dl] = await Promise.all([
+    const [pu, dl] = H.S.owner ? await Promise.all([   // 1201g 관리자는 돈 표 안 읽음
       H.q(H.sb.from('purchases').select('*').eq('proof_status','요청함')),
       H.q(H.sb.from('deals').select('*').gte('deal_date', H.ymd(m0)).lte('deal_date', H.ymd(m1)))
-    ]);
+    ]) : [[], []];
     H.S.puWait = pu; H.S.dealsMonth = dl;
     // 1107: 이번 달에 실제로 받은 예약금 (받은 날 기준) — SQL 안 돌렸으면 null → 예전 방식
     // 1112: 못 받은 예약금 — 날짜 상관없이 일정 올린 뒤 안 받은 건 전부 (다음 달 현장도)

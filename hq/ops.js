@@ -35,7 +35,7 @@ H.view('ops', {label:'영업파트너',
     const quotes = (H.S.jobs||[]).filter(j=>j.status==='quote').length;
     const newRefs = (H.S.refs||[]).filter(r=>r.status==='new').length;
     const nav = `<div class="subnav">${PSUBS.filter(([k])=>k!=='pfee'||H.S.owner).map(([k,l])=>`<button data-a="opsSub" data-s="${k}" aria-pressed="${s===k}">${l}${k==='pin'&&newRefs?`<span class="cnt">${newRefs}</span>`:''}${k==='pchat'&&H.pUnread&&H.pUnread()?`<span class="cnt">${H.pUnread()}</span>`:''}</button>`).join('')}</div>
-      <div class="opsmini"><span>기타 운영</span>${SUBS.map(([k,l])=>`<button data-a="opsSub" data-s="${k}" aria-pressed="${s===k}">${l}${k==='order'&&quotes?` ${quotes}`:''}</button>`).join('')}</div>`;
+      <div class="opsmini"><span>기타 운영</span>${SUBS.filter(([k])=>k!=='deals'||H.S.owner).map(([k,l])=>`<button data-a="opsSub" data-s="${k}" aria-pressed="${s===k}">${l}${k==='order'&&quotes?` ${quotes}`:''}</button>`).join('')}</div>`;
     const mnav = ['money','deals','buy','exp','pfee'].includes(s) ? `<div style="display:flex;gap:6px;align-items:center"><button class="btn ghost sm" data-a="opsMonth" data-n="-1">${H.I('left')}</button><b>${m.getFullYear()}년 ${m.getMonth()+1}월</b><button class="btn ghost sm" data-a="opsMonth" data-n="1">${H.I('right')}</button></div>` : '';
     const body = ({pin: H.partnerIn, pchat: H.partnerChat, plist: H.partnerList, pkit: H.partnerKit, pfee: H.partnerFee, order, match, money, deals, buy, exp, cs}[s] || H.partnerIn)();   // 1108: 빈 날 특가 뺌
     return `<div class="bh opsbar" style="margin:0">${nav}${mnav}</div>${body}`;
@@ -111,8 +111,8 @@ function money(){
         <td>${j.deposit_amount?`${won(j.deposit_amount)} ${pillPay(j.deposit_paid)}<div class="note">${esc(j.deposit_how||'')} ${proofPill(j.deposit_proof, j.deposit_issued, j.deposit_how, +j.deposit_amount)}</div>`:'-'}</td>
         <td>${j.balance_amount!=null?`${won(j.balance_amount)} ${j.collected_at?'<span class="pill p-ok">받음</span>':j.job_date<T?'<span class="pill p-warn">미수</span>':'<span class="pill p-wait">현장</span>'}<div class="note">${esc(j.balance_how||'')} ${proofPill(j.balance_proof, j.balance_issued, j.balance_how, +j.balance_amount)}</div>`:'-'}</td>
         <td>${(j.extras||[]).map(x=>`<div>${won(x.amount)} <span class="note">${esc(x.name)}${x.notice==='site'?' · 현장 추가':' · 견적 때 고지'}${x.agreed===false?' · 미동의':''}</span></div>`).join('') || '-'}</td>
-        <td>${ap.map(a=>`<div>${esc(H.P(a.staff_id).name)} <span class="note">${a.pay_amount!=null?won((+a.pay_amount||0)+(+a.extra_amount||0)):'-'}</span></div>`).join('') || (j.contract_mode?'<span class="note">도급팀</span>':'-')}</td>
-        <td style="white-space:nowrap"><button class="btn sm" data-a="moneySheet" data-j="${j.id}">금액 · 증빙</button> <button class="btn sm ghost" data-a="payClose" data-j="${j.id}">지급액</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">이 달 현장이 없어요</td></tr>'}
+        <td>${ap.map(a=>`<div>${esc(H.P(a.staff_id).name)} <span class="note">${!H.S.owner?'':a.pay_amount!=null?won((+a.pay_amount||0)+(+a.extra_amount||0)):'-'}</span></div>`).join('') || (j.contract_mode?'<span class="note">도급팀</span>':'-')}</td>
+        <td style="white-space:nowrap"><button class="btn sm" data-a="moneySheet" data-j="${j.id}">금액 · 증빙</button>${H.S.owner?` <button class="btn sm ghost" data-a="payClose" data-j="${j.id}">지급액</button>`:''}</td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">이 달 현장이 없어요</td></tr>'}
     </tbody></table></div><p class="note">결제·증빙: 카드 · 세금계산서 · 현금영수증 · 현금 · 계좌이체 · 플랫폼 | 추가금은 줄마다 사유 · 견적 때 고지/현장 추가 · 고객 동의를 남겨요</p></section>`;
 }
 const sel = (name, list, v, blank='-') => `<select class="in sm" name="${name}"><option value="">${blank}</option>${list.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`;
@@ -177,7 +177,7 @@ H.FORM.money = async (v, f) => { const id = +v.get('id'); const j = H.J(id);
 
 /* ---------- 부동산 계약 (중개보수) ---------- */
 const SIDES = {'월세':['임대인','임차인'],'전세':['임대인','임차인'],'매매':['매도인','매수인'],'기타':['의뢰인','상대방']};
-function deals(){
+function deals(){ if (!H.S.owner) return `<section class="box"><p class="note">부동산 계약은 대표님만 봐요</p></section>`;
   const S = H.S; const resStaff = S.staff.filter(s=>s.team==='RES');
   const mmDone = S.owner && S.mm ? (S.mm.all||[]).filter(r=>r[3]==='계약완료' && !(S.deals||[]).some(d=>d.maemul_id===r[1])).slice(0,8) : [];
   return `<section class="box"><div class="bh"><h3><i class="dot" style="background:var(--res)"></i>리츠부동산 · 계약 중개보수</h3><button class="btn sm" data-a="dealNew">+ 계약 추가</button></div>
@@ -220,7 +220,7 @@ H.FORM.deal = async (v, f) => {
 function buy(){
   const S = H.S; const old = (S.puWait||[]).filter(p => (Date.now() - parse(p.pu_date)) / 864e5 > 7);
   return `${old.length?`<div class="banner warn">세금계산서·현금영수증 '요청함'이 7일 넘은 건 ${old.length}개: ${old.map(p=>esc(p.vendor||p.category)+' '+won(p.amount)).join(', ')} — 지금 다시 요청하세요</div>`:''}
-    <section class="box"><div class="bh"><h3><i class="dot" style="background:var(--prt)"></i>외주 · 도급 지급 <span class="sub">우리가 낸 돈, 받은 증빙 (매입 자료)</span></h3><button class="btn sm" data-a="buyNew">+ 지급 추가</button></div>
+    <section class="box"><div class="bh"><h3><i class="dot" style="background:var(--prt)"></i>외주 · 도급 지급 <span class="sub">${H.S.owner?'우리가 낸 돈, 받은 증빙 (매입 자료)':'내가 넣은 것만 보여요 · 합계는 대표님 화면에서'}</span></h3><button class="btn sm" data-a="buyNew">+ 지급 추가</button></div>
     <div class="tbl"><table><thead><tr><th>날짜 · 현장</th><th>항목</th><th>지급처</th><th class="num">지급액</th><th>받은 증빙</th><th>지급 방법</th><th></th></tr></thead><tbody>
     ${(S.purchases||[]).map(p => { const j = (S.jobs||[]).find(x=>x.id===p.job_id);
       return `<tr><td>${md(p.pu_date)} ${j?esc(j.title):''}</td><td>${esc(p.category)}</td><td>${esc(p.vendor||'')}</td><td class="num">${won(p.amount)}</td>
@@ -264,7 +264,7 @@ function exp(){
       <div class="field"><label>영수증</label><select name="has_receipt"><option value="1">있음</option><option value="0">없음</option></select></div>
       <div class="field" style="display:flex;align-items:flex-end"><button class="btn" type="submit" style="width:100%">추가</button></div></form>
     <div style="margin-top:10px">${list.map(x=>`<div class="rw"><span>${md(x.ex_date)} · ${esc(x.memo||x.category)} <span class="tag" style="background:${x.biz==='clean'?'var(--clean)':x.biz==='res'?'var(--res)':'#6B7280'}">${bizL(x.biz)}</span> <span class="note">${esc(x.category)} · ${esc(x.account||'')}${x.has_receipt?'':' · <span style="color:var(--warn)">영수증 없음</span>'}</span></span><span><b>${won(x.amount)}</b> <button class="btn sm ghost" style="padding:1px 7px" data-a="expDel" data-id="${x.id}" aria-label="지우기">✕</button></span></div>`).join('') || '<p class="empty">이 달 운영비가 없어요</p>'}</div>
-    <div class="sum"><span>${V.ops.month.getMonth()+1}월 운영비 합계</span><b>${won(tot)}원</b></div></section>
+    ${H.S.owner?`<div class="sum"><span>${V.ops.month.getMonth()+1}월 운영비 합계</span><b>${won(tot)}원</b></div>`:'<p class="note">내가 넣은 것만 보여요 · 합계는 대표님 화면에서</p>'}</section>
     <section class="box"><div class="bh"><h3>도움말</h3></div><p class="note">· 사업용 카드는 홈택스에 등록해 두면 경비 정리가 쉬워요.<br>· 현금으로 쓴 건 영수증이 없으면 경비 인정이 어려울 수 있어요 (세무사 확인).<br>· 항목별·구좌별 합계는 대표 화면(돈)에서 보여요.</p></section></div>`;
 }
 H.FORM.exp = async (v, f) => { await H.q(sb.from('expenses').insert({ex_date:v.get('ex_date'), biz:v.get('biz'), category:v.get('category'), memo:H.nn(v.get('memo')), amount:H.nnum(v.get('amount')), account:v.get('account'), has_receipt:v.get('has_receipt')==='1'}));
