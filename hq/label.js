@@ -26,7 +26,7 @@ H.lbLoad = async () => {
   L.jobs = [];
   if (me) { const {data} = await sb.from('jobs').select('id,job_date,status,title,assignments(staff_id,status)').gte('job_date', w0).lte('job_date', w1).neq('status', 'cancelled');
     L.jobs = (data||[]).filter(j => (j.assignments||[]).some(a => a.staff_id === me.id && a.status === 'approved')); }
-  L.monN = me ? (await doneOf(H.ymd(H.today()).slice(0, 7), me)).length : 0;   // 1201i 이번 달 다녀온 현장 수
+  L.monN = me ? (await doneOf(H.ymd(H.today()).slice(0, 7), me)).length : 0;   // 1201j 이번 달 다녀온 현장 수
 };
 const weekBox = () => { const [w0, w1] = wk(), W = L.week, today = H.ymd(H.today());
   const jd = L.jobs.filter(j => j.status === 'done' || j.job_date < today).length, jn = L.jobs.length;
@@ -193,7 +193,7 @@ const hqsBox = () => { const Q = L.hq; if (!Q) return '<section class="box"><p c
     ${ln('작업 끝 안 누른 현장', Q.notDone, '일정 보기', '', 'sched')}
     ${ln('고객님 방 답장 대기', Q.cust, '대화 열기', '', 'chat')}</div></section>`; };
 
-/* ---------- 1201i 다녀온 현장 (실적 기록) — 금액 없음 · 일정판 확정 현장 자동 · 역할은 대표님이 일정에서 ---------- */
+/* ---------- 1201j 다녀온 현장 (실적 기록) — 금액 없음 · 일정판 확정 현장 자동 · 역할은 대표님이 일정에서 ---------- */
 const ROLE = {lead:['팀장','p'], edu:['교육 동행','o']}, WD = ['일','월','화','수','목','금','토'];
 async function doneOf(ym, me) { const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), today = H.ymd(H.today());
   const end = `${ym}-${pad(last)}` < today ? `${ym}-${pad(last)}` : today;
@@ -234,12 +234,12 @@ const kpis = () => { const [w0, w1] = wk(), today = H.ymd(H.today()), W = L.week
   const imW = (L.im || []).filter(r => !r.due || (r.due >= w0 && r.due <= w1) || r.status === 'open'), iD = imW.filter(r => r.status !== 'open').length;
   const v = LP(), dn = v.items.filter(i => i.done).length;
   const k = (n, l, h) => `<a class="lbk" href="#${h}"><b>${n}</b><small>${l}</small></a>`;
-  const k1 = `<a class="lbk on" href="#lbdone"><b>${jd}/${jn}</b><small>🧹 현장 청소·교육</small><em>이번 달 ${L.monN || 0}곳 ›</em></a>`;   // 1201i 누르면 다녀온 현장
+  const k1 = `<a class="lbk on" href="#lbdone"><b>${jd}/${jn}</b><small>🧹 현장 청소·교육</small><em>이번 달 ${L.monN || 0}곳 ›</em></a>`;   // 1201j 누르면 다녀온 현장
   return `<div class="lbks">${k1}${k(`${sN}/${sg}`, '📞 영업 연락', 'salesdb')}${k(`${iD}/${imW.length}`, '🏠 임장', 'imjang')}${k(`${dn}/${v.items.length}`, '🎓 강의 준비', 'lecture')}${k(L.hq ? hqsN() + '건' : '…', '🧹 HQS 확인할 것', 'hqsm')}</div>`; };
 
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
-const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE · 옆동 1층</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 빌리지 보기</button></div>${H.landmark({hi:'hajin'})}</section>` : '';   // 1201 내 사무실
-const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">옆동 1층 · ${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
+const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 빌리지 보기</button></div>${H.landmark({hi:'hajin', vb:'300 440 480 300'})}</section>` : '';   // 1201 내 사무실
+const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
 H.view('label', {label:'레이블', async load(){ await H.lbLoad(); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + kpis() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
