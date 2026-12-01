@@ -30,9 +30,9 @@ H.ACT.storeGo = el => { const st = H.STORES.find(s => s.k === el.dataset.k); if 
 H.ownerBar = k => {
   const cur = H.storeOfView(k);
   try { localStorage.setItem('hq_store', cur.k); } catch(_){}
-  const tabs = H.STORES.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? st.icon + ' ' : `<i></i>`}${esc(st.name)}<small>${H.storeStage(st)}</small>${st.views.includes('chat') && st.k !== cur.k && H.S.chatUnread ? `<b class="stbd">${H.S.chatUnread}</b>` : ''}</button>`).join('')
+  const tabs = H.STORES.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? st.icon + ' ' : `<i></i>`}${esc(st.name)}<small>${H.storeStage(st)}</small>${st.views.includes('chat') && st.k !== cur.k && H.S.chatUnread ? `<b class="stbd">${H.S.chatUnread}</b>` : ''}${st.k === 'label' && H.lbBadge ? H.lbBadge('label:tab') : ''}</button>`).join('')
     + `<button class="stp add" data-a="opiJoin">＋ 협력사</button>`;
-  const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}</a>`).join('');
+  const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}${cur.k === 'label' && H.lbBadge ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="매장 메뉴">${sub}</nav>`};
 };
 H.ACT.opiJoin = () => H.open(`<h3>협력사 입점</h3><p class="note" style="line-height:1.7">외부 사장님이 입점하면 여기에 탭이 하나 더 생겨요.<br>첫 협력사는 도급팀 4주 시범으로 시작할 예정이에요 (로드맵 4단계).</p><div class="sacts"><button class="btn" data-a="close">확인</button></div>`);
