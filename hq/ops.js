@@ -63,7 +63,7 @@ const parseRange = p => { const s = String(p||'').replace(/,/g,''); if (/평당/
 H.ACT.quoteSheet = el => { const j = H.J(el.dataset.j); const opts = H.setting('extra_options') || []; const sel = new Set((j.quote&&j.quote.items)||[]);
   const groups = [...new Set(opts.map(o=>o.g))];
   H.open(`<form data-f="quote"><h3>견적 · 미리 묻는 체크리스트</h3><p class="note" style="margin:-6px 0 10px">${esc(j.title)} · 상담 때 고객에게 확인 → 체크한 항목은 견적서에 '예상 추가금'으로 미리 표시돼요.</p>
-    <div class="fg"><div class="field"><label>기본 금액</label><input type="number" step="1000" name="base" value="${j.total_amount??''}"></div><div class="field"><label>메모</label><input name="note" value="${esc((j.quote&&j.quote.note)||'')}"></div></div>
+    <div class="fg"><div class="field"><label>기본 금액</label><input type="number" step="1" name="base" value="${j.total_amount??''}"></div><div class="field"><label>메모</label><input name="note" value="${esc((j.quote&&j.quote.note)||'')}"></div></div>
     ${groups.map(g=>`<div class="ptitle">${esc(g)}</div><div class="chk">${opts.filter(o=>o.g===g).map(o=>`<label><input type="checkbox" name="it" value="${esc(o.n)}" ${sel.has(o.n)?'checked':''}>${esc(o.n)}<b>${esc(o.p)}</b></label>`).join('')}</div>`).join('')}
     ${H.sacts('저장', `<button type="button" class="btn ghost" data-a="quoteCopyForm" style="flex:0 0 auto">안내 멘트 복사</button>`)}<input type="hidden" name="id" value="${j.id}"></form>`, true); };
 const quoteText = (j, base, items) => { const opts = H.setting('extra_options') || []; let lo = 0, hi = 0, open = false;
@@ -118,7 +118,7 @@ function money(){
 const sel = (name, list, v, blank='-') => `<select class="in sm" name="${name}"><option value="">${blank}</option>${list.map(x=>`<option ${v===x?'selected':''}>${x}</option>`).join('')}</select>`;
 const xRow = (x, opts) => `<div class="xl" data-x>
     <div style="display:flex;gap:4px"><select class="in sm" data-c="xopt" style="max-width:44%"><option value="">항목 선택</option>${opts.map(o=>`<option value="${esc(o.n)}" data-v="${o.v||''}">${esc(o.n)} (${esc(o.p)})</option>`).join('')}<option value="__">직접 입력</option></select><input class="in sm" name="x_name" value="${esc(x.name||'')}" placeholder="사유"></div>
-    <input class="in sm num" type="number" step="1000" name="x_amount" value="${x.amount??''}" placeholder="금액">
+    <input class="in sm num" type="number" step="1" name="x_amount" value="${x.amount??''}" placeholder="금액">
     <select class="in sm" name="x_notice"><option value="pre" ${x.notice!=='site'?'selected':''}>견적 때 고지</option><option value="site" ${x.notice==='site'?'selected':''}>현장 추가</option></select>
     <div style="display:flex;gap:3px">${sel('x_how', H.HOW, x.how, '결제')}${sel('x_proof', H.PROOF, x.proof, '증빙')}</div>
     <div style="display:flex;gap:6px"><label class="ck"><input type="checkbox" name="x_agreed" ${x.agreed!==false?'checked':''}>동의</label><label class="ck"><input type="checkbox" name="x_issued" ${x.issued?'checked':''}>발행</label><button type="button" class="btn sm ghost" data-a="xDel" style="padding:2px 7px">✕</button></div></div>`;
@@ -126,21 +126,21 @@ H.ACT.moneySheet = el => { const j = H.J(el.dataset.j); const opts = H.setting('
   const cb = (n, v, l) => `<label class="ck" style="font-size:12.5px;display:flex;gap:4px;align-items:center"><input type="checkbox" name="${n}" ${v?'checked':''}>${l}</label>`;
   H.open(`<form data-f="money"><h3>금액 · 증빙 · 추가금</h3><p class="note" style="margin:-6px 0 10px">${esc(j.title)} · ${md(j.job_date)}</p>
     <div class="fg">
-      <div class="field"><label>계약 금액</label><input type="number" step="1000" name="total_amount" value="${j.total_amount??''}"></div>
+      <div class="field"><label>계약 금액</label><input type="number" step="1" name="total_amount" value="${j.total_amount??''}"></div>
       <div class="field"><label>도급 정산</label><select name="contract_mode"><option value="">도급 아님</option><option value="A" ${j.contract_mode==='A'?'selected':''}>A · 예약금만 본사 (잔금은 팀이 직접)</option><option value="B" ${j.contract_mode==='B'?'selected':''}>B · 전액 받고 잔금 송금</option></select></div>
       <div class="sec">예약금</div>
-      <div class="field"><label>금액</label><input type="number" step="1000" name="deposit_amount" value="${j.deposit_amount??''}"></div>
+      <div class="field"><label>금액</label><input type="number" step="1" name="deposit_amount" value="${j.deposit_amount??''}"></div>
       <div class="field"><label>결제 · 증빙</label><div style="display:flex;gap:4px">${sel('deposit_how', H.HOW, j.deposit_how, '결제')}${sel('deposit_proof', H.PROOF, j.deposit_proof, '증빙')}</div></div>
       <div class="field full" style="display:flex;gap:14px">${cb('deposit_paid', j.deposit_paid, '입금 받음')}${cb('deposit_issued', j.deposit_issued, '증빙 발행함')}</div>
       <div class="sec">잔금</div>
-      <div class="field"><label>금액</label><input type="number" step="1000" name="balance_amount" value="${j.balance_amount??''}"></div>
+      <div class="field"><label>금액</label><input type="number" step="1" name="balance_amount" value="${j.balance_amount??''}"></div>
       <div class="field"><label>결제 · 증빙</label><div style="display:flex;gap:4px">${sel('balance_how', H.HOW, j.balance_how, '결제')}${sel('balance_proof', H.PROOF, j.balance_proof, '증빙')}</div></div>
       <div class="field"><label>수금 담당</label><select name="collector_id"><option value="">없음 (회사 계좌)</option>${H.S.staff.filter(s=>s.can_collect&&s.status!=='left').map(s=>`<option value="${s.id}" ${j.collector_id===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
       <div class="field" style="display:flex;gap:14px;align-items:flex-end">${cb('collected', !!j.collected_at, '잔금 받음')}${cb('balance_issued', j.balance_issued, '증빙 발행함')}</div>
       <div class="sec">추가금 (줄마다 사유)</div>
       <div class="full" id="xbox">${(j.extras||[]).map(x=>xRow(x, opts)).join('')}</div>
       <div class="full"><button type="button" class="btn sm ghost" data-a="xAdd">+ 추가금 줄 추가</button> <span class="note">항목을 고르면 기준가가 들어가요. 현장 추가는 고객 동의 체크 후 저장</span></div>
-      ${j.contract_mode || H.isPartner(j) ? `<div class="field full prt-hx"><label>🤝 도급 추가금 중 본사로 온 돈 <small style="font-weight:500">비우면 절반으로 계산</small></label><input type="number" step="1000" name="prt_hq_extra" value="${j.prt_hq_extra ?? ''}" placeholder="예: 20000"><span class="note">현장마다 나누는 금액이 다르면 여기 적어주세요 · 경영 → 클린 · 도급 정산에 그대로 들어가요</span></div>` : ''}
+      ${j.contract_mode || H.isPartner(j) ? `<div class="field full prt-hx"><label>🤝 도급 추가금 중 본사로 온 돈 <small style="font-weight:500">비우면 절반으로 계산</small></label><input type="number" step="1" name="prt_hq_extra" value="${j.prt_hq_extra ?? ''}" placeholder="예: 20000"><span class="note">현장마다 나누는 금액이 다르면 여기 적어주세요 · 경영 → 클린 · 도급 정산에 그대로 들어가요</span></div>` : ''}
       <div class="sec">고객에게 돌려준 돈 (페이백 · 클레임) <small style="font-weight:500">매출에서 빠져요</small></div>
       <div class="full" id="rbox">${(j.refunds||[]).map(rRow).join('')}</div>
       <div class="full"><button type="button" class="btn sm ghost" data-a="rAdd">+ 페이백 · 클레임 줄 추가</button></div>
@@ -148,7 +148,7 @@ H.ACT.moneySheet = el => { const j = H.J(el.dataset.j); const opts = H.setting('
 // 1108: 페이백 · 클레임 줄
 const rRow = r => `<div class="xl" data-r style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
   <select name="r_kind" style="width:auto">${['페이백','클레임','환불','기타'].map(k=>`<option ${r.kind===k?'selected':''}>${k}</option>`).join('')}</select>
-  <input type="number" name="r_amount" step="1000" placeholder="금액" value="${r.amount??''}" style="width:110px">
+  <input type="number" name="r_amount" step="1" placeholder="금액" value="${r.amount??''}" style="width:110px">
   <input type="date" name="r_at" value="${r.at || H.ymd(H.today())}" style="width:auto">
   <input name="r_memo" placeholder="사유 (예: 리뷰 페이백, 얼룩 재방문 대신)" value="${H.esc(r.memo||'')}" style="flex:1;min-width:140px">
   <button type="button" class="btn sm ghost" data-a="rDel">✕</button></div>`;
@@ -193,7 +193,7 @@ function deals(){ if (!H.S.owner) return `<section class="box"><p class="note">�
 function dealSheet(d){
   const S = H.S; const res = S.staff.filter(s=>s.team==='RES' && s.status!=='left');
   const kind = d.deal_kind || '월세'; const sides = (d.sides && d.sides.length) ? d.sides : (SIDES[kind]||SIDES['기타']).map(s=>({side:s}));
-  const row = (x,i) => `<div class="xl" data-sd style="grid-template-columns:.8fr 1fr 1.6fr auto"><input class="in sm" name="sd_side" value="${esc(x.side||'')}" placeholder="받는 쪽"><input class="in sm num" type="number" step="1000" name="sd_amount" value="${x.amount??''}" placeholder="중개보수">
+  const row = (x,i) => `<div class="xl" data-sd style="grid-template-columns:.8fr 1fr 1.6fr auto"><input class="in sm" name="sd_side" value="${esc(x.side||'')}" placeholder="받는 쪽"><input class="in sm num" type="number" step="1" name="sd_amount" value="${x.amount??''}" placeholder="중개보수">
     <div style="display:flex;gap:3px">${sel('sd_how', ['계좌이체','카드','현금'], x.how, '결제')}${sel('sd_proof', ['현금영수증','카드','세금계산서','없음'], x.proof, '증빙')}</div>
     <div style="display:flex;gap:6px"><label class="ck"><input type="checkbox" name="sd_paid" ${x.paid!==false?'checked':''}>받음</label><label class="ck"><input type="checkbox" name="sd_issued" ${x.issued?'checked':''}>발행</label></div></div>`;
   H.open(`<form data-f="deal"><h3>${d.id?'계약 수정':'계약 추가'}</h3><div class="fg">
@@ -236,7 +236,7 @@ function buySheet(p){
     <div class="field"><label>항목</label><select name="category">${BUY_CAT.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="field"><label>사업</label><select name="biz">${BIZ.map(([k,l])=>`<option value="${k}" ${(p.biz||'clean')===k?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>지급처</label><input name="vendor" value="${esc(p.vendor||'')}" placeholder="○○철거 · 해운대팀"></div>
-    <div class="field"><label>지급액</label><input type="number" step="1000" name="amount" value="${p.amount??''}" required></div>
+    <div class="field"><label>지급액</label><input type="number" step="1" name="amount" value="${p.amount??''}" required></div>
     <div class="field"><label>받을 증빙</label><select name="proof">${BUY_PROOF.map(c=>`<option ${p.proof===c?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="field"><label>증빙 상태</label><select name="proof_status">${['받음','요청함','없음'].map(c=>`<option ${(p.proof_status||'요청함')===c?'selected':''}>${c}</option>`).join('')}</select></div>
     <div class="field"><label>지급 방법</label><select name="pay_how">${['계좌이체','현금','카드'].map(c=>`<option ${p.pay_how===c?'selected':''}>${c}</option>`).join('')}</select></div>
@@ -259,7 +259,7 @@ function exp(){
       <div class="field"><label>사업</label><select name="biz">${BIZ.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
       <div class="field"><label>항목</label><select name="category">${EXP_CAT.map(c=>`<option>${c}</option>`).join('')}</select></div>
       <div class="field"><label>내용</label><input name="memo" placeholder="당근 지역광고"></div>
-      <div class="field"><label>금액</label><input type="number" step="100" name="amount" required></div>
+      <div class="field"><label>금액</label><input type="number" step="1" name="amount" required></div>
       <div class="field"><label>결제 구좌</label><select name="account">${ACCOUNTS.map(c=>`<option>${c}</option>`).join('')}</select></div>
       <div class="field"><label>영수증</label><select name="has_receipt"><option value="1">있음</option><option value="0">없음</option></select></div>
       <div class="field" style="display:flex;align-items:flex-end"><button class="btn" type="submit" style="width:100%">추가</button></div></form>

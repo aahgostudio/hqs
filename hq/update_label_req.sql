@@ -1,4 +1,4 @@
--- 1202a 실장님 → 대표님 요청함 · 편집창 비우고 붙여넣기
+-- 1203a 실장님 → 대표님 요청함 · 편집창 비우고 붙여넣기
 create table if not exists public.label_req (
   id         bigserial primary key,
   kind       text not null check (kind in ('db','doc','quote','site','imjang','off','idea','call')),

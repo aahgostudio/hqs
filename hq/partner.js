@@ -94,8 +94,8 @@ H.ACT.refEdit = el => { const r = R(el.dataset.r); if (!r) return;
     <p class="note" style="margin:-6px 0 10px">소개 · ${esc(PT(r.partner_id).name)} · ${SRC[r.source]||''} · ${md(r.created_at.slice(0,10))}${r.phone ? ` · <a href="tel:${esc(digits(r.phone))}">${esc(r.phone)}</a>` : ''}</p>
     <div class="chips" style="margin-bottom:12px">${Object.entries(ST).map(([k,[l]]) => `<label><input type="radio" name="status" value="${k}" ${r.status===k?'checked':''}><span>${l}</span></label>`).join('')}</div>
     <div class="fg">
-      <div class="field"><label>계약금액 (1회)</label><input type="number" step="1000" name="amount" value="${r.amount??''}" placeholder="예) 3000000"></div>
-      <div class="field"><label>정기청소 월 금액</label><input type="number" step="1000" name="monthly" value="${r.monthly??''}" placeholder="정기일 때만"></div>
+      <div class="field"><label>계약금액 (1회)</label><input type="number" step="1" name="amount" value="${r.amount??''}" placeholder="예) 3000000"></div>
+      <div class="field"><label>정기청소 월 금액</label><input type="number" step="1" name="monthly" value="${r.monthly??''}" placeholder="정기일 때만"></div>
       <div class="field full"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="recurring" ${r.recurring?'checked':''} style="width:auto">정기청소 (월 금액 × ${PT(r.partner_id).months||3}개월 수수료)</label></div>
       <div class="field full"><label>일정판 현장 연결 (잔금 받음 확인용)</label><select name="job_id"><option value="">연결 안 함</option>${jobs.map(j => `<option value="${j.id}" ${r.job_id===j.id?'selected':''}>${md(j.job_date)} ${esc(j.title)}</option>`).join('')}</select></div>
       <div class="field full"><label>파트너에게 보이는 메모</label><input name="note" value="${esc(r.note||'')}" placeholder="예) 11/6 현장 견적 방문 예정"></div>

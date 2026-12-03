@@ -487,9 +487,9 @@ ${j.id ? repScopeHtml(j) : repHtml(j)}
     <div class="sec">${lock} 관리 정보 (직원에게 안 보임)</div>
     <div class="field"><label>오더 채널</label><select name="order_channel"><option value="">-</option>${chans.map(c=>`<option ${(j.order_channel||(j.series_id?'정기':''))===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div class="field"><label>상태</label><select name="status">${[['quote','견적 중 (오더 접수함)'],['open','모집 중'],['full','인원 완료'],['done','마감 완료'],['cancelled','취소']].map(([v,l])=>`<option value="${v}" ${j.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div class="field"><label>계약금액</label><input type="number" name="total_amount" step="1000" value="${j.total_amount??''}"></div>
-    <div class="field"><label>예약금</label><input type="number" name="deposit_amount" step="1000" value="${j.deposit_amount??''}"></div>
-    <div class="field"><label>현장 잔금</label><input type="number" name="balance_amount" step="1000" value="${j.balance_amount??''}"></div>
+    <div class="field"><label>계약금액</label><input type="number" name="total_amount" step="1" value="${j.total_amount??''}"></div>
+    <div class="field"><label>예약금</label><input type="number" name="deposit_amount" step="1" value="${j.deposit_amount??''}"></div>
+    <div class="field"><label>현장 잔금</label><input type="number" name="balance_amount" step="1" value="${j.balance_amount??''}"></div>
     <div class="field"><label>수금 담당</label><select name="collector_id"><option value="">없음 (대표 · 회사 계좌)</option>${[['수금 담당 가능', s=>s.can_collect], ['그 외 직원', s=>!s.can_collect]].map(([l,f])=>{ const o = S.staff.filter(s=>s.status!=='left'&&f(s)); return o.length?`<optgroup label="${l}">${o.map(s=>`<option value="${s.id}" ${j.collector_id===s.id?'selected':''}>${esc(s.name)} (${s.team})</option>`).join('')}</optgroup>`:''; }).join('')}</select></div>
     <div class="field"><label>도급 정산</label><select name="contract_mode"><option value="">도급 아님</option><option value="A" ${j.contract_mode==='A'?'selected':''}>A · 예약금만 본사</option><option value="B" ${j.contract_mode==='B'?'selected':''}>B · 전액 받고 잔금 송금</option></select></div>
     <div class="field"><label>고객님 방 링크 제목</label><input name="live_title" value="${esc(j.live_title||'')}" placeholder="비우면 현장 이름 (고객 이름 넣지 않기)"></div>
@@ -822,8 +822,8 @@ function truckSheet(j){
       <div class="field full"><label>● 출발지</label><input name="address" value="${esc(j.address||'')}" placeholder="수영구 광안동 123 3층 (엘베 없음)" required></div>
       <div class="field full"><label>○ 도착지</label><input name="dest_address" value="${esc(j.dest_address||'')}" placeholder="해운대구 우동 456"></div>
       <div class="field"><label>차량</label><input name="vehicle" value="${esc(j.vehicle||'')}" list="tvh" placeholder="1톤"><datalist id="tvh">${['1톤','1톤 탑차','1.4톤','2.5톤','다마스','라보'].map(v=>`<option value="${v}">`).join('')}</datalist></div>
-      <div class="field"><label>금액</label><input type="number" name="total_amount" step="1000" value="${j.total_amount??''}"></div>
-      <div class="field"><label>예약금 <small>(없으면 비움 · 당일 전액)</small></label><input type="number" name="deposit_amount" step="1000" value="${j.deposit_amount??''}"></div>
+      <div class="field"><label>금액</label><input type="number" name="total_amount" step="1" value="${j.total_amount??''}"></div>
+      <div class="field"><label>예약금 <small>(없으면 비움 · 당일 전액)</small></label><input type="number" name="deposit_amount" step="1" value="${j.deposit_amount??''}"></div>
       <div class="field"><label>상태</label><select name="status">${[['full','확정'],['quote','견적 중'],['done','완료'],['cancelled','취소']].map(([v,l])=>`<option value="${v}" ${(j.status||'full')===v||(v==='full'&&j.status==='open')?'selected':''}>${l}</option>`).join('')}</select></div>
       <div class="field full"><label>짐 · 메모</label><input name="public_note" value="${esc(j.public_note||'')}" placeholder="냉장고 · 세탁기 · 박스 15개 · 엘베 없음"></div>
       <div class="field full"><label>누가 가요</label><div class="chips">${[['boss','대표님'],['staff','직원 배정'],['vendor','외주 기사']].map(([v,l])=>`<label><input type="radio" name="who" value="${v}" ${who===v?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
