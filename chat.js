@@ -17,7 +17,7 @@
   let ICONS = null;   // 대표가 고른 방 아이콘 {방번호: 이모지}
   const APP = new URLSearchParams(location.search).get('app') === 'chat';   // 홈 화면 '어닝톡' 앱 모드: 대화만
   let opt = {token:'', demo:false, accent:'#16347A', onState:()=>{}};
-  let pin = null, home = null, room = null, cseen = null, msgs = [], unreadMap = {}, view = null, pollT = null, homeT = null, busy = false, editing = null, showDone = false;
+  let MUTE = new Set(), pin = null, home = null, room = null, cseen = null, msgs = [], unreadMap = {}, view = null, pollT = null, homeT = null, busy = false, editing = null, showDone = false;
 
   async function rpc(fn, args){
     const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, {method:'POST', headers:Object.assign({'content-type':'application/json'}, H), body:JSON.stringify(args)});
@@ -141,9 +141,9 @@
     const w = shell(), rs = (home && home.rooms) || [];
     const total = rs.reduce((a, r) => a + (r.unread || 0), 0);
     const row = r => `<button class="epc-row${r._kid ? ' epc-kid' : ''}" data-room="${r.id}"><span class="epc-ic" style="${r.job_done ? 'box-shadow:0 0 0 2.5px #EF4444' : r.job_date && r.job_date <= new Date(Date.now() + 9*36e5).toISOString().slice(0,10) ? 'box-shadow:0 0 0 2.5px #10B981' : ''}">${(ICONS && ICONS[r.id]) || ICON[r.kind] || '💬'}</span>
-      <span class="t"><b>${esc(r.title)}${r.kind !== 'dm' && r.n != null ? ` <small style="color:var(--epc-mute);font-weight:600;font-size:12px">${r.n}</small>` : ''}</b>
+      <span class="t"><b>${esc(r.title)}${MUTE.has(r.id) ? ' <small style="opacity:.55">🔕</small>' : ''}${r.kind !== 'dm' && r.n != null ? ` <small style="color:var(--epc-mute);font-weight:600;font-size:12px">${r.n}</small>` : ''}</b>
       <p>${r.last ? esc((r.kind === 'dm' ? '' : r.last.name + ': ') + r.last.body) : '아직 대화가 없어요'}</p></span>
-      <span class="r">${r.last ? short(r.last.at) : ''}${r.unread ? `<span class="epc-bd">${r.unread > 99 ? '99+' : r.unread}</span>` : ''}</span></button>`;
+      <span class="r">${r.last ? short(r.last.at) : ''}${r.unread ? `<span class="epc-bd"${MUTE.has(r.id) ? ' style="background:#9CA3AF"' : ''}>${r.unread > 99 ? '99+' : r.unread}</span>` : ''}</span></button>`;
     const ord = (ICONS && ICONS._order) || [], ix = id => { const i = ord.indexOf(id); return i < 0 ? 1e6 : i; };   // 대표가 정한 방 순서
     const g = k => rs.filter(r => k.includes(r.kind)).map((r, i) => [r, i]).sort((a, b) => ix(a[0].id) - ix(b[0].id) || a[1] - b[1]).map(x => x[0]);
     const P = (ICONS && ICONS._parent) || {};
@@ -211,7 +211,7 @@
     const n = (room.room.members || []).length + 1;
     const oldIn = w.querySelector('.kit-bar'), edKey = editing ? String(editing.id) : replying ? 'r' + replying.id : '';
     const keepIn = oldIn && w.dataset.room === String(room.room.id) && w.dataset.ed === edKey;   // 글 쓰는 중엔 입력칸 유지 (키보드 안 닫히게)
-    const html = `<div class="epc-h"><button class="epc-back" data-list="1" aria-label="목록">←</button><span class="sp"><b>${esc(room.room.title)}</b>${room.room.kind !== 'dm' ? `<small>${n}명</small>` : ''}</span></div>
+    const html = `<div class="epc-h"><button class="epc-back" data-list="1" aria-label="목록">←</button><span class="sp"><b>${esc(room.room.title)}</b>${room.room.kind !== 'dm' ? `<small>${n}명</small>` : ''}</span>${opt.demo ? '' : `<button class="epc-back" data-mute="1" aria-label="이 방 알림" title="이 방 알림 켜기·끄기">${MUTE.has(room.room.id) ? '🔕' : '🔔'}</button>`}</div>
       ${room.room.kind==='cust'?'<div class="epc-note" style="text-align:center;background:#FFF7E6;color:#92400E;padding:6px 10px;margin:0">🙋 고객님도 보는 방이에요 · 고객님에겐 \'리츠종합클린 현장팀\'으로만 보여요</div>':''}
       ${room.room.kind==='cust' ? K().seenLine(cseen) + custBar() : ''}
       ${K().pinBar && pin && pin.room === room.room.id ? K().pinBar(pin.p, false) : ''}<div class="epc-msgs">${out || '<p class="epc-note" style="text-align:center;margin-top:30px">첫 메시지를 남겨보세요 👋</p>'}</div>
@@ -304,6 +304,7 @@
   async function loadHome(){
     if (opt.demo) { home = (opt.demoTeam === 'RES' ? DEMO_RES : DEMO).home; }
     else { try { home = await rpc('chat_home', {p_token: opt.token}); } catch(_) { home = home || {on:false}; }
+      if (home && home.on) { try { MUTE = new Set(await rpc('chat_mute_list', {p_token: opt.token}) || []); } catch(_) {} }   // 1204f 🔕
       if (home && home.on && ICONS === null) { try { ICONS = await rpc('chat_icons', {}) || {}; } catch(_) { ICONS = {}; } } }
     const unread = home && home.on ? home.rooms.reduce((a, r) => a + (r.unread || 0), 0) : 0;
     opt.onState({on: !!(home && home.on), unread}); K().badge(unread);   // 홈 화면 아이콘 숫자
@@ -484,6 +485,10 @@
     if (b.dataset.appadd) return appGuide();
     if (b.dataset.badgeok) return K().badgeOk().then(() => { drawList(); loadHome(); });
     if (b.dataset.pushok) return K().pushOn(pushKey, pushSave, true).then(r => { if (r !== 'ok') alert(r === 'denied' ? '알림이 꺼져 있어요. 폰 설정 → 알림 → 어닝톡에서 켜주세요' : '이 폰에서는 알림을 켤 수 없어요. 카톡 알림으로 계속 받아요'); drawList(); loadHome(); });
+    if (b.dataset.mute) { const id = room && room.room.id; if (!id) return; const on = !MUTE.has(id);   // 1204f 🔕
+      return rpc('chat_mute_set', {p_token: opt.token, p_room: id, p_on: on}).then(() => {
+        on ? MUTE.add(id) : MUTE.delete(id); b.textContent = on ? '🔕' : '🔔';
+        alert(on ? '이 방 알림을 껐어요.\n누가 @이름으로 부르면 그건 와요.' : '이 방 알림을 다시 켰어요.'); }, () => alert('지금은 바꿀 수 없어요. 잠시 뒤 다시 해주세요')); }
     if (b.dataset.list) { view = 'list'; clearTimeout(pollT); room = null; drawList(); loadHome(); return; }
     if (b.dataset.showdone) { showDone = !showDone; return drawList(); }
     if (b.dataset.showlater) { showLater = !showLater; return drawList(); }

@@ -286,12 +286,12 @@ window.addEventListener('unhandledrejection',function(e){window.__epErr((e.reaso
 setTimeout(function(){var r=document.getElementById('root');if(r&&r.querySelector('.spin'))window.__epErr('서버 응답이 없어요 (20초)');},20000);
 </script>
 <script src="regions.js"></script>
-<script src="../status.js?v=1204e"></script>
-<script src="../profile.js?v=1204e"></script>
+<script src="../status.js?v=1204f"></script>
+<script src="../profile.js?v=1204f"></script>
 <script src="../greet.js"></script>
-<script>window.EP_VER='1204e'</script>
-<script src="../chatkit.js?v=1204e"></script>
-<script src="../chat.js?v=1204e"></script>
+<script>window.EP_VER='1204f'</script>
+<script src="../chatkit.js?v=1204f"></script>
+<script src="../chat.js?v=1204f"></script>
 <script src="../mymoney.js"></script>
 <script>
 (function(){
@@ -441,7 +441,7 @@ function bossBar(){ const b=S.boss; if(!b||(b.state==='근무중'&&!b.memo)) ret
 const IM_NEED=r=>r.type==='상가'||r.type==='사무실'?'전경·입구,내부,화장실,간판 위치':'전경·입구,거실·방,욕실,주방,창밖 방향';
 const imAddr=r=>r.addr||[r.gu,r.dong,r.loc].filter(Boolean).join(' ');
 const imDue=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
-/* 1204e 임장 기본 기한 = 이번 주 토요일 (목·금·토에 요청하면 다음 주 토요일) · 급함만 3일 */
+/* 1204f 임장 기본 기한 = 이번 주 토요일 (목·금·토에 요청하면 다음 주 토요일) · 급함만 3일 */
 const imWeek=()=>{const d=new Date(),w=d.getDay();d.setDate(d.getDate()+(w>=4?13-w:6-w));const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 async function imRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.text()).slice(0,120));return r.json()}
 async function imSend(r,src,needs,due,memo){return imRpc('imjang_from_maemul',{p_token:KEY,p_mm_id:String(r.id),p_addr:imAddr(r),p_unit:'',p_needs:needs,p_due:due||null,p_memo:memo||'',p_source:src,p_purpose:[r.deal,(r.type==='상가'&&r.subType)||r.type].filter(Boolean).join(' ')})}
