@@ -559,7 +559,7 @@ H.FORM.job = async v => {
   }
   if (id && old && old.series_id && v.get('scope') === 'after') {
     const common = {}; SERIES_COPY.forEach(k => { if (k in row) common[k] = row[k]; });
-    // 1205f 날짜(요일)를 바꾸면 이후 정기 일정도 같은 만큼 옮김 (화 → 목이면 이후 전부 +2일)
+    // 1205g 날짜(요일)를 바꾸면 이후 정기 일정도 같은 만큼 옮김 (화 → 목이면 이후 전부 +2일)
     const shift = Math.round((parse(row.job_date) - parse(old.job_date)) / 864e5);
     if (shift) { const r0 = old.series_rule || {}, od = parse(old.job_date).getDay(), nd = parse(row.job_date).getDay();
       const rule = Object.assign({}, r0, r0.mode === 'week' ? {dows: [...new Set((r0.dows || [od]).map(d => d === od ? nd : d))].sort()} : r0.mode === 'month' ? {mday: parse(row.job_date).getDate(), dow: nd} : {}, {anchor: row.job_date});

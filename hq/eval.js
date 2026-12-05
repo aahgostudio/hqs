@@ -1,4 +1,4 @@
-/* 1205f 평가 노트 · 승급 결재
+/* 1205g 평가 노트 · 승급 결재
    결재라인: 작성(팀장·팀원·실장) → 1차 실장 → 최종 대표
    실장님: 하진 레이블 › 📝 평가 노트 / 대표님: 리츠종합클린 › 📝 평가·결재 (같은 화면, 대표님만 승인 버튼) */
 (function(H){
@@ -22,8 +22,10 @@ const E = {tab:'tr', notes:[], reqs:[], rules:null, ruleHist:[], jobs:{}, need:f
 
 const owner = () => !!H.S.owner;
 const cleanTeams = () => ((H.GROUPS||[]).find(g => g.key === 'CLEAN') || {teams:['OPS','SPT','PRT']}).teams;
-const people = () => (H.S.staff||[]).filter(s => cleanTeams().includes(s.team) && s.status !== 'left' && !/대표|실장|소장/.test(s.role || ''));
-const lvOf = s => s.team === 'PRT' ? '도급' : (ROLE2LV[s.role] || s.role || '미정');
+// 1205g 실장급(김하진 등)은 대표님만 평가 · 실장 화면엔 안 보임 / 팀장끼리는 서로 안 보이게 (직원 앱 단계에서 적용)
+const isMgrLv = s => /실장/.test(s.role || '') || s.name === '김하진';
+const people = () => (H.S.staff||[]).filter(s => cleanTeams().includes(s.team) && s.status !== 'left' && !/대표|소장/.test(s.role || '') && (owner() || !isMgrLv(s)));
+const lvOf = s => s.team === 'PRT' ? '도급' : isMgrLv(s) ? '실장' : (ROLE2LV[s.role] || s.role || '미정');
 const nextLv = lv => { const i = LADDER.indexOf(lv); return i >= 0 && i < 3 ? LADDER[i + 1] : null; };
 const dt = s => { const d = new Date(s); return `${d.getMonth()+1}/${d.getDate()}`; };
 const stars = n => n ? '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n)) : '';
@@ -201,7 +203,7 @@ H.ACT.evRuleOk = async r => { const note = prompt('한마디 (실장님께 보�
   H.toast('승급 기준을 적용했어요'); await reload(); };
 
 
-/* ---- 1205f 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
+/* ---- 1205g 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
 const EDU = {list: [], t: 0};
 H.evEduLoad = async () => { if (Date.now() - EDU.t < 30e3) return; EDU.t = Date.now();
   try { const me = (H.S.staff||[]).find(s => s.name === '김하진'); if (!me) { EDU.list = []; return; }
@@ -211,7 +213,7 @@ H.evEduLoad = async () => { if (Date.now() - EDU.t < 30e3) return; EDU.t = Date.
     if (!jobs.length) { EDU.list = []; return; }
     const ns = await H.q(sb.from('eval_notes').select('job_id,staff_id').in('job_id', jobs.map(j => j.id)));
     const done = new Set((ns || []).map(n => n.job_id + ':' + n.staff_id));
-    EDU.list = jobs.map(j => { const ppl = (j.assignments || []).filter(a => a.status === 'approved' && a.staff_id !== me.id).map(a => H.P(a.staff_id)).filter(p => p && p.id);
+    EDU.list = jobs.map(j => { const ppl = (j.assignments || []).filter(a => a.status === 'approved' && a.staff_id !== me.id).map(a => H.P(a.staff_id)).filter(p => p && p.id && !isMgrLv(p));
       const tr = ppl.filter(p => lvOf(p) === '교육생'), who = (tr.length ? tr : ppl).filter(p => !done.has(j.id + ':' + p.id));
       return {j, who}; }).filter(x => x.who.length).sort((a, b) => a.j.job_date.localeCompare(b.j.job_date));
   } catch(_) { EDU.list = []; } };
