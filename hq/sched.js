@@ -82,7 +82,7 @@ function dayItems(s){
     if (!e.staff_id && f.me) out.push({t:e.ev_time||'', cls:'myev', k:'e'+e.id, title:e.title, sub:e.ev_time?e.ev_time.slice(0,5):'종일', card:()=>evCard(e)});
   });
   // 1104E: 부동산 출근도 한 사람씩 일정처럼 — 출근 시간 순서대로 섞여 나옴
-  if (f.res) (S.avail||[]).filter(a => a.day === s && (a.kind === 'work' || a.kind === 'ok') && H.P(a.staff_id).team === 'RES').forEach(a => {
+  if (f.res && H.S.owner) (S.avail||[]).filter(a => a.day === s && (a.kind === 'work' || a.kind === 'ok') && H.P(a.staff_id).team === 'RES').forEach(a => {
     const [b, e] = String(a.memo||'').split('-');
     out.push({t:(b||'09:00').padStart(5,'0'), cls:'res', k:'w'+a.staff_id, title:'🏢 출근 · '+H.P(a.staff_id).name, sub:[b,e].filter(Boolean).join(' – ') || '시간 미정', card:()=>attCard(a.staff_id, s)});
   });
