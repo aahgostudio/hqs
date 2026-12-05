@@ -37,7 +37,8 @@ H.view('staff', {label:'직원',
         <td class="note">${s.last_seen_at?H.ago(s.last_seen_at):'-'}</td>
         <td style="white-space:nowrap">${s.status!=='left'?`<button class="btn sm ghost" data-a="stLink" data-s="${s.id}">링크 복사</button> `:''}<button class="btn sm ghost" data-a="stEdit" data-s="${s.id}">수정</button></td></tr>`; };
     const hidden = S.staff.filter(isOldLeft);
-    const groups = H.GROUPS.map(g => { const ms = S.staff.filter(s => g.teams.includes(s.team) && (S.showOldLeft || !isOldLeft(s))); if (!ms.length) return '';
+    const groups = H.GROUPS.filter(g => S.owner || g.key === 'CLEAN').map(g => {   // 1205w 실장님(HQS) 화면엔 리츠종합클린 직원만
+       const ms = S.staff.filter(s => g.teams.includes(s.team) && (S.showOldLeft || !isOldLeft(s))); if (!ms.length) return '';
       const sub = {OPS:'직영', SPT:'지원', PRT:'도급'};
       return `<tr class="grp"><td colspan="7">${g.label} · ${ms.filter(s=>s.status!=='left').length}명</td></tr>` + g.teams.map(t => { const ts = ms.filter(s=>s.team===t).sort(byOrder); if (!ts.length) return '';
         return (g.teams.length > 1 ? `<tr><td colspan="7" class="note" style="padding:6px 8px 2px;font-weight:700">${sub[t]||t}</td></tr>` : '') + ts.map(row).join(''); }).join(''); }).join('');
