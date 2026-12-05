@@ -233,11 +233,10 @@ const RQ = {rows: [], t: 0};
 H.evReqLoad = async () => { if (Date.now() - RQ.t < 30e3) return; RQ.t = Date.now();
   try { RQ.rows = await H.q(sb.from('eval_req').select('id,kind,staff_id,from_lv,to_lv,step,decision,decided_at,created_at,boss_note,payload').order('created_at', {ascending:false}).limit(60)); } catch(_) { RQ.rows = []; } };
 H.evReqBox = () => { const wk = Date.now() - 7 * 864e5, P0 = RQ.rows.filter(r => r.step !== 'done'), D = RQ.rows.filter(r => r.step === 'done' && new Date(r.decided_at || r.created_at) > wk);
-  if (!P0.length && !D.length) return '';
   const nm = r => { const s = r.staff_id ? H.P(r.staff_id) : null; return r.kind === 'promo' && s ? `${esc(s.name)} · ${esc(SHORT(r.from_lv))} → ${esc(SHORT(r.to_lv))}` : r.kind === 'rule' ? '청소 승급 기준안' : s ? esc(s.name) + (s.team === 'PRT' ? '팀' : '') : ''; };
   const st = r => r.step !== 'done' ? `<span class="evs wait">⏳ ${r.step === 'mgr' ? '실장 검토' : '결재 기다림'} · ${dt(r.created_at)}</span>` : `<span class="evs ${r.decision}">${DEC[r.decision] || ''} ${dt(r.decided_at)}</span>`;
   return `<section class="box"><div class="bh"><h3>📨 대표님 결재 ${P0.length ? `<b class="stbd">${P0.length}</b>` : ''}</h3><span class="sub">기다림 위 · 끝난 건 7일까지</span></div>
-    ${P0.concat(D).map(r => `<a class="evrow" href="#lbeval" data-a="evGoBox"><span class="evkind ${(KIND[r.kind] || [])[1] || 'ask'}">${(KIND[r.kind] || ['요청'])[0]}</span><span class="evnm">${nm(r)}</span>${st(r)}</a>${r.boss_note && r.step === 'done' ? `<div class="evnote">💬 ${esc(r.boss_note)}</div>` : ''}`).join('')}</section>`; };
+    ${!P0.length && !D.length ? '<p class="note" style="margin:4px 0">지금 올린 결재가 없어요 · 평가 노트에서 승급·기준·계약 요청을 올리면 여기서 결과를 볼 수 있어요</p>' : ''}${P0.concat(D).map(r => `<a class="evrow" href="#lbeval" data-a="evGoBox"><span class="evkind ${(KIND[r.kind] || [])[1] || 'ask'}">${(KIND[r.kind] || ['요청'])[0]}</span><span class="evnm">${nm(r)}</span>${st(r)}</a>${r.boss_note && r.step === 'done' ? `<div class="evnote">💬 ${esc(r.boss_note)}</div>` : ''}`).join('')}</section>`; };
 H.ACT.evGoBox = () => { E.tab = 'box'; };
 
 H.view('lbeval', {label:'📝 평가 노트', async load(){ await H.evLoad(); }, render(){ return evView(); }});
