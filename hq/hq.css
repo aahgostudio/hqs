@@ -1138,3 +1138,12 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 .sdq .b.rq{background:#1E3A8A;color:#fff}
 .p-bad{background:#FEE2E2;color:#B91C1C}
 .phr{padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+/* 1205z 에그홈케어 */
+.egh{border-radius:18px;padding:22px 26px;margin-bottom:14px;background:linear-gradient(120deg,#1C1917,#3B2F23 60%,#6B5130);color:#F5E9D3;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.egh h1{margin:0;font-size:24px;color:#F3D9A4}.egh h1 small{display:block;font-size:11px;letter-spacing:3px;color:#CDB78F;margin-bottom:4px}.egh p{margin:6px 0 0;font-size:13px;color:#E7D7B8}
+.egl{display:flex;gap:8px;font-size:12px}.egl div{border:1px solid #F3D9A466;border-radius:10px;padding:7px 11px;text-align:center}.egl b{display:block;color:#fff}.egl .pm{background:#F3D9A4;color:#3B2F23}.egl .pm b{color:#1C1917}
+.egb{height:8px;background:#F1F5F9;border-radius:9px;margin:4px 0 6px}.egb i{display:block;height:100%;background:#B8893E;border-radius:9px}
+.egs{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}.egs .n{width:28px;height:28px;border-radius:50%;background:#F5EBD8;color:#7A5A1E;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.egs.s2 .n{background:#B8893E;color:#fff}.egs.s1 .n{background:#1C1917;color:#F3D9A4}.egs .tx{flex:1}.egs .tx b{display:block;font-size:14px}.egs .tx i{font-style:normal;color:var(--ink2);font-size:12px;line-height:1.55}
+.egs>span{font-size:11px;font-weight:800;border-radius:7px;padding:3px 8px;white-space:nowrap}.eg0{background:#F3F4F6;color:#6B7280}.eg1{background:#FEF3C7;color:#92400E}.eg2{background:#DCFCE7;color:#166534}
+.egw{background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.7;margin-top:12px}
