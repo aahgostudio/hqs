@@ -17,7 +17,7 @@ const SUGGEST = [
   {to:'상가청소 팀장',        jobs:null, acc:null, months:null, star:null, rec:true},
   {to:'특수청소 팀장',        jobs:null, acc:null, months:null, star:null, rec:true}];
 const KIND = {promo:['⬆️ 승급','up'], rule:['📏 승급 기준','ch'], contract:['📄 계약 변경','ch'], end:['⛔ 계약 해지','end'], ask:['💬 요청','ask']};
-const DEC = {ok:'✅ 승인', hold:'⏸ 보류', no:'✖ 반려'};
+const DEC = {ok:'승인', hold:'보류', no:'반려'};
 const E = {tab:'tr', notes:[], reqs:[], rules:null, ruleHist:[], jobs:{}, need:false};
 
 const owner = () => !!H.S.owner;
