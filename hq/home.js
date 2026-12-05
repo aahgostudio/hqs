@@ -6,7 +6,7 @@ H.view('home', {label:'홈',
     const T = H.today(); const [m0, m1] = H.monthRange(T);
     const from = H.addDays(m0 < H.addDays(T,-35) ? m0 : H.addDays(T,-35), 0), to = H.addDays(T, 21) > m1 ? H.addDays(T,21) : m1;
     await Promise.all([H.loadRange(from, to), H.loadFeed()]);
-    const [pu, dl] = H.S.owner ? await Promise.all([   // 1205b 관리자는 돈 표 안 읽음
+    const [pu, dl] = H.S.owner ? await Promise.all([   // 1205c 관리자는 돈 표 안 읽음
       H.q(H.sb.from('purchases').select('*').eq('proof_status','요청함')),
       H.q(H.sb.from('deals').select('*').gte('deal_date', H.ymd(m0)).lte('deal_date', H.ymd(m1)))
     ]) : [[], []];
@@ -77,7 +77,7 @@ H.view('home', {label:'홈',
     const repEnding = Object.values(serLast).filter(d => d >= today && d <= H.ymd(H.addDays(T,14)));
     // 끝난 현장인데 아직 [입금 완료] 안 누른 직원 (지난 14일, 클린)
     const unpaidPay = new Set(), unpaidRows = []; past14.filter(j => j.job_date < today && (j.work_done_at || j.done_at || j.status === 'done'))
-      .forEach(j => appr(j).forEach(a => { const s = H.P(a.staff_id); if (!a.paid && s.team !== 'RES' && s.pay_type !== 'salary' && !H.isFixed(a.staff_id)) { /* 1205b 월정액은 일별 입금 대상 아님 */ unpaidPay.add(a.staff_id); unpaidRows.push({j, s}); } }));
+      .forEach(j => appr(j).forEach(a => { const s = H.P(a.staff_id); if (!a.paid && s.team !== 'RES' && s.pay_type !== 'salary' && !H.isFixed(a.staff_id)) { /* 1205c 월정액은 일별 입금 대상 아님 */ unpaidPay.add(a.staff_id); unpaidRows.push({j, s}); } }));
     // 정산 화면처럼: 그날 보낸 입금 기록이 보낼 돈 이상이면 완료로 봄
     if (H.paySummary && unpaidRows.length) { const sentOf = (sid, d) => (S.payouts14||[]).filter(x => x.staff_id === sid && x.paid_on === d).reduce((n,x) => n + (+x.amount||0), 0);
       const dayLeft = {}; [...new Set(unpaidRows.map(r => r.j.job_date))].forEach(d => { dayLeft[d] = {}; H.paySummary(jobs.filter(j => j.job_date === d)).left.forEach(p => { dayLeft[d][p.s.id] = p.net; }); });
