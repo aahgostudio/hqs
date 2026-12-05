@@ -112,19 +112,25 @@ function vBuild(o,I,Q,id,S){const {f,box,ln,txL,tree,man,P}=I;const V=o.vs,{C,di
   // 구역 (블럭 열마다 업종 · 차양 색 · 예시 샵 이름)
   const ZN=[{nm:'교육 존',c:'#B8893E',s:['창업반 강의실','쇼호스트 스튜디오','공유오피스','북카페']},{nm:'부동산 존',c:'#5B2D9C',s:['리츠부동산 2호','센텀 공인중개','집수리 파트너','리빙 편집숍']},{nm:'아고 존',c:'#1F6B4A',s:['알콩달콩','아고셀렉트','라이브 커머스','팝업 쇼룸']},
     {nm:'비즈니스 존',c:'#1B2240',s:['오피니 라운지','에그홈케어 부티크','테크 쇼룸','코워킹']},{nm:'청소 존',c:'#16347A',s:['임상욱팀','입주청소 A팀','협력사 2','장비 쇼룸']},{nm:'푸드 존',c:'#B45309',s:['카페 어닝','베이커리','브런치','와인 바']}];
-  const PAT=['m','lot','open','m','lot','m','open','lot','m','lot'];let k=0,zi=[0,0,0,0,0,0];
+  const PAT=['m','lot','open','m','lot','m','open','lot','m','lot'];let k=0,zi=[0,0,0,0,0,0];const LOTS=[];
   for(let i=0;i<6;i++)for(let j=0;j<3;j++){const zone=ZN[i],skip=(j===1&&(i===1||i===2||i===4||i===5))||(i===3&&j===1);if(skip)continue;
     const bx0=GX[i]+RW+0.6,bx1=GX[i+1]-RW-0.6,by0=GY[j]+RW+0.6,by1=GY[j+1]-RW-0.6,nc=Math.max(2,Math.round((bx1-bx0)/8.5)),nr=Math.max(2,Math.round((by1-by0)/8.5)),cw=(bx1-bx0)/nc,ch=(by1-by0)/nr;
     for(let a=0;a<nc;a++)for(let b=0;b<nr;b++){const x=bx0+a*cw+0.5,y=by0+b*ch+0.5,w=cw-1,d=ch-1,cx=x+w/2,cy=y+d/2;if(nearLP(cx,cy,6.5))continue;
       const parkSide=(i>=1&&i<=2&&((j===0&&b===nr-1)||(j===2&&b===0)))||(i===0&&j===1&&a===nc-1)||(i>=4&&((j===0&&b===nr-1)||(j===2&&b===0))),lpSide=nearLP(cx,cy,11);
       let t=PAT[(k++)%PAT.length];if(parkSide)t='tw';
-      if(t==='lot'){const zc=ZC[(V.lz=(V.lz||0)+1)%3];add(x+y+0.1,()=>lotZ(x,y,w,d,zc));continue;}
+      if(t==='lot'){LOTS.push({x,y,w,d,i,b,nr,k,zone});continue;}   // 1205ze 입점 예정 칸은 모아뒀다가 입점 업체 배정 후 그림
       if(t==='open'){add(x+y+0.05,()=>f([[x+0.6,y+0.6,0.06],[x+w-0.6,y+0.6,0.06],[x+w-0.6,y+d-0.6,0.06],[x+0.6,y+d-0.6,0.06]],'#3B7A55','stroke="#D8CBB5" stroke-width=".8"'));add(cx+cy,()=>tree(cx,cy,0.06,0.85));add(x+w*0.3+y+d*0.7,()=>tree(x+w*0.3,y+d*0.7,0.06,0.65));add(x+w*0.7+y+d*0.3,()=>man(x+w*0.7,y+d*0.3,0,PC[(pi++)%6],0.8));continue;}
       const tw=t==='tw',sw=tw?Math.min(w,d)*0.82:w*(0.62+(k%3)*0.08),sd=tw?Math.min(w,d)*0.82:d*(0.6+((k+1)%3)*0.08),ox=(w-sw)*((k*7)%5)/4,oy=(d-sd)*((k*3)%5)/4,xx=x+ox,yy=y+oy;
       const face=b===nr-1?'y':a===nc-1?'x':(k%2?'x':'y'),nm=tw?'':zone.s[(zi[i]++)%zone.s.length],fl=tw?[6,7,8,6,7][k%5]:lpSide?2:[2,3,2][k%3];
       const kk=k;add(xx+yy+sw+sd,()=>tw?tower(xx,yy,sw,sd,fl,(kk*5+i)%6,face):mid(xx,yy,sw,sd,fl,kk,{glass:false,face,cap:kk%2?'#8A5B34':'#2F2B28',nm,sg:zone.c,aw:zone.c,wood:kk%2,terr:lpSide||kk%3===0}));
       if(lpSide&&!tw){const fx=face==='y'?xx+sw/2:xx+sw+1.4,fy=face==='y'?yy+sd+1.4:yy+sd/2;add(fx+fy,()=>umb(fx,fy,zone.c));}else if(k%2===0){const fx=face==='y'?xx+sw/2:xx+sw+1.2,fy=face==='y'?yy+sd+1.2:yy+sd/2;add(fx+fy,()=>man(fx,fy,0,PC[(pi++)%6],0.8));}}
     if(j===2)add(GX[i]+GY[3]+6,()=>gate(GX[i]+RW+2,GY[3]+RW+1.5,zone.nm,zone.c));}
+  {const SH=(o.shops||[]).map(q=>Object.assign({},q,{z:+q.z})),used=new Set(),own=[];
+   LOTS.forEach(L=>{const q=SH.find((q,qi)=>!used.has(qi)&&q.z===L.i);if(q){used.add(SH.indexOf(q));L.q=q;}});
+   SH.forEach((q,qi)=>{if(used.has(qi))return;const L=LOTS.filter(L=>!L.q).sort((a,b)=>Math.abs(a.i-q.z)-Math.abs(b.i-q.z))[0];if(L){L.q=q;used.add(qi);}});
+   LOTS.forEach(({x,y,w,d,b,nr,k:kk,zone,q})=>{if(q){const face=b===nr-1?'y':'x',sw=w*0.78,sd=d*0.74,ZCOL=['#B8893E','#5B2D9C','#1F6B4A','#1B2240','#16347A','#B45309'][q.z]||zone.c;
+       add(x+y+sw+sd,()=>mid(x,y,sw,sd,2,kk,{face,cap:'#B8893E',nm:String(q.n).slice(0,9),sg:ZCOL,aw:ZCOL,terr:1})+(()=>{const[p1,q1]=P(x+sw,y+sd,4.9);return `<rect x="${p1-14}" y="${q1-10}" width="28" height="11" rx="5" fill="#E11D48"/><text x="${p1}" y="${q1-2}" text-anchor="middle" font-size="${S*1.1}" font-weight="900" fill="#fff" font-family="Noto Sans KR,sans-serif">NEW</text>`;})());}
+     else{const zc=ZC[(V.lz=(V.lz||0)+1)%3];add(x+y+0.1,()=>lotZ(x,y,w,d,zc));}});}
   // 거리 화분 나무 · 가로등 · 줄 조명 · 사람
   for(const x of GX)for(let y=GY[0]+3;y<GY[3];y+=6){if(GY.some(g=>Math.abs(g-y)<3))continue;add(x+y,()=>box(x-0.5,y-0.9,0,x+0.5,y+0.9,0.45,'#3B7A55','#8A8F98','#6B7280')+tree(x,y,0.45,0.6));}
   for(const y of GY)for(let x=GX[0]+3;x<GX[6];x+=6){if(GX.some(g=>Math.abs(g-x)<3)||nearLP(x,y,5))continue;add(x+y,()=>box(x-0.9,y-0.5,0,x+0.9,y+0.5,0.45,'#3B7A55','#8A8F98','#6B7280')+tree(x,y,0.45,0.6));}
@@ -279,17 +285,17 @@ function landmark6(o){const W=o.w,H=o.h,S=o.S||12,I=iso(S,o.ox||W*0.5,o.oy||H*0.
   if(!o.village)for(const [x,y,r] of [[-5,17,1.2],[-2,19,1],[5,19.5,1.1],[13,18.5,1.2],[20,15,1.1],[21,4,1.1],[22,9,1.3]]) s+=tree(x,y,0,r);
   return `<svg width="${W}" height="${H}" viewBox="${o.vb||('0 120 '+W+' '+(H-120))}">${s}</svg>`;}
 
-H.village = o => landmark6(Object.assign({id:'EV', village:true, w:1250, h:720, S:4.4, oy:470, ox:900, k:1.32, vb:'220 120 1250 720'}, o||{}));   // 1205x 대형 빌리지
+H.village = o => landmark6(Object.assign({id:'EV', village:true, shops:((H.S && H.S.settings) || {}).village_shops || [], w:1250, h:720, S:4.4, oy:470, ox:900, k:1.32, vb:'220 120 1250 720'}, o||{}));   // 1205x 대형 빌리지
 H.landmark = o => landmark6(Object.assign({id:'EP', w:860, h:780, S:12.2, oy:520, ox:390, k:1.32}, o||{}));
 // 빌리지 크게 보기 (전체 화면)
 H.ACT = H.ACT || {};
 H.ACT.opiVillage = () => { document.getElementById('opvil')?.remove(); const d = document.createElement('div'); d.id = 'opvil';   // 1205v11 신도시 빌리지 · 두 손가락 확대 · 끌어서 이동
-  d.innerHTML = `<div class="vh"><b>🏘 오피니 빌리지</b><small>센트럴파크 · 연트럴파크 · 오피니 스퀘어</small><button type="button" class="vx" aria-label="닫기">✕</button></div>
+  d.innerHTML = `<div class="vh"><b>🏘 오피니 빌리지</b><small>센트럴파크 · 연트럴파크 · 오피니 스퀘어</small>${H.S && H.S.owner ? '<button type="button" class="vadd" data-a="vilShops">🏪 입점 등록</button>' : ''}<button type="button" class="vx" aria-label="닫기">✕</button></div>
     <div class="vb"><div class="vz">${H.village()}</div><div class="vzb"><button type="button" data-z="1.4">＋</button><button type="button" data-z="0.7">－</button><button type="button" data-z="0">⟲</button></div></div>
     <div class="vl"><span><i style="background:#1B2240;box-shadow:0 0 0 1.5px #FCD34D"></i>본사 빌딩</span><span><i style="background:#16347A"></i>청소 존</span><span><i style="background:#5B2D9C"></i>부동산 존</span><span><i style="background:#1F6B4A"></i>아고 존</span><span><i style="background:#B8893E"></i>교육 존</span><span><i style="background:#B45309"></i>푸드 존</span><span><i style="background:#3B82F6;opacity:.6"></i>입점 예정</span></div>`;
   const vb = d.querySelector('.vb'), vz = d.querySelector('.vz'); let sc = 1, tx = 0, ty = 0; const P = new Map(); let pd = 0, ps = 1, last = null;
   const ap = () => { sc = Math.min(5, Math.max(1, sc)); if (sc === 1) { tx = 0; ty = 0; } vz.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
-  d.addEventListener('click', e => { const z = e.target.closest('[data-z]'); if (z) { const v = +z.dataset.z; sc = v ? sc * v : 1; ap(); return; } if (e.target.closest('.vx') || e.target === d) d.remove(); });
+  d.addEventListener('click', e => { if (e.target.closest('.vadd')) return; const z = e.target.closest('[data-z]'); if (z) { const v = +z.dataset.z; sc = v ? sc * v : 1; ap(); return; } if (e.target.closest('.vx') || e.target === d) d.remove(); });
   vb.addEventListener('wheel', e => { e.preventDefault(); sc *= e.deltaY < 0 ? 1.15 : 0.87; ap(); }, {passive:false});
   vb.addEventListener('pointerdown', e => { vb.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; pd = Math.hypot(a[0]-b[0], a[1]-b[1]); ps = sc; } last = [e.clientX, e.clientY]; });
   vb.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
@@ -298,4 +304,16 @@ H.ACT.opiVillage = () => { document.getElementById('opvil')?.remove(); const d =
   const up = e => { P.delete(e.pointerId); if (P.size < 2) pd = 0; last = P.size ? [...P.values()][0] : null; };
   vb.addEventListener('pointerup', up); vb.addEventListener('pointercancel', up);
   document.body.appendChild(d); };
+// 1205ze 빌리지 입점 업체 등록 (대표님) · 존별 입점 예정 칸에 차례로 들어감
+H.FORM = H.FORM || {};
+const VZ = ['교육 존','부동산 존','아고 존','비즈니스 존','청소 존','푸드 존'];
+H.ACT.vilShops = () => { const L = ((H.S.settings || {}).village_shops || []);
+  H.open(`<form data-f="vilShops"><h3>🏪 빌리지 입점 등록</h3><p class="note">등록하면 그 존의 '입점 예정' 칸이 건물로 바뀌어요 (NEW 표시)</p>
+    ${L.map((q, i) => `<div class="rw"><span><b>${H.esc(q.n)}</b> <small class="note">${VZ[q.z] || ''}</small></span><button type="button" class="btn sm ghost" data-a="vilDel" data-i="${i}">빼기</button></div>`).join('') || '<p class="note">아직 입점 업체가 없어요</p>'}
+    <div class="fg" style="margin-top:10px"><div class="field"><label>업체 이름</label><input class="in" name="n" maxlength="12" required placeholder="예: 해운대 청소 2팀"></div>
+    <div class="field"><label>존</label><select class="in" name="z">${VZ.map((z, i) => `<option value="${i}">${z}</option>`).join('')}</select></div></div>${H.sacts('등록')}</form>`); };
+const vSave = async L => { const {error} = await H.sb.from('settings').upsert({key:'village_shops', value:L}); if (error) return H.toast('저장 실패'), false; H.S.settings.village_shops = L; return true; };
+H.FORM.vilShops = async v => { const L = [...((H.S.settings || {}).village_shops || []), {n:String(v.get('n')).trim(), z:+v.get('z'), at:H.ymd(H.today())}];
+  if (await vSave(L)) { H.close(); H.toast('빌리지에 입점했어요 🎉'); H.ACT.opiVillage(); } };
+H.ACT.vilDel = async el => { const L = [...((H.S.settings || {}).village_shops || [])]; L.splice(+el.dataset.i, 1); if (await vSave(L)) { H.close(); H.ACT.opiVillage(); } };
 })(window.HQ);
