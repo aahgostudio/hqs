@@ -286,7 +286,26 @@ const rqBox = () => { if (L.rq === undefined) return '';
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
 const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 빌리지 보기</button></div>${H.landmark({hi:'hajin', vb:'300 440 480 300'})}</section>` : '';   // 1201 내 사무실
 const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
-H.view('label', {label:'레이블', async load(){ await Promise.all([H.lbLoad(), H.lbRqLoad(), H.evEduLoad ? H.evEduLoad() : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + (H.evEduBox ? H.evEduBox() : '') + rqBox() + kpis() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});
+
+/* ---------- 1205o 내 현장 일정 (박스 3개: 교육 동행 · 현장 책임 · 팀원으로) ---------- */
+const MY = {rows: [], t: 0, err: null};
+H.lbMyLoad = async () => { if (Date.now() - MY.t < 30e3) return; MY.t = Date.now();
+  try { const me = (H.S.staff||[]).find(s => s.name === LB.person); if (!me) { MY.rows = []; return; }
+    const t0 = H.ymd(H.today()), t1 = H.ymd(H.addDays(H.today(), 14));
+    const r = await sb.from('assignments').select('role,jobs!inner(id,title,job_date,start_time,status,address,assignments(staff_id,status))').eq('staff_id', me.id).eq('status', 'approved').gte('jobs.job_date', t0).lte('jobs.job_date', t1);
+    if (r.error) throw r.error;
+    MY.rows = (r.data || []).filter(x => x.jobs && !['cancelled','quote'].includes(x.jobs.status)).map(x => ({role: x.role || 'mem', j: x.jobs, me: me.id}))
+      .sort((a, b) => (a.j.job_date + (a.j.start_time || '')).localeCompare(b.j.job_date + (b.j.start_time || ''))); MY.err = null;
+  } catch(e) { MY.rows = []; MY.err = e.message; } };
+const myBox = () => { const T = H.ymd(H.today()), DW = ['일','월','화','수','목','금','토'];
+  const item = x => { const d = H.parse(x.j.job_date), ppl = (x.j.assignments || []).filter(a => a.status === 'approved' && a.staff_id !== x.me).map(a => H.P(a.staff_id)).filter(p => p && p.id);
+    return `<a class="myit" href="#sched"><span class="myd ${x.j.job_date === T ? 'td' : ''}">${x.j.job_date === T ? '오늘 ' : ''}${d.getDate()}(${DW[d.getDay()]})${x.j.start_time ? ' ' + x.j.start_time.slice(0, 5) : ''}</span><b>${esc(x.j.title || '')}</b>
+      <span class="myp">${ppl.map(p => `<span class="${p.role === '교육생' ? 'tr' : ''}">${esc(p.name)}${/팀장/.test(p.role || '') ? ' 팀장' : ''}</span>`).join('') || '<span>혼자</span>'}</span></a>`; };
+  const B = [['edu','🎓','교육 동행'],['lead','🧭','현장 책임'],['mem','🧹','팀원으로']].map(([k, ic, l]) => { const xs = MY.rows.filter(x => (x.role === 'edu' || x.role === 'lead' ? x.role : 'mem') === k);
+    return `<div class="mybox ${k}"><div class="mybh">${ic} <b>${l}</b><span class="myn">${xs.length}</span></div>${xs.map(item).join('') || '<p class="myno">예정 없음</p>'}</div>`; }).join('');
+  return `<section class="mysec"><h3>🗓 내 현장 일정 <small>오늘부터 2주 · 일정판에서 자동</small></h3><div class="myrow">${B}</div></section>`; };
+
+H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad()]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + rqBox() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
 H.view('lecture', {label:'강의 준비', async load(){ await H.lbLoad(); }, render(){ return lecBox(0); }});

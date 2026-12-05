@@ -1105,3 +1105,13 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 .evt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.evt th,.evt td{border-bottom:1px solid #EEF1F5;padding:6px 3px;text-align:left}.evt th{font-size:11px;color:#6B7280}
 .evold{display:block;font-size:10.5px;color:#9CA3AF;text-decoration:line-through}.evh{margin:14px 2px 6px;font-size:13px;color:#6B7280}
 .evstars{display:flex;gap:4px;flex-wrap:wrap}.evstars label{cursor:pointer}.evstars input{display:none}.evstars span{display:inline-block;border:1px solid #D1D5DB;border-radius:99px;padding:4px 9px;font-size:12px;color:#F59E0B}.evstars input:checked+span{border:1.5px solid #0F766E;background:#E3F2EF}
+/* 1205o 내 현장 일정 박스 */
+.mysec{margin:14px 0}.mysec h3{margin:0 0 8px;font-size:16px}.mysec h3 small{color:#6B7280;font-weight:400;font-size:12px;margin-left:4px}
+.myrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:860px){.myrow{grid-template-columns:1fr}}
+.mybox{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px #0001;border-top:4px solid #94A3B8}.mybox.edu{border-top-color:#F59E0B}.mybox.lead{border-top-color:#0F766E}
+.mybh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.mybh b{font-size:15px}.myn{margin-left:auto;font-size:12px;font-weight:800;border-radius:99px;padding:1px 8px;background:#F1F5F9;color:#334155}
+.edu .myn{background:#FEF3C7;color:#92400E}.lead .myn{background:#E3F2EF;color:#0F766E}
+.myit{display:block;background:#F8FAFC;border-radius:11px;padding:9px 10px;margin-bottom:6px;color:inherit;text-decoration:none}
+.myd{font-size:12px;font-weight:800;color:#0F766E}.myd.td{color:#fff;background:#0F766E;border-radius:6px;padding:1px 6px}.myit b{display:block;font-size:13.5px;margin-top:2px}
+.myp{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}.myp span{font-size:11.5px;background:#fff;border:1px solid #E5EAF0;border-radius:7px;padding:1px 6px}.myp .tr{background:#FFF7ED;border-color:#FED7AA;color:#9A3412;font-weight:700}
+.myno{font-size:12.5px;color:#9CA3AF;text-align:center;padding:14px 0;margin:0}
