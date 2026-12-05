@@ -15,7 +15,7 @@ H.ACT.eggStep = async el => { if (!H.S.owner) return; const i = el.dataset.i, v 
   v[i] = n === 2 ? {s:2, at:H.ymd(H.today())} : {s:n}; await H.q(sb.from('settings').upsert({key:'egg_steps', value:v})); H.S.settings.egg_steps = v; H.render(); };
 H.view('egg', {label:'에그홈케어', owner:true, async load(){}, render(){
   const v = st(), done = STEPS.filter((_, i) => v[i] && v[i].s === 2).length, LB = ['대기', '진행 중', '완료'];
-  return `<div class="egh"><div><h1><small>PREMIUM HOME CARE · by RITZ</small>에그홈케어</h1><p>프리미엄 입주 · 이사 · 리모델링 청소 — 리츠종합클린 안의 프리미엄 라인</p></div>
+  return `<div class="egh"><div><h1><small>PREMIUM HOME CARE · by RITZ</small>에그홈케어</h1><p class="egt">*리츠종합클린의 프리미엄 홈케어 서비스</p><p>프리미엄 입주 · 이사 · 리모델링 청소</p></div>
     <div class="egl"><div>현대 <b>→ 제네시스</b></div><div>도요타 <b>→ 렉서스</b></div><div class="pm">리츠종합클린 <b>→ 에그홈케어</b></div></div></div>
   <div class="gside"><section class="box"><div class="bh"><h3>🥚 준비 프로세스</h3><span class="sub">${STEPS.length}단계 · ${done}/${STEPS.length} 완료${H.S.owner ? ' · 누르면 대기 → 진행 → 완료' : ''}</span></div>
     <div class="egb"><i style="width:${Math.round(done / STEPS.length * 100)}%"></i></div>
