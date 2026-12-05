@@ -1,4 +1,4 @@
-/* 1205g 평가 노트 · 승급 결재
+/* 1205h 평가 노트 · 승급 결재
    결재라인: 작성(팀장·팀원·실장) → 1차 실장 → 최종 대표
    실장님: 하진 레이블 › 📝 평가 노트 / 대표님: 리츠종합클린 › 📝 평가·결재 (같은 화면, 대표님만 승인 버튼) */
 (function(H){
@@ -22,7 +22,7 @@ const E = {tab:'tr', notes:[], reqs:[], rules:null, ruleHist:[], jobs:{}, need:f
 
 const owner = () => !!H.S.owner;
 const cleanTeams = () => ((H.GROUPS||[]).find(g => g.key === 'CLEAN') || {teams:['OPS','SPT','PRT']}).teams;
-// 1205g 실장급(김하진 등)은 대표님만 평가 · 실장 화면엔 안 보임 / 팀장끼리는 서로 안 보이게 (직원 앱 단계에서 적용)
+// 1205h 실장급(김하진 등)은 대표님만 평가 · 실장 화면엔 안 보임 / 팀장끼리는 서로 안 보이게 (직원 앱 단계에서 적용)
 const isMgrLv = s => /실장/.test(s.role || '') || s.name === '김하진';
 const people = () => (H.S.staff||[]).filter(s => cleanTeams().includes(s.team) && s.status !== 'left' && !/대표|소장/.test(s.role || '') && (owner() || !isMgrLv(s)));
 const lvOf = s => s.team === 'PRT' ? '도급' : isMgrLv(s) ? '실장' : (ROLE2LV[s.role] || s.role || '미정');
@@ -71,7 +71,8 @@ function statRow(s){ const st = statOf(s.id, (ruleFor(nextLv(lvOf(s))) || {}).mo
 function personCard(s){
   const lv = lvOf(s), nx = s.team === 'PRT' ? null : nextLv(lv), ck = nx ? check(s, nx) : null, st = statOf(s.id, 3);
   const open = E.reqs.find(r => r.staff_id === s.id && r.step !== 'done');
-  return `<div class="evc"><div class="evn"><b>${esc(s.name)}</b><span class="evlv ${s.team === 'PRT' ? 'p' : ''}">${esc(SHORT(lv))}</span>${ck && ck.ok ? '<span class="evgo">🎯 승급 가능</span>' : ''}${open ? `<span class="evpend">${KIND[open.kind][0]} 결재 중</span>` : ''}</div>
+  const crew = s.team === 'PRT' ? (H.S.staff || []).filter(x => x.crew_lead === s.id && x.status !== 'left') : [];
+  return `<div class="evc"><div class="evn"><b>${esc(s.name)}${s.team === 'PRT' ? '팀' : ''}</b><span class="evlv ${s.team === 'PRT' ? 'p' : ''}">${s.team === 'PRT' ? '도급 사장' : esc(SHORT(lv))}</span>${crew.length ? `<small class="note">팀원 ${crew.map(x => esc(x.name)).join('·')}</small>` : ''}${ck && ck.ok ? '<span class="evgo">🎯 승급 가능</span>' : ''}${open ? `<span class="evpend">${KIND[open.kind][0]} 결재 중</span>` : ''}</div>
     ${statRow(s)}${st.last ? `<div class="evmemo"><span class="st">${stars((st.last.s_skill + st.last.s_att + st.last.s_time) / 3)}</span> ${esc(st.last.memo || '')} <small>· ${esc(st.last.by_name || '')} ${dt(st.last.created_at)}</small></div>` : ''}
     ${st.accList.length ? `<div class="evacc">⚠ 사고: ${st.accList.map(a => `${H.md(a.d)} ${esc(a.why || '')}`).join(' · ')}</div>` : ''}
     <div class="evb"><button class="btn sm ghost" data-a="evNote" data-s="${s.id}">✏️ 평가</button>
@@ -106,7 +107,7 @@ function reqCard(r){ const s = r.staff_id ? H.P(r.staff_id) : null, [kl, kc] = K
 
 function evView(){
   if (E.need) return `<section class="box"><div class="banner warn"><b>평가 노트를 쓰려면 SQL 업데이트가 필요해요</b> — 대표님이 update_eval.sql을 한 번 실행해 주세요.</div></section>`;
-  const P = people(), tr = P.filter(s => lvOf(s) === '교육생'), tm = P.filter(s => s.team !== 'PRT' && lvOf(s) !== '교육생'), pr = P.filter(s => s.team === 'PRT');
+  const P = people(), tr = P.filter(s => lvOf(s) === '교육생'), tm = P.filter(s => s.team !== 'PRT' && lvOf(s) !== '교육생'), pr = P.filter(s => s.team === 'PRT' && !s.crew_lead);   // 1205h 도급은 사장(팀장)만 팀 단위로
   const box = owner() ? E.reqs.filter(r => r.step === 'boss').length : E.reqs.filter(r => r.step === 'mgr').length;
   const T = [['tr', `교육생 ${tr.length}`], ['tm', `팀원·팀장 ${tm.length}`], ['pr', `도급업체 ${pr.length}`], ['rule', '📏 기준'], ['box', `결재함${box ? ' ' + box : ''}`]];
   let body = '';
@@ -203,7 +204,7 @@ H.ACT.evRuleOk = async r => { const note = prompt('한마디 (실장님께 보�
   H.toast('승급 기준을 적용했어요'); await reload(); };
 
 
-/* ---- 1205g 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
+/* ---- 1205h 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
 const EDU = {list: [], t: 0};
 H.evEduLoad = async () => { if (Date.now() - EDU.t < 30e3) return; EDU.t = Date.now();
   try { const me = (H.S.staff||[]).find(s => s.name === '김하진'); if (!me) { EDU.list = []; return; }

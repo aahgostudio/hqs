@@ -26,7 +26,7 @@ H.lbLoad = async () => {
   L.jobs = [];
   if (me) { const {data} = await sb.from('jobs').select('id,job_date,status,title,assignments(staff_id,status)').gte('job_date', w0).lte('job_date', w1).neq('status', 'cancelled');
     L.jobs = (data||[]).filter(j => (j.assignments||[]).some(a => a.staff_id === me.id && a.status === 'approved')); }
-  L.monN = me ? (await doneOf(H.ymd(H.today()).slice(0, 7), me)).length : 0;   // 1205g 이번 달 다녀온 현장 수
+  L.monN = me ? (await doneOf(H.ymd(H.today()).slice(0, 7), me)).length : 0;   // 1205h 이번 달 다녀온 현장 수
 };
 const weekBox = () => { const [w0, w1] = wk(), W = L.week, today = H.ymd(H.today());
   const jd = L.jobs.filter(j => j.status === 'done' || j.job_date < today).length, jn = L.jobs.length;
@@ -50,7 +50,7 @@ H.ACT.lbWeekSave = async () => { const f = document.getElementById('lbwf'); cons
   const {error} = await sb.from('label_week').upsert(v); if (error) return H.toast(needSql(error)); L.week = v; H.close(); H.toast('이번 주 업무를 정했어요'); H.render(); };
 
 /* ---------- 임장 ---------- */
-const imUrg = r => /^\[급함\]/.test(r.memo || '');   // 1205g 급함 = 메모 앞 [급함]
+const imUrg = r => /^\[급함\]/.test(r.memo || '');   // 1205h 급함 = 메모 앞 [급함]
 const imCard = r => { const urg = imUrg(r), late = r.status === 'open' && r.due && r.due < H.ymd(H.today()), today = r.due === H.ymd(H.today());
   const due = r.status === 'done' ? `<span class="due ok">✓ 완료 ${r.done_at ? md(H.ymd(new Date(r.done_at))) : ''}</span>` : r.status === 'fail' ? `<span class="due no">못 들어감</span>`
     : r.due ? `${urg ? '<span class="due red">🔴 급함</span> ' : ''}<span class="due ${urg && (late || today) ? 'red' : ''}">${today ? '오늘까지' : late ? (urg ? '기한 지남' : '편할 때') : md(r.due) + '까지'}</span>` : '';
@@ -64,7 +64,7 @@ const imBox = (lim) => { const open = L.im.filter(r => r.status === 'open').sort
   return `<section class="box"><div class="bh"><h3>🏠 임장 요청 <small class="note">요청받은 매물만 보여요</small></h3><button class="btn sm" data-a="imAdd">＋ 임장 요청</button></div>
     ${open.map(imCard).join('') || '<p class="note">지금 요청된 임장이 없어요</p>'}${done.length ? `<div class="ptitle">끝난 것</div>${done.map(imCard).join('')}` : ''}
     <p class="note" style="margin-top:8px">📷 사진은 이 요청에 모이고, 부동산팀이 매물노트로 옮겨요</p></section>`; };
-const imWeekDue = () => { const d = new Date(H.today()), w = d.getDay(); d.setDate(d.getDate() + (w >= 4 ? 13 - w : 6 - w)); return H.ymd(d); };   // 1205g 이번 주 토요일 (목·금·토면 다음 주)
+const imWeekDue = () => { const d = new Date(H.today()), w = d.getDay(); d.setDate(d.getDate() + (w >= 4 ? 13 - w : 6 - w)); return H.ymd(d); };   // 1205h 이번 주 토요일 (목·금·토면 다음 주)
 H.imWeekDue = imWeekDue; H.imDue3 = () => { const d = new Date(H.today()); d.setDate(d.getDate() + 3); return H.ymd(d); };
 H.ACT.imAdd = () => H.open(`<h3>🏠 임장 요청</h3><form id="imf" class="grid" onsubmit="return false">
   <div class="field full"><label>주소</label><input class="in" name="addr" placeholder="예: 해운대구 재송동 1039-5"></div>
@@ -133,7 +133,7 @@ H.ACT.sdSave = async el => { const f = document.getElementById('sdf'); if (!f.na
   const v = {name:f.name.value.trim(), addr:f.addr.value.trim() || null, contact:f.contact.value.trim() || null, phone:f.phone.value.trim() || null, last_at:f.last_at.value || null, next_at:f.next_at.value || null, result:f.result.value.trim() || null, regular:f.regular.checked, updated_at:new Date().toISOString()};
   const q = el.dataset.id ? sb.from('sales_db').update(v).eq('id', +el.dataset.id) : sb.from('sales_db').insert(v);
   const {error} = await q; if (error) return H.toast(needSql(error)); H.close(); H.toast('저장했어요'); await H.lbLoad(); H.render(); };
-/* 1205g 새로 들어온 곳 다음 연락일: 오늘부터 하루 SD_DAY곳씩 (이미 잡힌 날은 남은 자리만, 일요일 빼고) */
+/* 1205h 새로 들어온 곳 다음 연락일: 오늘부터 하루 SD_DAY곳씩 (이미 잡힌 날은 남은 자리만, 일요일 빼고) */
 const SD_DAY = 10;
 H.sdSpread = n => { const cnt = {}; (L.sd || []).forEach(r => { if (r.next_at) cnt[r.next_at] = (cnt[r.next_at] || 0) + 1; });
   const out = [], d = new Date(H.today()); let guard = 0;
@@ -143,7 +143,7 @@ H.ACT.sdPaste = () => H.open(`<h3>엑셀 붙여넣기</h3><p class="note">엑셀
   <textarea class="in" id="sdp" rows="8" style="width:100%" placeholder="수영빌딩\t수영로 123\t관리소장\t010-0000-0000"></textarea><div class="sacts"><button class="btn ghost" data-a="close">닫기</button><button class="btn" data-a="sdPasteSave">올리기</button></div>`);
 H.ACT.sdPasteSave = async () => { const rows = document.getElementById('sdp').value.split(/\n/).map(l => l.split('\t')).filter(c => c[0] && c[0].trim() && !/건물/.test(c[0]));
   if (!rows.length) return H.toast('붙여넣은 줄이 없어요');
-  const days = H.sdSpread(rows.length);   // 1205g 하루 10곳씩 '오늘 연락할 곳'으로 나눠 넣기 (일요일 빼고)
+  const days = H.sdSpread(rows.length);   // 1205h 하루 10곳씩 '오늘 연락할 곳'으로 나눠 넣기 (일요일 빼고)
   const {error} = await sb.from('sales_db').insert(rows.map((c, i) => ({name:c[0].trim(), addr:(c[1]||'').trim() || null, contact:(c[2]||'').trim() || null, phone:(c[3]||'').trim() || null, next_at: days[i]})));
   if (error) return H.toast(needSql(error)); H.close(); H.toast(`${rows.length}곳 올렸어요`); await H.lbLoad(); H.render(); };
 
@@ -203,7 +203,7 @@ const hqsBox = () => { const Q = L.hq; if (!Q) return '<section class="box"><p c
     ${ln('작업 끝 안 누른 현장', Q.notDone, '일정 보기', '', 'sched')}
     ${ln('고객님 방 답장 대기', Q.cust, '대화 열기', '', 'chat')}</div></section>`; };
 
-/* ---------- 1205g 다녀온 현장 (실적 기록) — 금액 없음 · 일정판 확정 현장 자동 · 역할은 대표님이 일정에서 ---------- */
+/* ---------- 1205h 다녀온 현장 (실적 기록) — 금액 없음 · 일정판 확정 현장 자동 · 역할은 대표님이 일정에서 ---------- */
 const ROLE = {lead:['현장 책임','p'], edu:['교육 동행','o']}, WD = ['일','월','화','수','목','금','토'];
 async function doneOf(ym, me) { const [y, m] = ym.split('-').map(Number), last = new Date(y, m, 0).getDate(), today = H.ymd(H.today());
   const end = `${ym}-${pad(last)}` < today ? `${ym}-${pad(last)}` : today;
@@ -244,10 +244,10 @@ const kpis = () => { const [w0, w1] = wk(), today = H.ymd(H.today()), W = L.week
   const imW = (L.im || []).filter(r => !r.due || (r.due >= w0 && r.due <= w1) || r.status === 'open'), iD = imW.filter(r => r.status !== 'open').length;
   const v = LP(), dn = v.items.filter(i => i.done).length;
   const k = (n, l, h) => `<a class="lbk" href="#${h}"><b>${n}</b><small>${l}</small></a>`;
-  const k1 = `<a class="lbk on" href="#lbdone"><b>${jd}/${jn}</b><small>🧹 현장 청소·교육</small><em>이번 달 ${L.monN || 0}곳 ›</em></a>`;   // 1205g 누르면 다녀온 현장
+  const k1 = `<a class="lbk on" href="#lbdone"><b>${jd}/${jn}</b><small>🧹 현장 청소·교육</small><em>이번 달 ${L.monN || 0}곳 ›</em></a>`;   // 1205h 누르면 다녀온 현장
   return `<div class="lbks">${k1}${k(`${sN}/${sg}`, '📞 영업 연락', 'salesdb')}${k(`${iD}/${imW.length}`, '🏠 임장', 'imjang')}${k(`${dn}/${v.items.length}`, '🎓 강의 준비', 'lecture')}${k(L.hq ? hqsN() + '건' : '…', '🧹 HQS 확인할 것', 'hqsm')}</div>`; };
 
-/* ---------- 1205g 실장님 → 대표님 요청함 (label_req) ---------- */
+/* ---------- 1205h 실장님 → 대표님 요청함 (label_req) ---------- */
 const RQK = [['db','📋','DB 다 했어요','새 업체 더 주세요'],['doc','📦','자료 주세요','소개서·견적틀·명함·전단'],['quote','💰','견적 봐주세요','견적 요청 온 업체 금액'],['site','🧹','현장 지원','인원·장비·자재'],
   ['imjang','🏠','매물·임장 확인','임장 결과 보고'],['off','🗓','쉬는 날 알림','이날은 쉬어요'],['idea','💡','아이디어·건의','이렇게 해보면 어때요'],['call','📞','통화 부탁','급한 일 · 전화 주세요']];
 const rqk = k => RQK.find(x => x[0] === k) || RQK[0];
@@ -293,7 +293,7 @@ H.view('lecture', {label:'강의 준비', async load(){ await H.lbLoad(); }, ren
 H.view('lbdone', {label:'다녀온 현장', async load(){ await H.lbDoneLoad(); }, render(){ return head() + doneBox(); }});
 H.view('hqsm', {label:'HQS 관리', async load(){ await H.lbLoad(); await H.lbHqs(); }, render(){ return head() + hqsBox(); }});
 
-/* ---------- 1205g 작은 알림 배지 (푸시 없음 · 열었을 때만) ---------- */
+/* ---------- 1205h 작은 알림 배지 (푸시 없음 · 열었을 때만) ---------- */
 const LBB = {t: 0, busy: false, im: 0, sd: 0, rq: 0};
 const lbCnt = async () => { if (LBB.busy || Date.now() - LBB.t < 60e3) return; LBB.busy = true;
   try { const t = H.ymd(H.today());
@@ -311,11 +311,11 @@ const bd = n => n ? `<b class="stbd">${n > 99 ? '99+' : n}</b>` : '';
 H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'imjang') return bd(LBB.im); if (k === 'salesdb') return bd(LBB.sd);
   if (k === 'hqsm') return L.hq && hqsN() ? '<i class="stdot"></i>' : '';
-  const ed = H.evEduN ? H.evEduN() : 0;   // 1205g 교육 평가 남음
+  const ed = H.evEduN ? H.evEduN() : 0;   // 1205h 교육 평가 남음
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */
-H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}];   // 1205g 하진 레이블을 앞으로
+H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}];   // 1205h 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
   const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
