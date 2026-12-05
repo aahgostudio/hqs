@@ -347,7 +347,7 @@ const phBox = () => { const rows = phRows(), t = new Date(H.ymd(H.today())); PH.
     <p class="note" style="margin-top:10px">• 요청하면 현장 책임자 1:1 대화로 안내가 가요 · 사진이 올라오면 자동으로 빠져요<br>• 3일 넘게 안 오면 빨간색이에요</p></section>`; };
 H.view('lbphoto', {label:'홍보 사진', async load(){ const T = H.today(); await H.loadRange(H.addDays(T, -14), H.addDays(T, 1)); H.S.promoJobs = H.S.jobs; }, render(){ return head() + `<div class="lbg2">${phBox()}</div>`; }});
 H.lbImBox = imBox; H.lbImOpen = () => (L.im || []).filter(r => r.status === 'open').length; H.lbImMm = () => new Set((L.im || []).filter(r => r.status === 'open' && r.mm_id).map(r => String(r.mm_id)));   // 1205u 부동산 탭에서 씀
-H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>` + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
+H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad() : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>` + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
 H.view('lecture', {label:'강의 준비', async load(){ await H.lbLoad(); }, render(){ return lecBox(0); }});
@@ -372,7 +372,7 @@ const bd = n => n ? `<b class="stbd">${n > 99 ? '99+' : n}</b>` : '';
 H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'imjang') return bd(LBB.im); if (k === 'salesdb') return bd(LBB.sd); if (k === 'lbphoto') return bd(PH.n || 0);
   if (k === 'hqsm') return L.hq && hqsN() ? '<i class="stdot"></i>' : '';
-  const ed = H.evEduN ? H.evEduN() : 0;   // 1205m 교육 평가 남음
+  const ed = (H.evEduN ? H.evEduN() : 0) + (!H.S.owner && H.clN ? H.clN() : 0);   // 1205m 교육 평가 남음 · 1205zh 협업 요청
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */

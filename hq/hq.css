@@ -1155,3 +1155,6 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 #opvil .vzb{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}#opvil .vzb button{width:38px;height:38px;border-radius:50%;border:0;background:#0F172ACC;color:#fff;font-size:18px;font-weight:800;cursor:pointer}
 #opvil .vh .vadd{margin-left:auto;border:0;background:#FCD34D;color:#1B2240;font-weight:800;font-size:12.5px;padding:8px 12px;border-radius:99px;cursor:pointer}#opvil .vh .vadd+.vx{margin-left:6px}
 body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
+
+/* 1205zh 협업 요청 */
+.clb .clr{padding:10px 0;border-bottom:1px solid var(--line);align-items:center;gap:10px}.clin{border:2px solid #FCA5A5;background:#FFF7F7}
