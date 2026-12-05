@@ -392,6 +392,9 @@ function card(j){
     ${ack}${addr}${crewCall}${cust}${money}${extra}${pay}${shootBtn}${btn}</article>`;
 }
 function evCard(e){
+  if (e.grp) return `<article class="card evc"><div class="t1"><div><div class="when">${md(e.date)}${e.time?' · '+e.time:''} · 대표님 초대</div><h4>${esc(e.kind)} ${esc(e.title)}</h4></div></div>
+    <div class="row2" style="gap:8px;flex-wrap:wrap"><span>${e.rsvp==='yes'?'<b style="color:#166534">참석한다고 했어요</b>':e.rsvp==='no'?'<b style="color:#B91C1C">불참한다고 했어요</b>':'참석할 수 있나요?'}</span>
+    <span style="display:flex;gap:6px"><button class="btn sm${e.rsvp==='yes'?'':' ghost'}" data-rsvp="yes" data-id="${e.id}">참석</button><button class="btn sm${e.rsvp==='no'?'':' ghost'}" data-rsvp="no" data-id="${e.id}">불참</button></span></div></article>`;   // 1205zo 초대받은 일정: 참석 / 불참
   return `<article class="card evc"><div class="t1"><div><div class="when">${md(e.date)}${e.time?' · '+e.time:''} · 내 일정</div><h4>${esc(e.kind)} ${e.maemul?`<span class="pill p-mute">${esc(e.maemul)}</span>`:''} ${esc(e.title)}</h4></div><button class="btn ghost sm" data-evedit="${e.id}">${I('edit')}수정</button></div>
     ${e.memo?`<div class="note">${esc(e.memo)}</div>`:''}<div class="row2"><span>${e.show_boss?'대표님 일정판에 보임':'나만 보기'}${e.gcal?' · 구글 캘린더':''}</span></div></article>`;
 }
@@ -742,6 +745,7 @@ document.addEventListener('click', async e => {
     return; }
   // 개인 일정
   if (d.evnew){ closeSheet(); evEdit = {date: pick < ymd(today) ? ymd(today) : pick, kind: isRES() ? '계약' : isAGO() ? '미팅' : '개인', show_boss: EVT(), gcal: false}; tab = 'ev'; render(); window.scrollTo(0,0); return; }
+  if (d.rsvp){ let note = null; if (d.rsvp === 'no') { note = prompt('못 오는 이유 (안 써도 돼요)', ''); if (note === null) return; } return act('staff_ev_rsvp', {p_token:TOKEN, p_id:+d.id, p_ans:d.rsvp, p_note:note||null}, d.rsvp==='yes'?'참석으로 알렸어요':'불참으로 알렸어요'); }
   if (d.evedit){ evEdit = Object.assign({}, D.events.find(x => x.id == d.evedit)); tab = 'ev'; render(); window.scrollTo(0,0); return; }
   if (d.evk){ const f = document.getElementById('evForm'); const keep = Object.fromEntries(new FormData(f)); evEdit = Object.assign(evEdit, {kind:d.evk, date:keep.date, time:keep.time, title:keep.title, memo:keep.memo, maemul:keep.maemul, show_boss:!!keep.show_boss, gcal:!!keep.gcal}); render(); return; }
   if (d.evdel){ if (!confirm('이 일정을 지울까요?')) return; try { await rpc('staff_event_delete',{p_token:TOKEN,p_id:+d.evdel}); toast('지웠어요'); evEdit = null; tab = 'board'; await load(); render(); } catch(err){ toast(errMsg(err)); } return; }

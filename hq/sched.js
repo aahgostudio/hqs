@@ -268,12 +268,16 @@ function jobCard(j){
     ${showPromo ? H.promoRow(j) : ''}
   </div>`;
 }
+// 1205zo 초대한 사람 참석 여부
+function rsvpRow(e){ const L = (H.S.evInv || []).filter(x => x.grp === e.grp); if (!L.length) return '';
+  const y = L.filter(x => x.rsvp === 'yes').length, n = L.filter(x => x.rsvp === 'no').length, w = L.length - y - n;
+  return `<div class="rsvp"><span class="rs-sum">참석 <b>${y}</b> · 불참 <b>${n}</b> · 응답 전 <b>${w}</b></span>${L.map(x => { const p = H.P(x.staff_id); return `<span class="rs ${x.rsvp || 'wait'}" title="${x.rsvp_note ? esc(x.rsvp_note) : ''}">${esc(p ? p.name : '?')} ${x.rsvp === 'yes' ? '참석' : x.rsvp === 'no' ? '불참' : '응답 전'}</span>`; }).join('')}</div>`; }
 function evCard(e){
   const who = e.staff_id ? H.P(e.staff_id) : null;
   const biz = {res:'부동산', clean:'클린', ago:'아고', edu:'교육', common:'공통', me:'개인'}[e.biz] || e.biz;
   return `<div class="card" style="--tc:${who?'var(--res)':'var(--me)'}">
     <div class="t"><span>${e.ev_time?e.ev_time.slice(0,5):'종일'}</span>${who?`<b>${esc(who.name)}</b>`:'<span class="tag" style="background:var(--me)">내 일정</span>'} ${esc(e.kind)} ${e.maemul_id?`<span class="tag" style="background:var(--res)">${esc(e.maemul_id)}</span>`:''}${!who?`<span class="tag" style="background:#9CA3AF">${esc(biz)}</span>`:''}</div>
-    <div class="m">${esc(e.title)}${!who&&e.memo?' · '+esc(e.memo):''}</div>
+    <div class="m">${esc(e.title)}${!who&&e.memo?' · '+esc(e.memo):''}</div>${!who && e.grp ? rsvpRow(e) : ''}
     ${!who?`<div class="acts"><button class="btn ghost sm" data-a="evEdit" data-id="${e.id}">수정</button></div>`:''}</div>`;
 }
 
