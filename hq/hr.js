@@ -92,7 +92,7 @@ H.FORM.stHr = async (fd0, f) => {
   m[id] = {level: fd.get('level') || '', memo: (fd.get('memo')||'').slice(0, 5000), docs: Object.fromEntries(DOCS.map(([k]) => [k, !!fd.get('doc_'+k)])), at: new Date().toISOString()};
   await H.q(sb.from('settings').upsert({key:'staff_hr', value:m})); H.S.settings.staff_hr = m;
   const st = (H.S.staffAll||H.S.staff||[]).find(x => x.id === id);
-  if (st && !['RES','AGO'].includes(st.team) && CLEAN_ROLE[m[id].level] && st.role !== CLEAN_ROLE[m[id].level]) {   // 청소: 레벨 → 직급
+  if (st && !['RES','AGO'].includes(st.team) && CLEAN_ROLE[m[id].level] && st.role !== CLEAN_ROLE[m[id].level] && !['실장','소장','대표'].includes(st.role)) {   // 1205zl 실장·소장 직급은 단가 레벨로 덮어쓰지 않음   // 청소: 레벨 → 직급
     await H.q(sb.from('staff').update({role: CLEAN_ROLE[m[id].level]}).eq('id', id)); st.role = CLEAN_ROLE[m[id].level];
     const s2 = (H.S.staff||[]).find(x => x.id === id); if (s2) s2.role = st.role;
   }
