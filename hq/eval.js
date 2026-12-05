@@ -1,4 +1,4 @@
-/* 1205h 평가 노트 · 승급 결재
+/* 1205i 평가 노트 · 승급 결재
    결재라인: 작성(팀장·팀원·실장) → 1차 실장 → 최종 대표
    실장님: 하진 레이블 › 📝 평가 노트 / 대표님: 리츠종합클린 › 📝 평가·결재 (같은 화면, 대표님만 승인 버튼) */
 (function(H){
@@ -22,7 +22,7 @@ const E = {tab:'tr', notes:[], reqs:[], rules:null, ruleHist:[], jobs:{}, need:f
 
 const owner = () => !!H.S.owner;
 const cleanTeams = () => ((H.GROUPS||[]).find(g => g.key === 'CLEAN') || {teams:['OPS','SPT','PRT']}).teams;
-// 1205h 실장급(김하진 등)은 대표님만 평가 · 실장 화면엔 안 보임 / 팀장끼리는 서로 안 보이게 (직원 앱 단계에서 적용)
+// 1205i 실장급(김하진 등)은 대표님만 평가 · 실장 화면엔 안 보임 / 팀장끼리는 서로 안 보이게 (직원 앱 단계에서 적용)
 const isMgrLv = s => /실장/.test(s.role || '') || s.name === '김하진';
 const people = () => (H.S.staff||[]).filter(s => cleanTeams().includes(s.team) && s.status !== 'left' && !/대표|소장/.test(s.role || '') && (owner() || !isMgrLv(s)));
 const lvOf = s => s.team === 'PRT' ? '도급' : isMgrLv(s) ? '실장' : (ROLE2LV[s.role] || s.role || '미정');
@@ -107,7 +107,7 @@ function reqCard(r){ const s = r.staff_id ? H.P(r.staff_id) : null, [kl, kc] = K
 
 function evView(){
   if (E.need) return `<section class="box"><div class="banner warn"><b>평가 노트를 쓰려면 SQL 업데이트가 필요해요</b> — 대표님이 update_eval.sql을 한 번 실행해 주세요.</div></section>`;
-  const P = people(), tr = P.filter(s => lvOf(s) === '교육생'), tm = P.filter(s => s.team !== 'PRT' && lvOf(s) !== '교육생'), pr = P.filter(s => s.team === 'PRT' && !s.crew_lead);   // 1205h 도급은 사장(팀장)만 팀 단위로
+  const P = people(), tr = P.filter(s => lvOf(s) === '교육생'), tm = P.filter(s => s.team !== 'PRT' && lvOf(s) !== '교육생'), pr = P.filter(s => s.team === 'PRT' && !s.crew_lead);   // 1205i 도급은 사장(팀장)만 팀 단위로
   const box = owner() ? E.reqs.filter(r => r.step === 'boss').length : E.reqs.filter(r => r.step === 'mgr').length;
   const T = [['tr', `교육생 ${tr.length}`], ['tm', `팀원·팀장 ${tm.length}`], ['pr', `도급업체 ${pr.length}`], ['rule', '📏 기준'], ['box', `결재함${box ? ' ' + box : ''}`]];
   let body = '';
@@ -115,8 +115,8 @@ function evView(){
   else if (E.tab === 'tm') body = tm.sort((a, b) => LADDER.indexOf(lvOf(a)) - LADDER.indexOf(lvOf(b))).map(personCard).join('') || '<p class="empty">없어요</p>';
   else if (E.tab === 'pr') body = `<p class="note" style="margin:0 0 8px">🔒 도급업체 평가는 실장님·대표님만 봐요</p>` + (pr.map(personCard).join('') || '<p class="empty">도급업체가 없어요</p>');
   else if (E.tab === 'rule') { const pr0 = E.reqs.find(r => r.kind === 'rule' && r.step !== 'done');
-    body = `<div class="evc"><div class="evt1">지금 승급 기준${E.rules ? ` <small class="note">${H.md(E.rules.eff_date)}부터</small>` : ''}</div>${E.rules ? ruleTable(E.rules.rules) : '<p class="note">아직 승인된 기준이 없어요 · 그동안은 추천 + 대표님 판단으로 결재해요</p>'}
-      ${pr0 ? `<div class="evres wait">📏 기준안 결재 중 (${dt(pr0.created_at)})</div>` : `<div class="evb"><button class="btn sm" style="background:${ACC};border-color:${ACC}" data-a="evRule">${owner() ? '✏️ 기준 정하기 (바로 적용)' : '📏 기준안 올리기'}</button></div>`}</div>
+    body = `${E.rules ? `<div class="evc"><div class="evt1">지금 승급 기준 <small class="note">${H.md(E.rules.eff_date)}부터</small></div>${ruleTable(E.rules.rules)}</div>` : ''}
+      ${pr0 ? reqCard(pr0) : `<div class="evc"><div class="evt1">📏 ${E.rules ? '기준 바꾸기' : '승급 기준안'}</div>${ruleForm(null, true)}</div>`}
       ${E.ruleHist.length > 1 ? `<details class="evc"><summary>예전 기준 ${E.ruleHist.length - 1}개</summary>${E.ruleHist.slice(1).map(x => `<p class="note">${H.md(x.eff_date)}부터</p>${ruleTable(x.rules)}`).join('')}</details>` : ''}`; }
   else { const P0 = pend(), D = E.reqs.filter(r => r.step === 'done').slice(0, 15);
     body = (P0.length ? P0.map(reqCard).join('') : '<p class="empty">기다리는 결재가 없어요</p>') + (D.length ? `<h4 class="evh">끝난 결재</h4>` + D.map(reqCard).join('') : ''); }
@@ -153,15 +153,16 @@ H.FORM.evReq = async v => { const s = H.P(v.get('s')), k = v.get('k');
   H.close(); H.toast('대표님 결재함에 올렸어요'); E.tab = 'box'; await reload(); };
 
 /* ---- 기준안 (실장: 올리기 / 대표: 바로 적용 · 고쳐서 승인) ---- */
-H.ACT.evRule = el => { const rq = el.dataset.id ? E.reqs.find(r => r.id === +el.dataset.id) : null;
-  const base = (rq && rq.payload && rq.payload.rules) || (E.rules && E.rules.rules) || SUGGEST;
+// 1205i 기준안은 탭에서 바로 보이는 표 (버튼 없이) · 맨 아래 [결재 요청]
+function ruleForm(rq, inline){ const base = (rq && rq.payload && rq.payload.rules) || (E.rules && E.rules.rules) || SUGGEST;
   const inp = (i, k, v, w) => `<input name="${k}${i}" value="${v == null ? '' : v}" inputmode="decimal" placeholder="—" style="width:${w || 52}px;text-align:center">`;
-  H.open(`<form data-f="evRule"><h3>📏 ${rq ? '고쳐서 승인' : owner() ? '승급 기준 정하기' : '승급 기준안 올리기'}</h3>
+  return `<form data-f="evRule">${inline ? '' : `<h3>📏 ${rq ? '고쳐서 승인' : '승급 기준'}</h3>`}
     <p class="note">${E.rules ? '지금 기준에서 고칠 칸만 바꾸세요' : '예시 숫자(제안)가 채워져 있어요 · 고쳐서 쓰세요'} · 빈칸 = 기준 없음 · 기간 0 = 전체</p><input type="hidden" name="rq" value="${rq ? rq.id : ''}">
     <div class="tbl"><table class="evt"><tr><th>승급</th><th>현장<br>몇 곳+</th><th>사고<br>몇 건↓</th><th>기간<br>(달)</th><th>별<br>이상</th><th>추천</th></tr>
     ${base.map((r, i) => `<tr><td>→ ${esc(SHORT(r.to))}<input type="hidden" name="to${i}" value="${esc(r.to)}"></td><td>${inp(i,'j',r.jobs)}</td><td>${inp(i,'a',r.acc,44)}</td><td>${inp(i,'m',r.months,44)}</td><td>${inp(i,'s',r.star,48)}</td><td><input type="checkbox" name="r${i}" ${r.rec ? 'checked' : ''}></td></tr>`).join('')}</table></div>
-    ${rq ? '' : `<div class="field"><label>이유</label><input name="body" ${owner() ? '' : 'required'}></div>`}<div class="field"><label>언제부터</label><input type="date" name="eff" value="${(rq && rq.eff_date) || H.ymd(H.today())}" required></div>
-    <input type="hidden" name="n" value="${base.length}">${H.sacts(rq ? '이대로 승인' : owner() ? '바로 적용' : '대표님께 결재 올리기')}</form>`, true); };
+    ${rq ? '' : `<div class="field"><label>이유</label><input name="body" ${owner() ? '' : 'required'} placeholder="왜 이 숫자인지 (예: 고정팀원 30곳은 3달 넘게 걸림)"></div>`}<div class="field"><label>언제부터</label><input type="date" name="eff" value="${(rq && rq.eff_date) || H.ymd(H.today())}" required></div>
+    <input type="hidden" name="n" value="${base.length}">${inline ? `<div class="evb"><button class="btn" type="submit" style="background:${ACC};border-color:${ACC}">${owner() ? '✅ 이 기준 바로 적용' : '📨 대표님께 결재 요청'}</button></div>` : H.sacts(rq ? '이대로 승인' : owner() ? '바로 적용' : '대표님께 결재 요청')}</form>`; }
+H.ACT.evRule = el => { const rq = el.dataset.id ? E.reqs.find(r => r.id === +el.dataset.id) : null; H.open(ruleForm(rq), true); };
 H.FORM.evRule = async v => { const n = +v.get('n'), num = x => { const t = String(v.get(x) || '').trim(); return t === '' ? null : +t; };
   const rules = Array.from({length: n}, (_, i) => ({to: v.get('to' + i), jobs: num('j' + i), acc: num('a' + i), months: num('m' + i), star: num('s' + i), rec: !!v.get('r' + i)}));
   const eff = v.get('eff'), rq = +v.get('rq') || null;
@@ -204,7 +205,7 @@ H.ACT.evRuleOk = async r => { const note = prompt('한마디 (실장님께 보�
   H.toast('승급 기준을 적용했어요'); await reload(); };
 
 
-/* ---- 1205h 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
+/* ---- 1205i 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
 const EDU = {list: [], t: 0};
 H.evEduLoad = async () => { if (Date.now() - EDU.t < 30e3) return; EDU.t = Date.now();
   try { const me = (H.S.staff||[]).find(s => s.name === '김하진'); if (!me) { EDU.list = []; return; }
