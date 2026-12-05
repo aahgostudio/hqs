@@ -98,8 +98,8 @@ function reqCard(r){ const s = r.staff_id ? H.P(r.staff_id) : null, [kl, kc] = K
   const title = r.kind === 'promo' ? `${esc(s.name)} · ${esc(SHORT(r.from_lv))} → ${esc(SHORT(r.to_lv))}` : r.kind === 'rule' ? `청소 승급 기준안${r.eff_date ? ' · ' + H.md(r.eff_date) + '부터' : ''}` : `${s ? esc(s.name) : ''}${r.eff_date ? ' · ' + H.md(r.eff_date) + (r.kind === 'end' ? ' 마지막 현장' : '부터') : ''}`;
   const pl = r.payload || {}, ck = r.kind === 'promo' && s && s.id ? check(s, r.to_lv) : null;
   const acts = r.step === 'done' ? `<div class="evres ${r.decision}">${DEC[r.decision] || ''} ${r.decided_at ? dt(r.decided_at) : ''}${r.boss_note ? ` · "${esc(r.boss_note)}"` : ''}</div>`
-    : owner() && r.step === 'boss' ? `<div class="evb"><button class="btn sm evok" data-a="evDec" data-d="ok" data-id="${r.id}">✅ 승인${r.kind === 'promo' ? ' (등급 바뀜)' : r.kind === 'rule' ? ' (이 기준 적용)' : ''}</button><button class="btn sm ghost" data-a="evDec" data-d="hold" data-id="${r.id}">⏸ 보류</button><button class="btn sm ghost evr" data-a="evDec" data-d="no" data-id="${r.id}">✖ 반려</button>${r.kind === 'rule' ? `<button class="btn sm ghost" data-a="evRule" data-id="${r.id}">✏️ 고쳐서 승인</button>` : ''}</div>`
-    : !owner() && r.step === 'mgr' ? `<div class="evb"><button class="btn sm evokg" data-a="evMgr" data-ok="1" data-id="${r.id}">👍 추천해서 올리기</button><button class="btn sm ghost" data-a="evMgr" data-ok="0" data-id="${r.id}">⏸ 보류해서 올리기</button></div>`
+    : owner() && r.step === 'boss' ? `<div class="evb"><button class="btn sm evok" data-a="evDec" data-d="ok" data-id="${r.id}">승인${r.kind === 'promo' ? ' (등급 바뀜)' : r.kind === 'rule' ? ' (이 기준 적용)' : ''}</button><button class="btn sm ghost" data-a="evDec" data-d="hold" data-id="${r.id}">보류</button><button class="btn sm ghost evr" data-a="evDec" data-d="no" data-id="${r.id}">반려</button>${r.kind === 'rule' ? `<button class="btn sm ghost" data-a="evRule" data-id="${r.id}">✏️ 고쳐서 승인</button>` : ''}</div>`
+    : !owner() && r.step === 'mgr' ? `<div class="evb"><button class="btn sm evokg" data-a="evMgr" data-ok="1" data-id="${r.id}">추천해서 올리기</button><button class="btn sm ghost" data-a="evMgr" data-ok="0" data-id="${r.id}">보류해서 올리기</button></div>`
     : '<div class="evres wait">대표님 결재 기다리는 중</div>';
   return `<div class="evc"><span class="evkind ${kc}">${kl}</span><div class="evt1">${title}</div>
     ${r.kind === 'promo' && s && s.id ? statRow(s) : ''}${ck && !ck.ok ? `<div class="evacc">⚠ 기준 미달: ${ck.miss.map(esc).join(' · ')}</div>` : ''}
@@ -112,7 +112,10 @@ function evView(){
   if (E.need) return `<section class="box"><div class="banner warn"><b>평가 노트를 쓰려면 SQL 업데이트가 필요해요</b> — 대표님이 update_eval.sql을 한 번 실행해 주세요.</div></section>`;
   const P = people(), tr = P.filter(s => lvOf(s) === '교육생'), tm = P.filter(s => s.team === 'OPS' && lvOf(s) !== '교육생'), sp = P.filter(s => s.team === 'SPT' && lvOf(s) !== '교육생'), pr = P.filter(s => s.team === 'PRT' && !s.crew_lead);   // 1205m 도급은 사장(팀장)만 팀 단위로
   const box = owner() ? E.reqs.filter(r => r.step === 'boss').length : E.reqs.filter(r => r.step === 'mgr').length;
-  const T = [['tr', `교육생 ${tr.length}`], ['tm', `직영 ${tm.length}`], ['sp', `지원 ${sp.length}`], ['pr', `도급업체 ${pr.length}`], ['rule', '📏 기준'], ['box', `결재함${box ? ' ' + box : ''}`]];
+  const sign = H.cur && H.cur() === 'evsign', evOnly = H.cur && H.cur() === 'evalbox';   // 1205zf 대표님: 평가 / 결재 분리
+  let T = [['tr', `교육생 ${tr.length}`], ['tm', `직영 ${tm.length}`], ['sp', `지원 ${sp.length}`], ['pr', `도급업체 ${pr.length}`], ['rule', '기준'], ['box', `결재함${box ? ' ' + box : ''}`]];
+  if (sign) { T = [['box', `기다림 ${box}`], ['done', '끝난 결재'], ['rule', '승급 기준']]; if (!['box', 'done', 'rule'].includes(E.tab)) E.tab = 'box'; }
+  else if (evOnly) { T = T.slice(0, 4); if (!['tr', 'tm', 'sp', 'pr'].includes(E.tab)) E.tab = 'tm'; }
   let body = '';
   if (E.tab === 'tr') body = tr.map(personCard).join('') || '<p class="empty">교육생이 없어요</p>';
   else if (E.tab === 'tm') body = tm.sort((a, b) => rk(b) - rk(a) || String(a.name).localeCompare(b.name)).map(personCard).join('') || '<p class="empty">없어요</p>';   // 직영 = 등급 높은 순
@@ -122,9 +125,10 @@ function evView(){
     body = `${E.rules ? `<div class="evc"><div class="evt1">지금 승급 기준 <small class="note">${H.md(E.rules.eff_date)}부터</small></div>${ruleTable(E.rules.rules)}</div>` : ''}
       ${pr0 ? reqCard(pr0) : `<div class="evc"><div class="evt1">📏 ${E.rules ? '기준 바꾸기' : '승급 기준안'}</div>${ruleForm(null, true)}</div>`}
       ${E.ruleHist.length > 1 ? `<details class="evc"><summary>예전 기준 ${E.ruleHist.length - 1}개</summary>${E.ruleHist.slice(1).map(x => `<p class="note">${H.md(x.eff_date)}부터</p>${ruleTable(x.rules)}`).join('')}</details>` : ''}`; }
-  else { const P0 = pend(), D = E.reqs.filter(r => r.step === 'done').slice(0, 15);
+  else if (E.tab === 'done') { const D = E.reqs.filter(r => r.step === 'done').slice(0, 40); body = D.map(reqCard).join('') || '<p class="empty">끝난 결재가 없어요</p>'; }
+  else { const P0 = pend(), D = sign ? [] : E.reqs.filter(r => r.step === 'done').slice(0, 15);
     body = (P0.length ? P0.map(reqCard).join('') : '<p class="empty">기다리는 결재가 없어요</p>') + (D.length ? `<h4 class="evh">끝난 결재</h4>` + D.map(reqCard).join('') : ''); }
-  return `<section class="box evbox"><div class="bh"><h3>📝 ${owner() ? '평가 · 결재' : '평가 노트'}</h3><span class="sub">작성 → 실장 1차 → 대표 최종 · 사고·현장 수는 자동</span></div>
+  return `<section class="box evbox"><div class="bh"><h3>${sign ? '결재' : evOnly ? '평가' : '평가 노트'}</h3><span class="sub">${sign ? '작성 → 실장 1차 → 대표 최종' : evOnly ? '사고·현장 수는 자동 · 승급은 결재로 올라가요' : '작성 → 실장 1차 → 대표 최종 · 사고·현장 수는 자동'}</span></div>
     <div class="evseg">${T.map(([k, l]) => `<button class="${E.tab === k ? 'on' : ''}" data-a="evTab" data-k="${k}">${l}</button>`).join('')}</div>${body}</section>`; }
 
 H.ACT.evTab = el => { E.tab = el.dataset.k; H.render(); };
@@ -239,6 +243,8 @@ H.evReqBox = () => { const wk = Date.now() - 7 * 864e5, P0 = RQ.rows.filter(r =>
     ${!P0.length && !D.length ? '<p class="note" style="margin:4px 0">지금 올린 결재가 없어요 · 평가 노트에서 승급·기준·계약 요청을 올리면 여기서 결과를 볼 수 있어요</p>' : ''}${P0.concat(D).map(r => `<a class="evrow" href="#lbeval" data-a="evGoBox"><span class="evkind ${(KIND[r.kind] || [])[1] || 'ask'}">${(KIND[r.kind] || ['요청'])[0]}</span><span class="evnm">${nm(r)}</span>${st(r)}</a>${r.boss_note && r.step === 'done' ? `<div class="evnote">💬 ${esc(r.boss_note)}</div>` : ''}`).join('')}</section>`; };
 H.ACT.evGoBox = () => { E.tab = 'box'; };
 
-H.view('lbeval', {label:'📝 평가 노트', async load(){ await H.evLoad(); }, render(){ return evView(); }});
-H.view('evalbox', {label:'📝 평가·결재', owner:true, async load(){ await H.evLoad(); if (!E.set) { E.tab = 'box'; E.set = 1; } }, render(){ return evView(); }});
+H.view('lbeval', {label:'평가 노트', async load(){ await H.evLoad(); }, render(){ return evView(); }});
+H.view('evalbox', {label:'평가', owner:true, async load(){ await H.evLoad(); }, render(){ return evView(); }});
+H.view('evsign', {label:'결재', owner:true, async load(){ await H.evLoad(); E.tab = 'box'; }, render(){ return evView(); }});
+H.evSignN = () => (E.reqs || []).filter(r => r.step === 'boss').length;
 })(window.HQ);

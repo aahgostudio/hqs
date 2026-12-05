@@ -10,6 +10,7 @@ const H = { C, sb, MAEMUL_API, S: {}, views: {}, ACT: {}, FORM: {}, CHANGE: {} }
 const $ = s => document.querySelector(s);
 H.$ = $;
 H.I = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+H.noEmo = t => String(t ?? '').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s+/g, ' ').trim();   // 1205zf 메뉴 이모지 빼기
 H.esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 H.DOW = ['일','월','화','수','목','금','토'];
 const pad = n => String(n).padStart(2,'0');

@@ -9,7 +9,7 @@ H.stageOf = n => { let r = '팝업'; for (const [m, nm] of H.STAGES) if (n >= m)
 H.STORES = [
   {k:'ep',   name:'어닝플레이스', icon:'🏢', fixed:'랜드마크', color:'#1B2240', views:['hqhome','chat','impact','money','staff'],   // 1130 대화는 회사 전체 탭으로 (청소·부동산 방이 섞여 있어서)
    lab:{hqhome:'본사 홈', chat:'💬 대화', impact:'효과 기록판', money:'경영 (전체 돈)', staff:'직원 (전체)'}},
-  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','evalbox','ops','promo','impact'],
+  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','evalbox','evsign','ops','promo','impact'],
    lab:{home:'홈', impact:'리츠 효과'}},
   {k:'egg',  name:'에그홈케어', fixed:'준비 중', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}},   // 1205z 리츠종합클린 안의 프리미엄 라인
   {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty','resreq','resim','resmm'], lab:{realty:'홈', resreq:'📨 요청할 것', resim:'🏠 임장', resmm:'📒 매물노트'}},
@@ -33,7 +33,7 @@ H.ownerBar = k => {
   try { localStorage.setItem('hq_store', cur.k); } catch(_){}
   const tabs = H.STORES.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? st.icon + ' ' : `<i></i>`}${esc(st.name)}<small>${H.storeStage(st)}</small>${st.views.includes('chat') && st.k !== cur.k && H.S.chatUnread ? `<b class="stbd">${H.S.chatUnread}</b>` : ''}${st.k === 'label' && H.lbBadge ? H.lbBadge('label:tab') : ''}</button>`).join('')
     + `<button class="stp add" data-a="opiJoin">＋ 협력사</button>`;
-  const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}${cur.k === 'label' && H.lbBadge ? H.lbBadge(x) : ''}</a>`).join('');
+  const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(H.noEmo(cur.lab[x] || H.views[x].label))}${x === 'evsign' && H.evSignN && H.evSignN() ? ` <b class="stbd">${H.evSignN()}</b>` : ''}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}${cur.k === 'label' && H.lbBadge ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="매장 메뉴">${sub}</nav>`};
 };
 H.ACT.opiJoin = () => H.open(`<h3>협력사 입점</h3><p class="note" style="line-height:1.7">외부 사장님이 입점하면 여기에 탭이 하나 더 생겨요.<br>첫 협력사는 도급팀 4주 시범으로 시작할 예정이에요 (로드맵 4단계).</p><div class="sacts"><button class="btn" data-a="close">확인</button></div>`);
