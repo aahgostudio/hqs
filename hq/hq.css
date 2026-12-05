@@ -1122,3 +1122,11 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 /* 1205t 내 요청 · 대표님 결재 가로로 나란히 (폰은 세로) */
 .lbrq2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;margin:12px 0}.lbrq2>section{margin:0!important;height:100%}
 @media(max-width:860px){.lbrq2{grid-template-columns:1fr}}
+/* 1205u 리츠부동산 탭 */
+.resk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.resk div{background:#fff;border-radius:14px;padding:12px;text-align:center;box-shadow:0 1px 3px #0001}.resk b{display:block;font-size:22px}.resk small{font-size:12px;color:#6B7280}.resk .bad b{color:#B91C1C}
+.resg{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;align-items:start}.resg>section{margin:0}@media(max-width:860px){.resg{grid-template-columns:1fr}.resk{grid-template-columns:repeat(2,1fr)}}
+.rest{width:100%;border-collapse:collapse;font-size:13px}.rest th,.rest td{border-bottom:1px solid #EEF1F5;padding:7px 5px;text-align:left}.rest th{font-size:11.5px;color:#6B7280}.rest small{color:#6B7280}.rest tr:hover td{background:#FAF8FF}
+.rst{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.rst.go{background:#EDE9FE;color:#5B21B6}.rst.hold{background:#F3F4F6;color:#6B7280}
+.resd{display:grid;gap:4px;margin:8px 0}.resr{display:flex;gap:10px;font-size:13.5px;border-bottom:1px dashed #EEF1F5;padding:5px 0}.resr span{width:72px;color:#6B7280;flex:none}
+.resph{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.resph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.rreq{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed #EEF1F5}.rreq>div{flex:1}.rreq small{color:#6B7280}

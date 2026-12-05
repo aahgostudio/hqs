@@ -306,6 +306,7 @@ const myBox = () => { const T = H.ymd(H.today()), DW = ['일','월','화','수',
     return `<div class="mybox ${k}"><div class="mybh">${ic} <b>${l}</b><span class="myn">${xs.length}</span></div>${xs.map(item).join('') || '<p class="myno">예정 없음</p>'}</div>`; }).join('');
   return `<section class="mysec"><h3>🗓 내 현장 일정 <small>오늘부터 2주 · 일정판에서 자동</small></h3><div class="myrow">${B}</div></section>`; };
 
+H.lbImBox = imBox; H.lbImOpen = () => (L.im || []).filter(r => r.status === 'open').length; H.lbImMm = () => new Set((L.im || []).filter(r => r.status === 'open' && r.mm_id).map(r => String(r.mm_id)));   // 1205u 부동산 탭에서 씀
 H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ return office() + head() + sqlNote() + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>` + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
@@ -335,10 +336,10 @@ H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */
-H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}];   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
+H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}, {k:'res', name:'리츠부동산', color:'#4B2A8C', views:['reshome','resim','resmm'], lab:{reshome:'홈', resim:'🏠 임장', resmm:'📒 매물노트'}}];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
   const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="메뉴">${sub}</nav>`}; };
-H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : 'home');
+H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'res' ? 'reshome' : 'home');
 })(window.HQ);
