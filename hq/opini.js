@@ -58,10 +58,10 @@ H.view('hqhome', {label:'본사 홈', owner:true,
         : [[n(st) || 1, '사람'], ['이내만', '셀렉트']];
       return `<button class="opc" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}"><span class="no">인샵 ${st.no}호 · ${H.storeStage(st)}${st.wait ? ' · 입점 준비' : ''}</span>${st.k === 'label' ? ' ✨' : ''}
         <b>${esc(st.name)}</b><div class="mn">${m.map(([v, l]) => `<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div><span class="go">매장 들어가기 ›</span></button>`; };
-    return `<section class="ophero"><div class="hl"><span class="chip">오피니 빌리지</span><span class="chip">🏙 어닝플레이스 · 랜드마크 단계</span>
-        <h1>어닝 빌리지</h1><p>입점하면 '내 오피니'가 생겨요 — 팝업에서 시작해 랜드마크까지<br>일정 · 직원 · 고객 · 정산을 한 곳에서</p>
-        <div class="kp"><div><b>${ins.length}</b><small>인샵</small></div><div><b>0 / 5</b><small>협력사 입점</small></div><div><b>${ppl}</b><small>빌리지 사람</small></div><div><b>${S.opJobs ?? '–'}</b><small>이번 달 현장</small></div></div></div>
-        <div class="hr eplm">${H.landmark ? H.landmark().replace('<svg ', '<svg preserveAspectRatio="xMidYMid meet" ') : ''}<span>🏢 어닝플레이스 빌딩</span><button class="vbtn" data-a="opiVillage">⤢ 빌리지 보기</button></div></section>
+    return `<section class="ophero"><div class="hl"><span class="chip">오피니 스퀘어</span><span class="chip">🏙 어닝플레이스 · 랜드마크 단계</span>
+        <h1>오피니 스퀘어</h1><p>입점하면 '내 오피니'가 생겨요 — 팝업에서 시작해 랜드마크까지<br>일정 · 직원 · 고객 · 정산을 한 곳에서</p>
+        <div class="kp"><div><b>${ins.length}</b><small>인샵</small></div><div><b>0 / 5</b><small>협력사 입점</small></div><div><b>${ppl}</b><small>스퀘어 사람</small></div><div><b>${S.opJobs ?? '–'}</b><small>이번 달 현장</small></div></div></div>
+        <div class="hr eplm">${H.landmark ? H.landmark().replace('<svg ', '<svg preserveAspectRatio="xMidYMid meet" ') : ''}<span>🏢 어닝플레이스 빌딩</span><button class="vbtn" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div></section>
       <section class="box oprm"><div class="bh"><h3>🗺 오피니 로드맵</h3><span class="note">지금 ${step}단계</span></div>
         <div class="steps">${ROAD.map(([t, s], i) => `<div class="st ${i+1 < step ? 'd' : i+1 === step ? 'n' : ''}"><i>${i+1 < step ? '✓' : i+1}</i><b>${t}</b><small>${s}</small></div>`).join('')}</div></section>
       <div class="oph"><b>🏙 어닝플레이스 인샵 · 협력사</b><small>누르면 그 매장으로 들어가요</small></div>
@@ -165,7 +165,7 @@ const draw = () => { const el = document.getElementById('opsS'); if (!el || !O.k
 const pane = () => { const t = O.tab, i = O.inf, el = document.getElementById('opsP'); if (!el) return;
   document.querySelectorAll('#opst .otab button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   el.innerHTML = t === 'color' ? `<h5>브랜드 색 · 유리 라인 · 차양 · 파라솔</h5><div class="osw">${COLORS.map(c => `<button data-a="opsSet" data-f="color" data-v="${c}" style="background:${c}" class="${c===i.color?'on':''}"></button>`).join('')}</div>
-      <h5>밤 조명 색 <small>밤에 빌리지에서 보여요</small></h5><div class="osw">${NIGHT.map(c => `<button data-a="opsSet" data-f="night" data-v="${c}" style="background:${c}" class="${c===i.night?'on':''}"></button>`).join('')}</div>`
+      <h5>밤 조명 색 <small>밤에 스퀘어에서 보여요</small></h5><div class="osw">${NIGHT.map(c => `<button data-a="opsSet" data-f="night" data-v="${c}" style="background:${c}" class="${c===i.night?'on':''}"></button>`).join('')}</div>`
     : t === 'mat' ? `<h5>외벽 재질</h5><div class="omat">${MATS.map(([k, n, bg]) => `<button data-a="opsSet" data-f="mat" data-v="${k}" class="${k===i.mat?'on':''}"><i style="background:${bg}"></i>${n}</button>`).join('')}</div><p class="note" style="margin:10px 0 0">💡 유리는 안이 보여서 '일하는 모습'이 잘 보여요</p>`
     : t === 'prop' ? `<div class="oprop">${PROPS.map(([k, e, n]) => `<button data-a="opsProp" data-v="${k}" class="${(i.props||[]).includes(k)?'on':''}"><span>${e}</span>${n}</button>`).join('')}${LOCKED.map(([e, n, c]) => `<button class="lk" data-a="opsLock" data-v="${c}"><span>${e}</span>${n}<small>${c}</small></button>`).join('')}</div>`
     : t === 'sign' ? `<div class="osym"><span class="lg">${i.sym ? `<img src="${esc(H.photoUrl(i.sym))}" alt="">` : '<i></i>'}</span><p><b>간판 심볼 · 한 줄 소개 · 건물 이름</b><br><span class="note">${esc(i.intro || '아직 소개가 없어요')}</span></p><button class="btn sm ghost" data-a="opiInfo" data-k="${O.k}">바꾸기</button></div>`
@@ -193,7 +193,7 @@ H.ACT.opsProp = el => { const v = el.dataset.v, p = new Set(O.inf.props || []); 
 H.ACT.opsLock = el => H.toast(`🔒 ${el.dataset.v} 되면 열려요`);
 H.ACT.opsFlip = () => { O.flip = !O.flip; draw(); };
 H.ACT.opsReset = () => { O.inf = JSON.parse(O.orig); draw(); pane(); };
-H.ACT.opsVillage = () => H.toast('🏘 빌리지 줌아웃은 로드맵 6단계에서 열려요');
+H.ACT.opsVillage = () => H.toast('스퀘어 줌아웃은 로드맵 6단계에서 열려요');
 H.ACT.opsClose = () => { const d = document.getElementById('opst'); if (d) d.remove(); document.body.style.overflow = ''; O.k = null; };
 H.ACT.opsSave = async () => { const cur = sInfo(O.k), v = Object.assign({}, cur, {color:O.inf.color, night:O.inf.night, mat:O.inf.mat, props:O.inf.props, shape:O.inf.shape});
   try { await H.q(H.sb.from('settings').upsert({key:'opini_store:' + O.k, value:v})); H.S.settings['opini_store:' + O.k] = v; O.orig = JSON.stringify(Object.assign(O.inf, v)); H.toast('저장했어요'); H.ACT.opsClose(); H.render(); }

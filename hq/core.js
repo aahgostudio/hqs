@@ -240,7 +240,7 @@ H.render = async () => {
   const tabs = ob ? ob.html : ORDER.filter(x => H.views[x] && (!H.views[x].owner || S.owner))
     .map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${H.views[x].label}</a>`).join('');
   const shell = `<header class="top${ob ? ' own' : ''}"><div class="topin">
-      ${ob && S.owner ? `<a class="brand" href="#hqhome" data-a="storeGo" data-k="ep" title="본사 홈" style="text-decoration:none;color:inherit"><span class="opl">O</span><div><b>오피니</b><small>오피니 빌리지 · 어닝플레이스</small></div></a>`
+      ${ob && S.owner ? `<a class="brand" href="#hqhome" data-a="storeGo" data-k="ep" title="본사 홈" style="text-decoration:none;color:inherit"><span class="opl">O</span><div><b>오피니</b><small>오피니 스퀘어 · 어닝플레이스</small></div></a>`
         : `<a class="brand" href="#home" title="본사 홈" style="text-decoration:none;color:inherit"><img class="logo" src="../logo.svg" alt=""><div><b>어닝플레이스 ${S.owner ? 'HQ' : 'HQS'}</b><small>${S.owner ? '대표 · 본사 홈' : '본사일정관리팀'}</small></div></a>
       ${ob ? '' : `<nav class="tabs" aria-label="메뉴">${tabs}</nav>`}`}
       <div class="me">${S.isOwner ? `<button class="mode ${S.owner?'owner':'mgr'}" data-a="modeSwap" title="${S.owner?'눌러서 관리자(HQS) 화면 보기':'눌러서 대표 화면으로 돌아가기'}" style="border:0;cursor:pointer">${S.owner?'대표 모드 ⇄':'관리자 모드 · 미리보기 ⇄'}</button>` : `<span class="mode mgr">관리자 모드</span>`}${H.attChip ? H.attChip() : ''}${H.bossChip()}<span style="color:var(--sub)">${H.esc(S.name||'')}</span>${S.isOwner ? '' : '<button class="btn ghost sm" data-a="pwOpen" style="border-color:#0F766E;color:#0F766E">🔑 비밀번호</button>'}<button class="btn ghost sm" data-a="logout">로그아웃</button></div>

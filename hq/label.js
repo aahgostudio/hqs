@@ -311,7 +311,7 @@ const rqBox = () => { if (L.rq === undefined) return '';
   return `<section class="box rqb"><div class="bh"><h3>${own ? '✋ 실장님 요청' : '✋ 내 요청'} ${own && L.rq.filter(r => r.status === 'open').length ? bd(L.rq.filter(r => r.status === 'open').length) : ''}</h3>${own ? '' : '<button class="btn" data-a="rqNew">대표님께 요청하기</button>'}</div>
     <div class="sdl">${list.map(rqRow).join('') || `<p class="note">${own ? '아직 받은 요청이 없어요' : '필요한 게 있으면 버튼을 눌러 보내주세요'}</p>`}</div></section>`; };
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
-const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 빌리지 보기</button></div>${H.landmark({hi:'hajin', vb:'300 440 480 300'})}</section>` : '';   // 1201 내 사무실
+const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div>${H.landmark({hi:'hajin', vb:'300 440 480 300'})}</section>` : '';   // 1201 내 사무실
 const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
 
 /* ---------- 1205o 내 현장 일정 (박스 3개: 교육 동행 · 현장 책임 · 팀원으로) ---------- */

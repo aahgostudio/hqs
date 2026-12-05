@@ -141,10 +141,10 @@ function vBuild(o,I,Q,id,S){const {f,box,ln,txL,tree,man,P}=I;const V=o.vs,{C,di
   {for(let i=0;i<50;i++){const x=GX[1]-1+((i*7.7)%38),y=GY[1]+3+((i*5.3)%32);if(Math.hypot(x+27,y-6)<9.5)continue;add(x+y,()=>tree(x,y,0.06,0.7+(i%3)*0.15));}
    for(let i=0;i<12;i++){const x=GX[1]+3+((i*9.1)%32),y=GY[1]+4+((i*6.7)%30);if(Math.hypot(x+27,y-6)<9.5)continue;add(x+y+0.1,()=>man(x,y,0.06,PC[(pi++)%6],0.8));}
    add(-27+6+3,()=>{const[a,b]=P(-27,6,0.3);return `<path d="M${a-18},${b} q18,-9 36,0" fill="none" stroke="#C9A15B" stroke-width="4"/><path d="M${a-18},${b} q18,-9 36,0" fill="none" stroke="#8A5B34" stroke-width="2.5"/>`;});
-   add(GX[1]+GY[2],()=>gate(GX[1]+8,GY[2]-RW-0.6,'오피니 센트럴파크','#2F7D4F'));}
+   add(GX[1]+GY[2],()=>gate(GX[1]+8,GY[2]-RW-0.6,'센트럴파크','#2F7D4F'));}
   // 🌿 연트럴파크 소품 (나무 두 줄 · 벤치 · 산책하는 사람)
   {for(let t=0.02;t<1;t+=0.022){const[x,y]=qb(LP[0],LP[1],LP[2],t),[tx,ty]=qd(LP[0],LP[1],LP[2],t),sd=(((t*1000)|0)%2?1:-1)*2.5;add(x-ty*sd+y+tx*sd,()=>tree(x-ty*sd,y+tx*sd,0.06,0.7));if(((t*1000)|0)%3===0)add(x+y+0.2,()=>man(x+ty*0.8,y-tx*0.8,0.06,PC[(pi++)%6],0.8));}
-   const[gx,gy]=qb(LP[0],LP[1],LP[2],0.18);add(gx+gy+8,()=>gate(gx-4,gy+5,'오피니 연트럴파크','#1F6B4A'));}
+   const[gx,gy]=qb(LP[0],LP[1],LP[2],0.18);add(gx+gy+8,()=>gate(gx-4,gy+5,'연트럴파크','#1F6B4A'));}
   // 🏙 오피니 스퀘어: 팝업 텐트 · LED 전광판 · 현수막 · 키오스크
   {const x0=GX[4]+RW,x1=GX[6]-RW,y0=GY[1]+RW,y1=GY[2]-RW;
    [[x0+3,y0+3,'#E11D48','POP-UP'],[x0+8,y0+3,'#7C3AED','팝업'],[x0+3,y0+10,'#1F6B4A','알콩달콩'],[x0+3,y0+17,'#B8893E','에그홈케어'],[x0+3,y0+24,'#1D4ED8','리츠클린'],[x1-3,y1-3,'#DB2777','POP-UP'],[x1-8,y1-3,'#0F766E','NEW'],[x1-3,y0+20,'#F59E0B','팝업'],[x0+12,y1-3,'#BE123C','SALE']].forEach(([x,y,c,nm])=>add(x+y+1.5,()=>tent(x,y,c,nm)));
@@ -154,7 +154,7 @@ function vBuild(o,I,Q,id,S){const {f,box,ln,txL,tree,man,P}=I;const V=o.vs,{C,di
    for(const[x,y,c]of[[x0,y0,'#E11D48'],[x0,y1,'#7C3AED'],[x1,y1,'#1F6B4A'],[x1,y0,'#B8893E']])add(x+y+0.2,()=>{const[p1,q1]=P(x,y,0),[p2,q2]=P(x,y,5.4);return `<line x1="${p1}" y1="${q1}" x2="${p2}" y2="${q2}" stroke="#E5E7EB" stroke-width="1.2"/><rect x="${p2+1}" y="${q2+2}" width="${S*1.1}" height="${S*3}" fill="${c}"/><rect x="${p2+1}" y="${q2+2}" width="${S*1.1}" height="${S*0.5}" fill="#FFF4D0"/>`;});
    for(const[x,y]of[[x0+12,y0+10],[x0+26,y0+18],[x0+14,y0+24]])add(x+y+0.5,()=>box(x-0.4,y-0.25,0,x+0.4,y+0.25,2.4,'#1F2937','#374151','#111827')+f([[x-0.3,y+0.26,0.9],[x+0.3,y+0.26,0.9],[x+0.3,y+0.26,2.2],[x-0.3,y+0.26,2.2]],`url(#${id}sc)`));
    for(let i=0;i<22;i++){const x=x0+2+((i*7.3)%32),y=y0+2+((i*5.7)%30);if(x>41&&x<53&&y>0&&y<12)continue;add(x+y,()=>man(x,y,0.06,PC[(pi++)%6],0.8));}
-   add(x0+y1+6,()=>gate(x0+10,y1+0.6,'오피니 스퀘어','#1B2240'));}
+   add(x0+y1+6,()=>gate(x0+10,y1+0.6,'팝업 광장','#1B2240'));}
   // 수변 데크 가로수 · 벤치
   for(let x=-76;x<73;x+=5)add(x+52,()=>tree(x,51.5,0.01,0.6));for(let y=-14;y<52;y+=5){if(nearLP(-76.5,y,5))continue;add(-76.5+y,()=>tree(-76.5,y,0.01,0.6));}for(let y=-12;y<52;y+=5){if(nearLP(72.5,y,5))continue;add(72.5+y,()=>tree(72.5,y,0.01,0.6));}
   // 랜드마크 광장(사각): 가장자리 가로등 · 줄 조명 · 사업부 깃발 · 사람
@@ -290,19 +290,21 @@ H.landmark = o => landmark6(Object.assign({id:'EP', w:860, h:780, S:12.2, oy:520
 // 빌리지 크게 보기 (전체 화면)
 H.ACT = H.ACT || {};
 H.ACT.opiVillage = () => { document.getElementById('opvil')?.remove(); const d = document.createElement('div'); d.id = 'opvil';   // 1205v11 신도시 빌리지 · 두 손가락 확대 · 끌어서 이동
-  d.innerHTML = `<div class="vh"><b>🏘 오피니 빌리지</b><small>센트럴파크 · 연트럴파크 · 오피니 스퀘어</small>${H.S && H.S.owner ? '<button type="button" class="vadd" data-a="vilShops">🏪 입점 등록</button>' : ''}<button type="button" class="vx" aria-label="닫기">✕</button></div>
+  d.innerHTML = `<div class="vh"><b>오피니 스퀘어</b><small>휠·두 손가락으로 확대 · 끌어서 이동</small>${H.S && H.S.owner ? '<button type="button" class="vadd" data-a="vilShops">🏪 입점 등록</button>' : ''}<button type="button" class="vx" aria-label="닫기">✕</button></div>
     <div class="vb"><div class="vz">${H.village()}</div><div class="vzb"><button type="button" data-z="1.4">＋</button><button type="button" data-z="0.7">－</button><button type="button" data-z="0">⟲</button></div></div>
     <div class="vl"><span><i style="background:#1B2240;box-shadow:0 0 0 1.5px #FCD34D"></i>본사 빌딩</span><span><i style="background:#16347A"></i>청소 존</span><span><i style="background:#5B2D9C"></i>부동산 존</span><span><i style="background:#1F6B4A"></i>아고 존</span><span><i style="background:#B8893E"></i>교육 존</span><span><i style="background:#B45309"></i>푸드 존</span><span><i style="background:#3B82F6;opacity:.6"></i>입점 예정</span></div>`;
-  const vb = d.querySelector('.vb'), vz = d.querySelector('.vz'); let sc = 1, tx = 0, ty = 0; const P = new Map(); let pd = 0, ps = 1, last = null;
-  const ap = () => { sc = Math.min(5, Math.max(1, sc)); if (sc === 1) { tx = 0; ty = 0; } vz.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; };
-  d.addEventListener('click', e => { if (e.target.closest('.vadd')) return; const z = e.target.closest('[data-z]'); if (z) { const v = +z.dataset.z; sc = v ? sc * v : 1; ap(); return; } if (e.target.closest('.vx') || e.target === d) d.remove(); });
-  vb.addEventListener('wheel', e => { e.preventDefault(); sc *= e.deltaY < 0 ? 1.15 : 0.87; ap(); }, {passive:false});
-  vb.addEventListener('pointerdown', e => { vb.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; pd = Math.hypot(a[0]-b[0], a[1]-b[1]); ps = sc; } last = [e.clientX, e.clientY]; });
+  const vb = d.querySelector('.vb'), vz = d.querySelector('.vz'); let sc = 1, tx = 0, ty = 0; const P = new Map(); let pd = 0, ps = 1, last = null;   // 1205zi 마우스 휠 확대(커서 쪽으로) · 끌어서 이동 · 더블클릭 확대 · 버튼
+  const ap = () => { sc = Math.min(6, Math.max(1, sc)); if (sc === 1) { tx = 0; ty = 0; } vz.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; vb.style.cursor = sc > 1 ? 'grab' : 'zoom-in'; };
+  const zoomAt = (k, cx, cy) => { const r = vb.getBoundingClientRect(), ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2, ns = Math.min(6, Math.max(1, sc * k)), f = ns / sc; tx = ox - (ox - tx) * f; ty = oy - (oy - ty) * f; sc = ns; ap(); };
+  d.addEventListener('click', e => { const z = e.target.closest('[data-z]'); if (z) { const v = +z.dataset.z; if (v) { const r = vb.getBoundingClientRect(); zoomAt(v, r.left + r.width / 2, r.top + r.height / 2); } else { sc = 1; ap(); } return; } if (e.target.closest('.vadd')) return; if (e.target.closest('.vx') || e.target === d) d.remove(); });
+  vb.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX, e.clientY); }, {passive:false});
+  vb.addEventListener('dblclick', e => { if (!e.target.closest('.vzb')) zoomAt(1.8, e.clientX, e.clientY); });
+  vb.addEventListener('pointerdown', e => { if (e.target.closest('.vzb')) return; vb.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; pd = Math.hypot(a[0]-b[0], a[1]-b[1]); ps = sc; } last = [e.clientX, e.clientY]; if (sc > 1) vb.style.cursor = 'grabbing'; });
   vb.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]);
-    if (P.size === 2) { const [a, b] = [...P.values()]; const nd = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pd) { sc = ps * nd / pd; ap(); } }
+    if (P.size === 2) { const [a, b] = [...P.values()]; const nd = Math.hypot(a[0]-b[0], a[1]-b[1]); if (pd) { zoomAt(ps * nd / pd / sc, (a[0]+b[0]) / 2, (a[1]+b[1]) / 2); } }
     else if (last && sc > 1) { tx += e.clientX - last[0]; ty += e.clientY - last[1]; last = [e.clientX, e.clientY]; ap(); } });
-  const up = e => { P.delete(e.pointerId); if (P.size < 2) pd = 0; last = P.size ? [...P.values()][0] : null; };
-  vb.addEventListener('pointerup', up); vb.addEventListener('pointercancel', up);
+  const up = e => { P.delete(e.pointerId); if (P.size < 2) pd = 0; last = P.size ? [...P.values()][0] : null; if (sc > 1) vb.style.cursor = 'grab'; };
+  vb.addEventListener('pointerup', up); vb.addEventListener('pointercancel', up); ap();
   document.body.appendChild(d); };
 // 1205ze 빌리지 입점 업체 등록 (대표님) · 존별 입점 예정 칸에 차례로 들어감
 H.FORM = H.FORM || {};
