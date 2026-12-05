@@ -26,6 +26,7 @@ const cleanTeams = () => ((H.GROUPS||[]).find(g => g.key === 'CLEAN') || {teams:
 const MGRS = ['김하진', '신봉진'];   // 1205m 직급이 '팀장'으로 저장돼 있어도 실장급으로
 const isMgrLv = s => /실장/.test(s.role || '') || MGRS.includes(s.name);
 const people = () => (H.S.staff||[]).filter(s => cleanTeams().includes(s.team) && s.status !== 'left' && !/대표|소장/.test(s.role || '') && (owner() || !isMgrLv(s)));
+const byJobs = (a, b) => ((E.jobs[b.id] || []).length - (E.jobs[a.id] || []).length) || String(a.name).localeCompare(b.name);
 const rk = s => isMgrLv(s) ? 99 : LADDER.indexOf(lvOf(s));
 const lvOf = s => s.team === 'PRT' ? '도급' : isMgrLv(s) ? '실장' : (ROLE2LV[s.role] || s.role || '미정');
 const nextLv = lv => { const i = LADDER.indexOf(lv); return i >= 0 && i < 3 ? LADDER[i + 1] : null; };
@@ -114,8 +115,9 @@ function evView(){
   const T = [['tr', `교육생 ${tr.length}`], ['tm', `직영 ${tm.length}`], ['sp', `지원 ${sp.length}`], ['pr', `도급업체 ${pr.length}`], ['rule', '📏 기준'], ['box', `결재함${box ? ' ' + box : ''}`]];
   let body = '';
   if (E.tab === 'tr') body = tr.map(personCard).join('') || '<p class="empty">교육생이 없어요</p>';
-  else if (E.tab === 'tm' || E.tab === 'sp') body = (E.tab === 'tm' ? tm : sp).sort((a, b) => rk(b) - rk(a) || String(a.name).localeCompare(b.name)).map(personCard).join('') || '<p class="empty">없어요</p>';   // 1205m 등급 높은 순
-  else if (E.tab === 'pr') body = `<p class="note" style="margin:0 0 8px">🔒 도급업체 평가는 실장님·대표님만 봐요</p>` + (pr.map(personCard).join('') || '<p class="empty">도급업체가 없어요</p>');
+  else if (E.tab === 'tm') body = tm.sort((a, b) => rk(b) - rk(a) || String(a.name).localeCompare(b.name)).map(personCard).join('') || '<p class="empty">없어요</p>';   // 직영 = 등급 높은 순
+  else if (E.tab === 'sp') body = sp.sort(byJobs).map(personCard).join('') || '<p class="empty">없어요</p>';   // 지원 = 현장 많이 간 순
+  else if (E.tab === 'pr') body = `<p class="note" style="margin:0 0 8px">🔒 도급업체 평가는 실장님·대표님만 봐요</p>` + (pr.sort(byJobs).map(personCard).join('') || '<p class="empty">도급업체가 없어요</p>');
   else if (E.tab === 'rule') { const pr0 = E.reqs.find(r => r.kind === 'rule' && r.step !== 'done');
     body = `${E.rules ? `<div class="evc"><div class="evt1">지금 승급 기준 <small class="note">${H.md(E.rules.eff_date)}부터</small></div>${ruleTable(E.rules.rules)}</div>` : ''}
       ${pr0 ? reqCard(pr0) : `<div class="evc"><div class="evt1">📏 ${E.rules ? '기준 바꾸기' : '승급 기준안'}</div>${ruleForm(null, true)}</div>`}
