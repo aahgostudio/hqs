@@ -376,10 +376,10 @@ H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */
-H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}, {k:'res', name:'리츠부동산', color:'#4B2A8C', views:['reshome','resim','resmm'], lab:{reshome:'홈', resim:'🏠 임장', resmm:'📒 매물노트'}}];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
+H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}, {k:'egg', name:'에그홈케어', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}}, {k:'res', name:'리츠부동산', color:'#4B2A8C', views:['reshome','resim','resmm'], lab:{reshome:'홈', resim:'🏠 임장', resmm:'📒 매물노트'}}];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
   const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="메뉴">${sub}</nav>`}; };
-H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'res' ? 'reshome' : 'home');
+H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'res' ? 'reshome' : el.dataset.k === 'egg' ? 'egg' : 'home');
 })(window.HQ);

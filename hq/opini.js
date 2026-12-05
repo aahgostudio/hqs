@@ -11,7 +11,7 @@ H.STORES = [
    lab:{hqhome:'본사 홈', chat:'💬 대화', impact:'효과 기록판', money:'경영 (전체 돈)', staff:'직원 (전체)'}},
   {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','evalbox','ops','promo','impact'],
    lab:{home:'홈', impact:'리츠 효과'}},
-  {k:'egg',  name:'에그홈케어', fixed:'준비 중', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}, owner:true},   // 1205z 리츠종합클린 안의 프리미엄 라인
+  {k:'egg',  name:'에그홈케어', fixed:'준비 중', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}},   // 1205z 리츠종합클린 안의 프리미엄 라인
   {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty','resreq','resim','resmm'], lab:{realty:'홈', resreq:'📨 요청할 것', resim:'🏠 임장', resmm:'📒 매물노트'}},
   {k:'ago',  name:'아고스튜디오', no:3, grp:'AGO', color:'#1F4D3A', views:['ago','select'], lab:{ago:'홈', select:'셀렉트'}}
 ];
