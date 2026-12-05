@@ -29,7 +29,7 @@ H.toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on')
 H.fail = e => { console.error(e); let b = document.getElementById('errbar'); if (!b){ b = document.createElement('div'); b.id='errbar'; b.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#FDECEC;color:#B91C1C;border:1px solid #F5B5B5;border-radius:12px;padding:10px 14px;font-size:13.5px;white-space:pre-wrap;box-shadow:0 8px 24px rgba(0,0,0,.15);cursor:pointer'; b.onclick=()=>b.remove(); document.body.appendChild(b); } b.textContent = '문제가 생겼어요 (눌러서 닫기)\n' + [e && e.message || e, e && e.details, e && e.hint].filter(Boolean).join('\n'); };
 H.copy = async (t, m) => { try { await navigator.clipboard.writeText(t); H.toast(m || '복사했어요'); } catch(_) { prompt('복사해서 쓰세요', t); } };
 H.q = async p => { const r = await p; if (r.error) throw r.error; return r.data; };
-/* 1205d 직원 일당은 대표님 전용 표(assignment_pay)에 — 대표님 화면만 읽어서 붙임 · 표가 아직 없으면 예전대로 */
+/* 1205e 직원 일당은 대표님 전용 표(assignment_pay)에 — 대표님 화면만 읽어서 붙임 · 표가 아직 없으면 예전대로 */
 H.payMerge = async (rows, nested = true) => { if (!H.S.owner || !rows || !rows.length || H._noPayTbl) return rows;
   const ids = [...new Set(rows.map(r => nested ? r.id : r.job_id).filter(Boolean))], map = new Map();
   try { for (let i = 0; i < ids.length; i += 150) { const {data, error} = await sb.from('assignment_pay').select('*').in('job_id', ids.slice(i, i + 150)); if (error) throw error; (data||[]).forEach(p => map.set(p.job_id + ':' + p.staff_id, p)); } }
@@ -204,7 +204,7 @@ H.photosOf = jid => (H.S.photos||[]).filter(p => p.job_id === jid);
 /* ---------- 화면 틀 ---------- */
 H.view = (key, def) => { H.views[key] = def; };
 const ORDER = ['home','pay','team','chat','sched','ops','promo','ago','select','money','staff'];
-H.cur = () => { const h = (location.hash||'').replace('#',''); const k = h.split('/')[0]; return H.views[k] && (!H.views[k].owner || H.S.owner) ? k : (H.S.owner && H.storeHome ? H.storeHome() : !H.S.owner && H.views.label ? 'label' : 'home'); };   // 1205d 관리자 첫 화면 = 하진 레이블 한눈에
+H.cur = () => { const h = (location.hash||'').replace('#',''); const k = h.split('/')[0]; return H.views[k] && (!H.views[k].owner || H.S.owner) ? k : (H.S.owner && H.storeHome ? H.storeHome() : !H.S.owner && H.views.label ? 'label' : 'home'); };   // 1205e 관리자 첫 화면 = 하진 레이블 한눈에
 H.go = k => { if (location.hash !== '#'+k) location.hash = k; else H.render(); };
 
 H.untilTxt = u => { if (!u) return ''; const d = new Date(u), p = n => String(n).padStart(2,'0');
@@ -415,7 +415,7 @@ H.boot = async () => {
 return H;
 })();
 
-/* 1205d 관리자(실장님) 비밀번호 바꾸기 */
+/* 1205e 관리자(실장님) 비밀번호 바꾸기 */
 H.ACT.pwOpen = () => H.open(`<form data-f="pwChange"><h3>🔑 비밀번호 바꾸기</h3><p class="note">8자 이상 · 나만 아는 비밀번호로</p>
   <div class="field"><label>새 비밀번호</label><input type="password" name="p1" minlength="8" autocomplete="new-password" required></div>
   <div class="field"><label>한 번 더</label><input type="password" name="p2" minlength="8" autocomplete="new-password" required></div>

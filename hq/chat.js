@@ -47,7 +47,7 @@ const pushSave = (sub, ua) => rpc('push_subscribe_boss', {p_sub: sub, p_ua: ua})
 let pushSynced = false;
 async function loadHome(){ if (OWN() && !pushSynced) { pushSynced = true; K.pushSync(pushKey, pushSave); }   // 대표 폰: 알림 허용해 뒀으면 조용히 다시 등록
   try { C.pushWho = new Set(await rpc('push_who') || []); C.pushReady = true; } catch(_) { C.pushWho = C.pushWho || new Set(); }   // 📲 푸시로 받는 직원
-  if (OWN() && !C.muteLoaded) { C.muteLoaded = true; try { C.mute = new Set(await rpc('chat_mute_list_boss') || []); } catch(_) { C.mute = new Set(); } }   // 1205d 🔕
+  if (OWN() && !C.muteLoaded) { C.muteLoaded = true; try { C.mute = new Set(await rpc('chat_mute_list_boss') || []); } catch(_) { C.mute = new Set(); } }   // 1205e 🔕
   C.home = await rpc('chat_admin_home'); H.S.chatUnread = C.home.rooms.reduce((a,r) => a + (r.closed ? 0 : r.unread||0), 0); K.badge(H.S.chatUnread); }   // 홈 화면 아이콘 숫자
 
 // 1:1 방은 최신 대화가 맨 위로 (대화 없는 방은 아래, 원래 순서대로)
@@ -579,7 +579,7 @@ H.ACT.chRdTab = el => { C.rdTab = el.dataset.k; drawReaders(); };
 
 })(window.HQ);
 
-/* 1205d 방마다 알림 끄기 */
+/* 1205e 방마다 알림 끄기 */
 H.ACT.chMute = async () => { const id = C.cur; if (!id) return; C.mute = C.mute || new Set(); const on = !C.mute.has(id);
   try { await rpc('chat_mute_set_boss', {p_room: id, p_on: on}); } catch(e) { H.toast(/chat_mute/.test((e&&e.message)||'') ? 'SQL(update_chat_mute.sql)을 먼저 실행해 주세요' : '바꾸지 못했어요'); return; }
   on ? C.mute.add(id) : C.mute.delete(id); paint(); H.toast(on ? '이 방 알림을 껐어요 · @멘션은 계속 와요' : '이 방 알림을 다시 켰어요'); };

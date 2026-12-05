@@ -304,7 +304,7 @@
   async function loadHome(){
     if (opt.demo) { home = (opt.demoTeam === 'RES' ? DEMO_RES : DEMO).home; }
     else { try { home = await rpc('chat_home', {p_token: opt.token}); } catch(_) { home = home || {on:false}; }
-      if (home && home.on) { try { MUTE = new Set(await rpc('chat_mute_list', {p_token: opt.token}) || []); } catch(_) {} }   // 1205d 🔕
+      if (home && home.on) { try { MUTE = new Set(await rpc('chat_mute_list', {p_token: opt.token}) || []); } catch(_) {} }   // 1205e 🔕
       if (home && home.on && ICONS === null) { try { ICONS = await rpc('chat_icons', {}) || {}; } catch(_) { ICONS = {}; } } }
     const unread = home && home.on ? home.rooms.reduce((a, r) => a + (r.unread || 0), 0) : 0;
     opt.onState({on: !!(home && home.on), unread}); K().badge(unread);   // 홈 화면 아이콘 숫자
@@ -485,7 +485,7 @@
     if (b.dataset.appadd) return appGuide();
     if (b.dataset.badgeok) return K().badgeOk().then(() => { drawList(); loadHome(); });
     if (b.dataset.pushok) return K().pushOn(pushKey, pushSave, true).then(r => { if (r !== 'ok') alert(r === 'denied' ? '알림이 꺼져 있어요. 폰 설정 → 알림 → 어닝톡에서 켜주세요' : '이 폰에서는 알림을 켤 수 없어요. 카톡 알림으로 계속 받아요'); drawList(); loadHome(); });
-    if (b.dataset.mute) { const id = room && room.room.id; if (!id) return; const on = !MUTE.has(id);   // 1205d 🔕
+    if (b.dataset.mute) { const id = room && room.room.id; if (!id) return; const on = !MUTE.has(id);   // 1205e 🔕
       return rpc('chat_mute_set', {p_token: opt.token, p_room: id, p_on: on}).then(() => {
         on ? MUTE.add(id) : MUTE.delete(id); b.textContent = on ? '🔕' : '🔔';
         alert(on ? '이 방 알림을 껐어요.\n누가 @이름으로 부르면 그건 와요.' : '이 방 알림을 다시 켰어요.'); }, () => alert('지금은 바꿀 수 없어요. 잠시 뒤 다시 해주세요')); }

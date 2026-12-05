@@ -382,7 +382,7 @@ function repScopeHtml(j){
   if (!j.series_id) return '';
   return `<div class="rep" style="grid-column:1/-1"><h4>🔁 정기 일정이에요 <span class="note" style="font-weight:400">${esc(repRuleTxt(j.series_rule))}</span></h4>
     <div class="rseg two">${[['one','이 날만 바꾸기'],['after',`${md(j.job_date)} 이후 전부 바꾸기`]].map(([v,l],k)=>`<label><input type="radio" name="scope" value="${v}" ${k?'':'checked'}><span>${l}</span></label>`).join('')}</div>
-    <div class="note">'이후 전부'는 시간·이름·인원·메모·금액만 같이 바뀌어요 (날짜·상태·배정은 그대로)</div>
+    <div class="note">'이후 전부'로 날짜를 바꾸면 이후 정기 일정도 같은 요일로 옮겨져요 (화 → 목이면 전부 +2일) · 상태·배정은 그대로라 직원은 다시 확인</div>
     <button type="button" class="btn sm ghost" data-a="repExtend" data-j="${j.id}" style="justify-self:start">＋ 3개월 연장</button></div>`;
 }
 function repRuleTxt(r){ if (!r) return '';
@@ -559,12 +559,20 @@ H.FORM.job = async v => {
   }
   if (id && old && old.series_id && v.get('scope') === 'after') {
     const common = {}; SERIES_COPY.forEach(k => { if (k in row) common[k] = row[k]; });
+    // 1205e 날짜(요일)를 바꾸면 이후 정기 일정도 같은 만큼 옮김 (화 → 목이면 이후 전부 +2일)
+    const shift = Math.round((parse(row.job_date) - parse(old.job_date)) / 864e5);
+    if (shift) { const r0 = old.series_rule || {}, od = parse(old.job_date).getDay(), nd = parse(row.job_date).getDay();
+      const rule = Object.assign({}, r0, r0.mode === 'week' ? {dows: [...new Set((r0.dows || [od]).map(d => d === od ? nd : d))].sort()} : r0.mode === 'month' ? {mday: parse(row.job_date).getDate(), dow: nd} : {}, {anchor: row.job_date});
+      common.series_rule = rule; row.series_rule = rule; }
     const u = await sb.from('jobs').update(common).eq('series_id', old.series_id).gte('job_date', old.job_date);
     if (u.error) throw u.error;
+    if (shift) { const {data: fut} = await sb.from('jobs').select('id,job_date').eq('series_id', old.series_id).gt('job_date', old.job_date).neq('id', +id).order('job_date', {ascending: shift < 0});
+      for (const x of (fut || [])) { const d = parse(x.job_date); d.setDate(d.getDate() + shift); const r2 = await sb.from('jobs').update({job_date: H.ymd(d)}).eq('id', x.id); if (r2.error) throw r2.error; }
+      H._shiftMsg = (`이후 정기 일정 ${(fut || []).length + 1}건을 ${shift > 0 ? shift + '일 뒤로' : -shift + '일 앞으로'} 옮겼어요 · 배정된 직원은 다시 확인해 주세요`); }
   }
   const r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single();
   if (r.error) throw r.error; H.close();
-  if (!id && row.status !== 'quote') H.copy(jobMsg(r.data), '올렸어요 · 카톡 알림 문구가 복사됐어요'); else H.toast('저장했어요');
+  if (!id && row.status !== 'quote') H.copy(jobMsg(r.data), '올렸어요 · 카톡 알림 문구가 복사됐어요'); else { H.toast(H._shiftMsg || '저장했어요'); H._shiftMsg = null; }
   H.refresh();
 };
 H.ACT.quoteConfirm = async el => { const j = J(el.dataset.j);
