@@ -1119,3 +1119,6 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 .evrow{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px dashed #EEF1F5;color:inherit;text-decoration:none;font-size:13.5px}
 .evnm{flex:1;min-width:0}.evs{font-size:12px;font-weight:800;white-space:nowrap}.evs.wait{color:#92400E}.evs.ok{color:#047857}.evs.no{color:#B91C1C}.evs.hold{color:#6B7280}
 .evnote{font-size:12.5px;color:#4B5563;margin:2px 0 6px 4px}
+/* 1205t 내 요청 · 대표님 결재 가로로 나란히 (폰은 세로) */
+.lbrq2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;margin:12px 0}.lbrq2>section{margin:0!important;height:100%}
+@media(max-width:860px){.lbrq2{grid-template-columns:1fr}}
