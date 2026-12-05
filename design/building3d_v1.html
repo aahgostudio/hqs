@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#141C33}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as T from 'three';
+const W=innerWidth,H=innerHeight,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.appendChild(r.domElement);
+const sc=new T.Scene();
+{const c=document.createElement('canvas');c.width=2;c.height=512;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#0B1229');gr.addColorStop(.6,'#24345C');gr.addColorStop(1,'#4A5A82');g.fillStyle=gr;g.fillRect(0,0,2,512);sc.background=new T.CanvasTexture(c);}
+const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05},o));
+const B=(w,h,d,m,x,y,z,p=sc)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),typeof m==='string'?M(m):m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b;};
+const tex=(txt,bg,fg='#fff',w=1024,h=256,fs=120,sub)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`900 ${fs}px "Noto Sans CJK KR"`;g.textBaseline='middle';g.fillText(txt,50,sub?h*0.42:h/2);if(sub){g.globalAlpha=.75;g.font=`700 ${fs*0.45}px "Noto Sans CJK KR"`;g.fillText(sub,54,h*0.8);}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
+const sign=(txt,bg,w,h,x,y,z,ry=0,p,sub)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex(txt,bg,'#fff',1024,256,110,sub),emissive:'#ffffff',emissiveMap:tex(txt,bg,'#fff',1024,256,110,sub),emissiveIntensity:.55}));m.position.set(x,y,z);m.rotation.y=ry;p.add(m);return m;};
+const WX=22,WZ=15,FH=4.4;
+const person=(x,z,c,p)=>{const g=new T.Group();const b=new T.Mesh(new T.CapsuleGeometry(.32,.75,4,10),M(c));b.position.y=.75;b.castShadow=true;const h=new T.Mesh(new T.SphereGeometry(.28,16,12),M('#F5D0B0'));h.position.y=1.55;h.castShadow=true;g.add(b,h);g.position.set(x,0,z);p.add(g);};
+const plant=(x,z,p,s=1)=>{B(.7*s,.7*s,.7*s,'#8A6E5E',x,.35*s,z,p);const l=new T.Mesh(new T.SphereGeometry(.75*s,14,10),M('#3E9A62'));l.position.set(x,1.3*s,z);l.castShadow=true;p.add(l);};
+const desk=(x,z,p,scr='#60A5FA',who)=>{B(2.4,.12,1.2,'#C9A57A',x,1,z,p);for(const dx of[-1.1,1.1])B(.08,1,1.1,'#3F3A36',x+dx,.5,z,p);const s=B(1.6,.95,.08,M('#111827'),x,1.6,z-.45,p);const sc2=new T.Mesh(new T.PlaneGeometry(1.45,.8),new T.MeshStandardMaterial({color:scr,emissive:scr,emissiveIntensity:.9}));sc2.position.set(x,1.6,z-.40);p.add(sc2);B(.7,.6,.7,'#374151',x,.3,z+1,p);if(who)person(x,z+1.1,who,p);};
+const sofa=(x,z,w,c,p)=>{B(w,.6,1.2,c,x,.3,z,p);B(w,1,.35,c,x,.8,z-.45,p);};
+const table=(x,z,w,d,p,c='#F4EFE6')=>{B(w,.12,d,c,x,1,z,p);B(.15,1,.15,'#3F3A36',x,.5,z,p);};
+const board=(x,y,z,w,h,txt,bg,p)=>{B(w+.2,h+.2,.1,'#0B1020',x,y,z,p);sign(txt,bg,w,h,x,y,z+.06,0,p);};
+const PC=['#60A5FA','#F472B6','#FBBF24','#34D399','#A78BFA','#F87171'];
+// 층 만들기 (앞·오른쪽 벽 없음 = 인형집 단면)
+function floor(i,o){const g=new T.Group();g.position.y=i*FH;sc.add(g);
+  B(WX,.3,WZ,o.floor||'#E5E0D6',0,-.15,0,g);
+  if(!o.roof){B(WX,FH-.3,.3,o.wallB||'#F4EFE6',0,FH/2-.15,-WZ/2,g);B(.3,FH-.3,WZ,o.wallL||'#ECE6DB',-WX/2,FH/2-.15,0,g);
+    // 뒷벽 통창 (밤)
+    for(let x=-1;x<WX/2-1;x+=3.2){const w=new T.Mesh(new T.PlaneGeometry(2.6,2.6),new T.MeshStandardMaterial({color:'#2D3F66',emissive:'#1B2550',emissiveIntensity:.6,metalness:.4,roughness:.2}));w.position.set(x+1.3,2.1,-WZ/2+.17);g.add(w);}
+    sign(o.sign,o.c,7,1.75,-WX/2+.17,2.4,0,Math.PI/2,g,o.sub);
+    const L=new T.PointLight('#FFD9A0',22,26,1.6);L.position.set(2,FH-.6,1);g.add(L);
+    // 천장 라인 조명
+    for(const z of[-4,0,4]){const l=new T.Mesh(new T.BoxGeometry(14,.06,.18),new T.MeshStandardMaterial({color:'#fff',emissive:'#FFF1D0',emissiveIntensity:1.6}));l.position.set(1,FH-.32,z);g.add(l);}}
+  else{for(let x=-WX/2;x<=WX/2;x+=1.1){B(.06,1.1,.06,'#E5E7EB',x,.55,-WZ/2,g);}for(let z=-WZ/2;z<=WZ/2;z+=1.1)B(.06,1.1,.06,'#E5E7EB',-WX/2,.55,z,g);B(WX,.06,.08,'#F4EFE6',0,1.1,-WZ/2,g);B(.08,.06,WZ,'#F4EFE6',-WX/2,1.1,0,g);}
+  // 층 테두리 (빌딩 프레임)
+  B(WX+.3,.35,.35,'#2B2F3A',0,-.15,WZ/2,g);B(.35,.35,WZ+.3,'#2B2F3A',WX/2,-.15,0,g);
+  o.items(g);return g;}
+const F=[
+ {sign:'오피니 카페',sub:'LOBBY · 1F',c:'#8A5B34',floor:'#C9BBA6',items:g=>{B(8,1.2,1.6,'#2F2B28',0,.6,-4.5,g);B(8.2,.12,1.8,'#C9A57A',0,1.26,-4.5,g);person(0,-5.8,'#2FA36B',g);for(const[x,z]of[[-4,1],[1,1],[6,1],[-4,5],[1,5],[6,5]]){table(x,z,1.6,1.6,g);person(x+1.3,z,PC[(x+z+9)%6],g);}sofa(-8,-2,4,'#B45309',g);plant(-9.6,6.2,g);plant(9.6,6.2,g);}},
+ {sign:'리츠종합클린',sub:'RITZ CLEAN · 2F',c:'#16347A',floor:'#E5E7EB',items:g=>{board(-1,2.4,-WZ/2+.25,8,2.6,'오늘 현장 · 팀 배치','#1D4ED8',g);[[-6,-2,PC[0]],[-2,-2,PC[2]],[-6,2,PC[3]],[-2,2,null]].forEach(([x,z,w])=>desk(x,z,g,'#60A5FA',w));
+   B(7,.1,6,'#1C1917',6.5,.06,3.5,g);B(.12,2.6,6,'#B8893E',3,1.3,3.5,g);sign('에그홈케어 라운지','#1C1917',4.5,1,3.08,2.2,3.5,Math.PI/2,g);sofa(7,5,4,'#F3D9A4',g);table(7,2.5,2,1.2,g,'#B8893E');person(9,2.5,'#B8893E',g);plant(-9.6,6.3,g);}},
+ {sign:'리츠부동산',sub:'RITZ REALTY · 3F',c:'#4B2A8C',floor:'#E9DCC9',items:g=>{board(-3,2.4,-WZ/2+.25,6,2.4,'이번 주 매물','#5B2D9C',g);board(4.5,2.4,-WZ/2+.25,6,2.4,'임장 요청','#7C3AED',g);for(const x of[-2,4]){table(x,1,3,2,g);person(x-1.2,2.4,PC[1],g);person(x+1.2,-.4,PC[4],g);}desk(-7.5,4.5,g,'#A78BFA',PC[2]);sofa(7,5.5,4,'#5B2D9C',g);plant(9.6,-5.8,g);}},
+ {sign:'아고스튜디오',sub:'AHGO STUDIO · 4F',c:'#1F6B4A',floor:'#E5E7EB',items:g=>{desk(-6,-2,g,'#34D399',PC[3]);desk(-2.5,-2,g,'#22C55E',PC[0]);desk(-6,2.5,g,'#22C55E');
+   const bg=new T.Mesh(new T.PlaneGeometry(6,3.4),new T.MeshStandardMaterial({color:'#D4FF3A',emissive:'#D4FF3A',emissiveIntensity:.35}));bg.position.set(5.5,1.8,-2);g.add(bg);sign('LIVE','#08241A',2.2,.7,5.5,3.2,-1.95,0,g);person(5.5,0,'#F472B6',g);B(.15,2.2,.15,'#111827',5.5,1.1,4,g);B(.7,.45,.5,'#1F2937',5.5,2.3,4,g);for(const x of[3,8])B(.1,3,.1,'#111827',x,1.5,1.5,g);plant(-9.6,6.2,g);sofa(-6,6,3.6,'#2FA36B',g);}},
+ {sign:'어닝플레이스 본사',sub:'HEAD OFFICE · 5F',c:'#1B2240',floor:'#D8C3A5',items:g=>{desk(4,-3,g,'#FCD34D','#1B2240');table(-4,1,6,2.4,g);for(const x of[-6,-4,-2])for(const z of[-.6,2.6])B(.7,.7,.7,'#374151',x,.35,z,g);board(-4,2.4,-WZ/2+.25,6,2.4,'이번 달 진척','#16347A',g);sofa(6,5,4.5,'#334155',g);plant(9.6,-5.8,g);plant(-9.6,6.2,g);}},
+ {roof:1,floor:'#4E9A6A',items:g=>{for(const[x,z]of[[-8,-5],[-4,-5.5],[8,-5],[-8,5],[8,5.5],[2,6]])plant(x,z,g,1.6);for(const[x,z]of[[-3,-2],[5,-2],[-3,3],[5,3]])B(.3,3.2,.3,'#F4EFE6',x,1.6,z,g);for(let x=-3;x<=5;x+=.8)B(.12,.12,5.3,'#8A5B34',x,3.25,.5,g);table(1,.5,4,2,g,'#C9A57A');for(const[x,z]of[[-1.3,.5],[3.3,.5],[1,2]])person(x,z,PC[(x*3|0+6)%6],g);}}];
+F.forEach((o,i)=>floor(i,o));
+// 별관 (하진 레이블 · 강의실) — 옆 낮은 동
+{const g=new T.Group();g.position.set(WX/2+9,0,2);sc.add(g);const w=14,d=12;
+ for(let i=0;i<2;i++){const y=i*FH;B(w,.3,d,'#E7DCC8',0,y-.15,0,g);B(w,FH-.3,.3,'#F4EFE6',0,y+FH/2-.15,-d/2,g);B(.3,FH-.3,d,'#ECE6DB',-w/2,y+FH/2-.15,0,g);B(w+.3,.35,.35,'#2B2F3A',0,y-.15,d/2,g);
+   const L=new T.PointLight('#FFD9A0',14,18,1.6);L.position.set(1,y+FH-.6,1);g.add(L);}
+ sign('하진 레이블','#0F766E',4.8,1.2,-w/2+.17,FH+2.4,0,Math.PI/2,g,'HAJIN LABEL');const g2=new T.Group();g2.position.y=FH;g.add(g2);desk(-2,-2.5,g2,'#2DD4BF','#0F766E');B(3,2.4,.8,'#0F766E',3.5,1.2,-5.4,g2);sofa(3,3,3.6,'#0F766E',g2);plant(5.6,4.6,g2);
+ sign('창업반 강의실','#0F766E',4.8,1.2,-w/2+.17,2.4,0,Math.PI/2,g,'EDU');board(0,2.5,-d/2+.25,6,2.4,'오늘 강의','#F8FAFC',g);for(let a=0;a<3;a++)for(let b=0;b<2;b++){B(2.2,.1,.9,'#C9A57A',-3+a*3,1,0+b*2.6,g);person(-3+a*3,.9+b*2.6,PC[(a+b*3)%6],g);}}
+// 1층 필로티 기둥 · 지붕 · 땅
+for(const[x,z]of[[-WX/2,WZ/2],[WX/2,WZ/2],[WX/2,-WZ/2]])B(.5,FH*5,.5,'#2B2F3A',x,FH*5/2,z);
+B(120,.2,90,'#3A4252',0,-.4,0);B(60,.05,6,'#B5A794',0,-.27,WZ/2+5);
+for(const[x,z]of[[-16,12],[-8,13],[14,14],[26,12],[-20,-4]]){plant(x,z,sc,2);}
+// 조명
+sc.add(new T.HemisphereLight('#9FB4E0','#2A2420',.9));const d=new T.DirectionalLight('#FFE7C2',1.1);d.position.set(30,60,40);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-40,right:40,top:40,bottom:-40});sc.add(d);
+const cam=new T.PerspectiveCamera(30,W/H,1,500);const view=new URLSearchParams(location.search).get('v')||'all';
+if(view==='all'){cam.position.set(62,24,74);cam.lookAt(8,11,0);}else{const f=+view;cam.position.set(20,f*FH+9,22);cam.lookAt(-1,f*FH+1,-1);}
+r.render(sc,cam);window.done=1;
+</script></body></html>
