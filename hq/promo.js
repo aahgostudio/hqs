@@ -102,7 +102,8 @@ H.FORM.photoAsk = async v => { const ids = v.getAll('s'), body = String(v.get('b
   let ok = 0;
   for (const sid of ids) { const r = await H.sb.from('chat_rooms').select('id').eq('kind', 'dm').eq('staff_id', sid).maybeSingle();
     if (!r.data) continue; const {error} = await H.sb.rpc('chat_admin_send', {p_room: r.data.id, p_body: body, p_photo: null}); if (!error) ok++; }
-  H.close(); H.toast(ok ? `${ok}명에게 사진 요청을 보냈어요` : '보내지 못했어요 · 그 직원 1:1 대화방이 아직 없어요'); };
+  if (ok) { const j = findJ(v.get('id')); if (j) await savePromo(j, Object.assign({}, j.promo || {}, {ask: H.ymd(H.today())})); }
+  H.close(); H.render(); H.toast(ok ? `${ok}명에게 사진 요청을 보냈어요` : '보내지 못했어요 · 그 직원 1:1 대화방이 아직 없어요'); };
 H.ACT.plEdit = () => { const pl = H.S.settings.promo_links || [];
   H.open(`<form data-f="plEdit"><h3>홍보 채널 바로가기</h3><p class="note">한 줄에 하나: 이름 | 주소 | 설명</p>
     <textarea class="in" name="t" rows="9">${esc(pl.map(l=>[l.name,l.url,l.sub||''].join(' | ')).join('\n'))}</textarea>${H.sacts('저장')}</form>`); };

@@ -1131,3 +1131,10 @@ button.ago-g2{background:none;border:0;padding:0;width:100%;text-align:left;font
 .resph{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.resph img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
 .rreq{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed #EEF1F5}.rreq>div{flex:1}.rreq small{color:#6B7280}
 .evseg{display:flex;gap:4px;overflow-x:auto;background:#EEF1F5;border-radius:12px;padding:3px;margin:4px 0 12px}
+/* 1205z 영업 DB 정기/일반 분리 · 홍보 사진 */
+.sdseg{display:flex;background:#F1F5F9;border-radius:12px;padding:4px;margin:10px 0 8px;gap:4px}.sdseg button{flex:1;border:0;background:none;font:inherit;font-weight:800;font-size:13px;color:#64748B;padding:9px;border-radius:9px;cursor:pointer}
+.sdseg button em{font-style:normal;font-size:11px;opacity:.8;margin-left:3px}.sdseg .on.r{background:#1E3A8A;color:#fff}.sdseg .on.g{background:#fff;color:#0F766E;box-shadow:0 1px 2px #0002}
+.sdx{font-weight:800}.sdx.r{color:#B91C1C}.sdx.o{color:#B45309}.sdx.g{color:#0F766E}
+.sdq .b.rq{background:#1E3A8A;color:#fff}
+.p-bad{background:#FEE2E2;color:#B91C1C}
+.phr{padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
