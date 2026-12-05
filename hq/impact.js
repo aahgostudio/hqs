@@ -1,7 +1,7 @@
 /* 📈 리츠 효과 기록판 (1124, 대표만) — #impact
    이미 쌓인 기록(자동 알림·고객님 방·정산·사진·다이어리)으로 '오피니가 아껴준 시간·돈'을 보여줌
    · 도입 전 숫자는 대표님이 한 번 입력 (settings.impact_base) · 건당 기준 시간은 settings.impact_rate
-   · '내보내기' = 인쇄 창 → PDF 저장 (IBK·입점 영업용) */
+   · '내보내기' = 인쇄 창 → PDF 저장 (입점 영업용) */
 (function(H){
 const {esc, won, ymd, sb} = H;
 const V = H.V; V.imp = V.imp || {off: 0};
@@ -21,7 +21,7 @@ H.view('impact', {label:'리츠 효과', owner:true,
     const start = set('impact_start') || '2026-10-12';
     const head = `<div class="imp-top"><div><h2>📈 리츠 효과 기록판</h2><small>오피니 1호 매장 · 도입 ${esc(start)}부터 · ${a.getFullYear()}년 ${md(a)}~${md(b)}</small></div>
       <div class="imp-r"><button class="btn ghost sm" data-a="impNav" data-n="-1">‹</button><button class="btn ghost sm" data-a="impNav" data-n="1" ${V.imp.off >= 0 ? 'disabled' : ''}>›</button>
-      <button class="btn ghost sm" data-a="impBase">도입 전 기준 고치기</button><button class="btn sm" data-a="impPrint">📄 IBK·영업 자료로 내보내기</button></div></div>`;
+      <button class="btn ghost sm" data-a="impBase">도입 전 기준 고치기</button><button class="btn sm" data-a="impPrint">영업 자료로 내보내기</button></div></div>`;
     if (!d) return `<div class="imp">${head}<section class="box"><p class="note">${esc(V.imp.err || '불러오는 중…')}</p></section></div>`;
     const days = Math.max(1, Math.round((b - a) / 864e5) + 1);
     const mMsg = d.auto * rt.msg, mCust = d.cust_sent * rt.cust, mPay = d.pays * rt.pay, tot = mMsg + mCust + mPay;

@@ -39,7 +39,7 @@ H.ownerBar = k => {
 H.ACT.opiJoin = () => H.open(`<h3>협력사 입점</h3><p class="note" style="line-height:1.7">외부 사장님이 입점하면 여기에 탭이 하나 더 생겨요.<br>첫 협력사는 도급팀 4주 시범으로 시작할 예정이에요 (로드맵 4단계).</p><div class="sacts"><button class="btn" data-a="close">확인</button></div>`);
 
 /* ---------- 본사 홈 (어닝플레이스) ---------- */
-const ROAD = [['속도','3단계 끝'],['매장 칸막이','11/25 끝'],['리츠 1호 매장','IBK 실사용'],['첫 협력사 입점','도급팀 시범'],['모듈','업종별 추가'],['2D 단지 안내도','로드맵 화면'],['3D 매장','들어가면 3D']];
+const ROAD = [['속도','3단계 끝'],['매장 칸막이','11/25 끝'],['리츠 1호 매장','실사용 중'],['첫 협력사 입점','도급팀 시범'],['모듈','업종별 추가'],['2D 단지 안내도','로드맵 화면'],['3D 매장','들어가면 3D']];
 H.view('hqhome', {label:'본사 홈', owner:true,
   async load(){
     const T = H.today(), [m0, m1] = H.monthRange(T);
@@ -123,7 +123,7 @@ H.storeHead = k => {
       ${items.map(([m, t, s]) => `<div class="ock" data-a="opiCare" data-m="${m}" role="button"><i class="${care[m] ? 'y' : 'n'}">${care[m] ? '✓' : '!'}</i><span>${t} <small>${s}</small></span>${care[m] ? '' : '<em>눌러서 체크</em>'}</div>`).join('')}
       ${nextItem ? `<div class="ock nx"><i>›</i><span>다음: ${nextItem[1]} <small>${nextItem[0]}명이 되면</small></span></div>` : ''}</div>
     <div class="ocd orow"><div data-a="opiInfo" data-k="${k}" role="button"><span>🎨</span><b>매장 정보 · 간판</b><small>심볼 · 브랜드 색 · 한 줄 소개</small></div>
-      <div data-a="go" data-v="impact" role="button"><span>📄</span><b>매장 리포트</b><small>IBK·영업 자료로 내보내기</small></div></div>
+      <div data-a="go" data-v="impact" role="button"><span>📄</span><b>매장 리포트</b><small>영업 자료로 내보내기</small></div></div>
   </section>`; };
 H.ACT.go = el => H.go(el.dataset.v);
 H.ACT.opiCare = async el => { const m = el.dataset.m, c = Object.assign({}, (H.S.settings||{}).opini_care || {}); c[m] = !c[m];
