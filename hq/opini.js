@@ -9,7 +9,7 @@ H.stageOf = n => { let r = '팝업'; for (const [m, nm] of H.STAGES) if (n >= m)
 H.STORES = [
   {k:'ep',   name:'어닝플레이스', icon:'🏢', fixed:'랜드마크', color:'#1B2240', views:['hqhome','chat','impact','money','staff'],   // 1130 대화는 회사 전체 탭으로 (청소·부동산 방이 섞여 있어서)
    lab:{hqhome:'본사 홈', chat:'💬 대화', impact:'효과 기록판', money:'경영 (전체 돈)', staff:'직원 (전체)'}},
-  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','evalbox','ops','promo','impact'],
+  {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','evalbox','lecture','ops','promo','impact'],
    lab:{home:'홈', impact:'리츠 효과'}},
   {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty'], lab:{realty:'홈'}},
   {k:'ago',  name:'아고스튜디오', no:3, grp:'AGO', color:'#1F4D3A', views:['ago','select'], lab:{ago:'홈', select:'셀렉트'}}
