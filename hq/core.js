@@ -190,7 +190,8 @@ H.loadRange = async (from, to) => {
     H.q(sb.from('availability').select('*').gte('day', f).lte('day', t)),
     H.q(sb.from('job_photos').select('*').order('created_at', {ascending:false}).limit(2000))
   ]);
-  S.jobs = jobs; S.events = evs; S.avail = av; S.photos = ph; S.range = [f, t];
+  S.jobs = jobs; S.events = (evs || []).filter(e => !(e.grp && e.staff_id)); S.avail = av;   // 1205zn 초대받은 직원 복사본은 대표 일정판에서 숨김
+  S.photos = ph; S.range = [f, t];
 };
 H.loadFeed = async () => {
   const S = H.S;

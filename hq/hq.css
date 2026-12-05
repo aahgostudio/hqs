@@ -1160,3 +1160,6 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 .clb .clr{padding:10px 0;border-bottom:1px solid var(--line);align-items:center;gap:10px}.clin{border:2px solid #FCA5A5;background:#FFF7F7}
 
 .ch-muted{background:#FEE2E2!important;color:#B91C1C!important;border:1px solid #FCA5A5!important;font-weight:800}
+
+/* 1205zn 일정 초대 */
+.evinv{display:flex;flex-wrap:wrap;gap:6px;max-height:180px;overflow:auto;padding:4px 0}.evinv label{display:flex}.evinv input{display:none}.evinv span{border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer}.evinv small{color:var(--ink2);font-size:11px}.evinv input:checked+span{background:var(--clean,#16347A);color:#fff;border-color:transparent}.evinv input:checked+span small{color:#fff}

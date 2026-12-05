@@ -270,7 +270,7 @@ function jobCard(j){
 }
 function evCard(e){
   const who = e.staff_id ? H.P(e.staff_id) : null;
-  const biz = {res:'부동산', clean:'클린', ago:'아고', common:'공통', me:'개인'}[e.biz] || e.biz;
+  const biz = {res:'부동산', clean:'클린', ago:'아고', edu:'교육', common:'공통', me:'개인'}[e.biz] || e.biz;
   return `<div class="card" style="--tc:${who?'var(--res)':'var(--me)'}">
     <div class="t"><span>${e.ev_time?e.ev_time.slice(0,5):'종일'}</span>${who?`<b>${esc(who.name)}</b>`:'<span class="tag" style="background:var(--me)">내 일정</span>'} ${esc(e.kind)} ${e.maemul_id?`<span class="tag" style="background:var(--res)">${esc(e.maemul_id)}</span>`:''}${!who?`<span class="tag" style="background:#9CA3AF">${esc(biz)}</span>`:''}</div>
     <div class="m">${esc(e.title)}${!who&&e.memo?' · '+esc(e.memo):''}</div>
@@ -659,7 +659,7 @@ H.FORM.pay = async v => { const id = +v.get('id'); const j = J(id);
   H.close(); H.toast('마감 저장 · 직원들이 자기 금액을 볼 수 있어요'); H.refresh(); };
 
 /* 내 일정 (대표) */
-const BIZ = [['clean','클린'],['res','부동산'],['ago','아고'],['common','공통'],['me','개인']];
+const BIZ = [['clean','클린'],['res','부동산'],['ago','아고'],['edu','교육'],['common','공통'],['me','개인']];
 H.evSheet = e => evSheet(e);
 function evSheet(e){
   e = e || {ev_date: st().sel, kind:'기타', biz:'common'};
@@ -667,17 +667,31 @@ function evSheet(e){
     <div class="field full"><label>사업 꼬리표</label><div class="chips">${BIZ.map(([k,l])=>`<label><input type="radio" name="biz" value="${k}" ${e.biz===k?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
     <div class="field"><label>날짜</label><input type="date" name="ev_date" value="${e.ev_date}" required></div>
     <div class="field"><label>시간</label><input type="time" name="ev_time" value="${(e.ev_time||'').slice(0,5)}"></div>
-    <div class="field"><label>종류</label><select name="kind">${['기타','미팅','외근','회의','계약','잔금','안내','견적','임장','개인'].map(k=>`<option ${e.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
+    <div class="field"><label>종류</label><select name="kind">${['기타','미팅','외근','회의','교육','계약','잔금','안내','견적','임장','개인'].map(k=>`<option ${e.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
     <div class="field"><label>매물번호 (선택)</label><input name="maemul_id" value="${esc(e.maemul_id||'')}" placeholder="2610-원001"></div>
     <div class="field full"><label>제목</label><input name="title" value="${esc(e.title||'')}" required></div>
     <div class="field full"><label>메모 (나만 보기)</label><input name="memo" value="${esc(e.memo||'')}"></div>
+    <div class="field full"><label>함께할 사람 초대 <small class="note">초대하면 그 사람 일정에 들어가고 1:1 대화로 알림이 가요</small></label>${invitePick(e.invite||[])}</div>
   </div>${H.sacts('저장', e.id?`<button type="button" class="btn danger" data-a="evDel" data-id="${e.id}" style="flex:0 0 auto">삭제</button>`:'')}<input type="hidden" name="id" value="${e.id||''}"></form>`);
 }
+// 1205zn 내 일정에 직원 초대 (회의·교육) — 사람마다 그 사람 일정에 복사본(grp로 묶음) + 1:1 알림
+function invitePick(sel){ const L = (H.S.staff || []).filter(s => s.active !== false && !s.left_at).slice().sort((a, b) => (H.RANK.indexOf(a.role) + 1 || 99) - (H.RANK.indexOf(b.role) + 1 || 99) || String(a.name).localeCompare(b.name));
+  return `<div class="evinv">${L.map(s => `<label><input type="checkbox" name="inv" value="${s.id}" ${sel.includes(s.id) ? 'checked' : ''}><span>${esc(s.name)} <small>${esc(s.role || '')}</small></span></label>`).join('')}</div>`; }
 H.ACT.evNew = el => { H.close(); setTimeout(()=>evSheet({ev_date: el.dataset.d || st().sel, kind:'기타', biz:'common'}), 10); };
 H.ACT.evEdit = el => evSheet((H.S.events||[]).find(e=>e.id==el.dataset.id));
-H.ACT.evDel = async el => { if (!confirm('이 일정을 지울까요?')) return; await H.q(sb.from('events').delete().eq('id', +el.dataset.id)); H.close(); H.refresh(); };
+H.ACT.evDel = async el => { if (!confirm('이 일정을 지울까요?')) return; const e = (H.S.events||[]).find(x => x.id == el.dataset.id);
+  if (e && e.grp) await H.q(sb.from('events').delete().eq('grp', e.grp).not('staff_id', 'is', null)); await H.q(sb.from('events').delete().eq('id', +el.dataset.id)); H.close(); H.refresh(); };
 H.FORM.ev = async v => { const row = {ev_date:v.get('ev_date'), ev_time:H.nn(v.get('ev_time')), kind:v.get('kind'), biz:v.get('biz')||'common', maemul_id:H.nn(v.get('maemul_id')), title:v.get('title').trim(), memo:H.nn(v.get('memo')), staff_id:null, show_boss:true};
-  const id = v.get('id'); await H.q(id ? sb.from('events').update(row).eq('id', +id) : sb.from('events').insert(row)); H.close(); H.toast('저장했어요'); H.refresh(); };
+  const id = v.get('id'), inv = v.getAll('inv'), prev = id ? (H.S.events||[]).find(x => x.id == id) : null;
+  if (inv.length || (prev && prev.grp)) { row.invite = inv; row.grp = (prev && prev.grp) || ('g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); }
+  const {error} = await (id ? sb.from('events').update(row).eq('id', +id) : sb.from('events').insert(row));
+  if (error) { if (/invite|grp/.test(error.message || '')) return H.toast('초대를 쓰려면 SQL(update_ev_invite.sql)을 먼저 넣어주세요'); return H.toast('저장 실패: ' + error.message); }
+  if (row.grp) { const old = prev && prev.invite || []; const keep = inv.filter(x => old.includes(x)), add = inv.filter(x => !old.includes(x)), gone = old.filter(x => !inv.includes(x));
+    if (gone.length) await H.q(sb.from('events').delete().eq('grp', row.grp).in('staff_id', gone));
+    const copy = sid => ({ev_date:row.ev_date, ev_time:row.ev_time, kind:row.kind, biz:row.biz, title:row.title, memo:null, staff_id:sid, show_boss:false, grp:row.grp});
+    if (keep.length) await H.q(sb.from('events').update({ev_date:row.ev_date, ev_time:row.ev_time, kind:row.kind, biz:row.biz, title:row.title}).eq('grp', row.grp).in('staff_id', keep));
+    if (add.length) await H.q(sb.from('events').insert(add.map(copy))); }
+  H.close(); H.toast(inv.length ? `저장했어요 · ${inv.length}명에게 알림이 가요` : '저장했어요'); H.refresh(); };
 
 /* ---------- 고객님 방 링크 ---------- */
 H.liveMsg = j => `[리츠종합클린] 안녕하세요, 고객님 😊\n${j.live_title||j.title} 작업을 위한 고객님 전용 방이에요.\n\n작업 사진이 실시간으로 올라오고, 요청 사항도 이 방에 바로 남기실 수 있어요.\n👉 ${H.liveUrl(j.live_code)}\n\n작업이 끝나면 전·후 사진과 잔금 안내로 바뀌어요.`;
