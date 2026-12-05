@@ -184,14 +184,14 @@
     document.head.appendChild(st); })();
 
   // 새 버전 자동 반영: 서버 ver.txt가 이 화면 버전과 다르면 한 번 새로 불러옴 (글 쓰는 중이면 기다림)
-  // 1205e 사진·파일 고르기 창이 열리면 5분 동안 '새 버전 새로고침'을 멈춤
+  // 1205f 사진·파일 고르기 창이 열리면 5분 동안 '새 버전 새로고침'을 멈춤
   (function(){ const c = HTMLInputElement.prototype.click; HTMLInputElement.prototype.click = function(){ if (this.type === 'file') window.__kitPickUntil = Date.now() + 5 * 60000; return c.apply(this, arguments); };
     document.addEventListener('click', e => { if (e.target && e.target.type === 'file') window.__kitPickUntil = Date.now() + 5 * 60000; }, true); })();
   (function(){ if (!window.EP_VER) return; const base = new URL('../ver.txt', document.currentScript ? document.currentScript.src : location.href).href;
     const check = async () => { try {
       const v = (await (await fetch(base + '?t=' + Date.now(), {cache: 'no-store'})).text()).trim();
       if (!v || v === window.EP_VER) return;
-      if (Date.now() < (window.__kitPickUntil || 0)) return;   // 1205e 사진 고르는·올리는 중엔 새로고침 안 함 (사진이 안 올라가던 문제)
+      if (Date.now() < (window.__kitPickUntil || 0)) return;   // 1205f 사진 고르는·올리는 중엔 새로고침 안 함 (사진이 안 올라가던 문제)
       const a = document.activeElement; if (a && /^(TEXTAREA|INPUT)$/.test(a.tagName) && a.value) return;
       // 한 번만 시도하면 폰(홈 화면 앱)이 옛 화면을 다시 띄웠을 때 계속 옛 버전에 머묾 → 1분 간격으로 최대 3번까지 다시 시도
       const key = 'ep_upd_' + v; let s = {n: 0, t: 0}; try { s = JSON.parse(sessionStorage.getItem(key)) || s; } catch(_) {}

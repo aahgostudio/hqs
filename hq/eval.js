@@ -1,4 +1,4 @@
-/* 1205e 평가 노트 · 승급 결재
+/* 1205f 평가 노트 · 승급 결재
    결재라인: 작성(팀장·팀원·실장) → 1차 실장 → 최종 대표
    실장님: 하진 레이블 › 📝 평가 노트 / 대표님: 리츠종합클린 › 📝 평가·결재 (같은 화면, 대표님만 승인 버튼) */
 (function(H){
@@ -125,13 +125,13 @@ const reload = async () => { await H.evLoad(); H.render(); };
 
 /* ---- 평가 쓰기 ---- */
 const starSel = (n, l) => `<div class="field"><label>${l}</label><div class="evstars">${[1,2,3,4,5].map(i => `<label><input type="radio" name="${n}" value="${i}" ${i === 4 ? 'checked' : ''}><span>${'★'.repeat(i)}</span></label>`).join('')}</div></div>`;
-H.ACT.evNote = el => { const s = H.P(el.dataset.s);
-  H.open(`<form data-f="evNote"><h3>✏️ ${esc(s.name)} 평가</h3><input type="hidden" name="s" value="${s.id}">
+H.ACT.evNote = el => { const s = H.P(el.dataset.s), j = el.dataset.j ? (H.S.jobs || []).find(x => x.id === +el.dataset.j) : null;
+  H.open(`<form data-f="evNote"><h3>✏️ ${esc(s.name)} 평가</h3>${el.dataset.j ? `<p class="note">🎓 교육 동행 현장${j ? ' · ' + esc(j.title || '') : ''}</p>` : ''}<input type="hidden" name="s" value="${s.id}"><input type="hidden" name="j" value="${el.dataset.j || ''}">
     ${starSel('a', '실력')}${starSel('b', '태도')}${starSel('c', '시간 약속')}
     <div class="field"><label>한 줄 메모</label><input name="memo" maxlength="300" placeholder="현장에서 본 것"></div>
     ${s.team === 'PRT' ? '' : '<label class="chk"><input type="checkbox" name="rec"> 👍 승급 추천</label>'}${H.sacts('저장')}</form>`); };
-H.FORM.evNote = async v => { await H.q(sb.from('eval_notes').insert({staff_id: v.get('s'), s_skill: +v.get('a'), s_att: +v.get('b'), s_time: +v.get('c'), memo: (v.get('memo') || '').trim() || null, rec: !!v.get('rec'), by_name: H.S.name || null}));
-  H.close(); H.toast('평가를 저장했어요'); await reload(); };
+H.FORM.evNote = async v => { await H.q(sb.from('eval_notes').insert({staff_id: v.get('s'), job_id: +v.get('j') || null, s_skill: +v.get('a'), s_att: +v.get('b'), s_time: +v.get('c'), memo: (v.get('memo') || '').trim() || null, rec: !!v.get('rec'), by_name: H.S.name || null}));
+  H.close(); H.toast('평가를 저장했어요'); EDU.t = 0; if (H.cur() === 'label') { await H.evEduLoad(); H.render(); } else await reload(); };
 
 /* ---- 승급·계약·요청 올리기 ---- */
 H.ACT.evReq = el => { const s = H.P(el.dataset.s), k = el.dataset.k, lv = lvOf(s), nx = nextLv(lv);
@@ -199,6 +199,25 @@ H.ACT.evRuleOk = async r => { const note = prompt('한마디 (실장님께 보�
   await H.q(sb.from('eval_req').update({decision: 'ok', boss_note: note.trim() || null, decided_at: new Date().toISOString(), step: 'done'}).eq('id', r.id));
   await H.q(sb.from('promo_rules').insert({rules: (r.payload || {}).rules || [], eff_date: r.eff_date || H.ymd(H.today()), req_id: r.id}));
   H.toast('승급 기준을 적용했어요'); await reload(); };
+
+
+/* ---- 1205f 교육 동행 현장 → '교육 평가 남음' (레이블 한눈에) ---- */
+const EDU = {list: [], t: 0};
+H.evEduLoad = async () => { if (Date.now() - EDU.t < 30e3) return; EDU.t = Date.now();
+  try { const me = (H.S.staff||[]).find(s => s.name === '김하진'); if (!me) { EDU.list = []; return; }
+    const since = H.ymd(H.addDays(H.today(), -60)), t = H.ymd(H.today());
+    const rows = await H.q(sb.from('assignments').select('job_id,jobs!inner(id,title,job_date,status,assignments(staff_id,status))').eq('staff_id', me.id).eq('role', 'edu').eq('status', 'approved').gte('jobs.job_date', since).lte('jobs.job_date', t));
+    const jobs = (rows || []).map(r => r.jobs).filter(j => j && !['cancelled','quote'].includes(j.status));
+    if (!jobs.length) { EDU.list = []; return; }
+    const ns = await H.q(sb.from('eval_notes').select('job_id,staff_id').in('job_id', jobs.map(j => j.id)));
+    const done = new Set((ns || []).map(n => n.job_id + ':' + n.staff_id));
+    EDU.list = jobs.map(j => { const ppl = (j.assignments || []).filter(a => a.status === 'approved' && a.staff_id !== me.id).map(a => H.P(a.staff_id)).filter(p => p && p.id);
+      const tr = ppl.filter(p => lvOf(p) === '교육생'), who = (tr.length ? tr : ppl).filter(p => !done.has(j.id + ':' + p.id));
+      return {j, who}; }).filter(x => x.who.length).sort((a, b) => a.j.job_date.localeCompare(b.j.job_date));
+  } catch(_) { EDU.list = []; } };
+H.evEduBox = () => !EDU.list.length ? '' : `<section class="box evedu"><div class="bh"><h3>🎓 교육 평가 남음 <b class="stbd">${EDU.list.reduce((n, x) => n + x.who.length, 0)}</b></h3><span class="sub">교육 동행으로 간 현장 · 같이 간 교육생 평가를 남겨주세요</span></div>
+  ${EDU.list.map(x => `<div class="evc"><div class="evn"><b>${H.md(x.j.job_date)}</b><span>${esc(x.j.title || '')}</span></div><div class="evb">${x.who.map(p => `<button class="btn sm" style="background:${ACC};border-color:${ACC}" data-a="evNote" data-s="${p.id}" data-j="${x.j.id}">✏️ ${esc(p.name)} 평가</button>`).join('')}</div></div>`).join('')}</section>`;
+H.evEduN = () => EDU.list.reduce((n, x) => n + x.who.length, 0);
 
 H.view('lbeval', {label:'📝 평가 노트', async load(){ await H.evLoad(); }, render(){ return evView(); }});
 H.view('evalbox', {label:'📝 평가·결재', owner:true, async load(){ await H.evLoad(); if (!E.set) { E.tab = 'box'; E.set = 1; } }, render(){ return evView(); }});
