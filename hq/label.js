@@ -3,7 +3,7 @@
    · 고객·직원 데이터는 리츠 소속 그대로, 레이블 탭은 레이블 자기 일만 */
 (function(H){
 const {esc, sb} = H;
-const LB = {k:'label', name:'하진 레이블', no:4, color:'#0F766E', wait:true, person:'김하진', views:['label','imjang','salesdb','hqsm','lbdone'], hide:['lbdone'],
+const LB = {k:'label', name:'하진 레이블', no:4, color:'#0F766E', wait:true, person:'김하진', views:['label','imjang','salesdb','lbeval','lecture','hqsm','lbdone'], hide:['lbdone'],
   lab:{label:'한눈에', imjang:'🏠 임장·매물', salesdb:'📞 영업', lbeval:'📝 평가 노트', lecture:'🎓 강의 준비', hqsm:'🧹 HQS 관리'}};
 if (H.STORES && !H.STORES.find(s => s.k === 'label')) H.STORES.push(LB);
 const pad = n => String(n).padStart(2, '0'), md = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : '';
@@ -334,7 +334,7 @@ H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */
-H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews.concat(['lbeval','lecture']), lab:{lbeval:'📝 평가 노트', lecture:'🎓 강의 준비'}}];   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
+H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}];   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
   const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(cur.lab[x] || H.views[x].label)}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
