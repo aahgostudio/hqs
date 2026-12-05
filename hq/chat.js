@@ -47,7 +47,7 @@ const pushSave = (sub, ua) => rpc('push_subscribe_boss', {p_sub: sub, p_ua: ua})
 let pushSynced = false;
 async function loadHome(){ if (OWN() && !pushSynced) { pushSynced = true; K.pushSync(pushKey, pushSave); }   // 대표 폰: 알림 허용해 뒀으면 조용히 다시 등록
   try { C.pushWho = new Set(await rpc('push_who') || []); C.pushReady = true; } catch(_) { C.pushWho = C.pushWho || new Set(); }   // 📲 푸시로 받는 직원
-  if (OWN() && !C.muteLoaded) { C.muteLoaded = true; try { C.mute = new Set(await rpc('chat_mute_list_boss') || []); } catch(_) { C.mute = new Set(); } }   // 1205m 🔕
+  if (OWN() && !C.muteLoaded) { C.muteLoaded = true; try { C.mute = new Set(await rpc('chat_mute_list_boss') || []); C.muteErr = false; } catch(_) { C.mute = new Set(); C.muteErr = true; } }   // 1205m 🔕
   C.home = await rpc('chat_admin_home'); H.S.chatUnread = C.home.rooms.reduce((a,r) => a + (r.closed ? 0 : r.unread||0), 0); K.badge(H.S.chatUnread); }   // 홈 화면 아이콘 숫자
 
 // 1:1 방은 최신 대화가 맨 위로 (대화 없는 방은 아래, 원래 순서대로)
@@ -100,7 +100,7 @@ function roomHtml(){
   });
   const mem = (R.members||[]).map(x => x.name).join(' · ');
   return `<div class="ch-rh"><button class="ch-back" data-a="chBack" aria-label="목록으로">←</button><div style="min-width:0;flex:1"><b>${icOf(R)} ${esc(R.title)}${C.mute&&C.mute.has(R.id)?' <i class="ch-mu">🔕</i>':''}</b> <span class="note">${KIND[R.kind]} · ${(R.members||[]).length}명</span><div class="note ch-mem">${esc(mem || '인원 없음')}</div>${R.kind === 'cust' && C.seen ? `<div data-a="chLive" role="button" title="고객님 방 링크·안내 멘트" style="margin-top:4px;border-radius:8px;overflow:hidden;cursor:pointer">${K.seenLine(C.seen)}</div>` : ''}</div>
-      <button class="ch-more" data-a="chMore" aria-label="방 설정">⋯</button><div class="ch-ra">${OWN() ? `${R.kind==='custom'?'<button class="btn sm ghost" data-a="chEdit">이름·인원</button>':(R.kind!=='dm'?'<button class="btn sm ghost" data-a="chGuest">👥 인원</button>':'')+'<button class="btn sm ghost" data-a="chRename">✏️ 이름</button>'}<button class="btn sm ghost" data-a="chIcon">🙂 아이콘</button><button class="btn sm ghost" data-a="chMute">${C.mute&&C.mute.has(R.id)?'🔔 알림 켜기':'🔕 알림 끄기'}</button>
+      <button class="ch-more" data-a="chMore" aria-label="방 설정">⋯</button><div class="ch-ra">${OWN() ? `${R.kind==='custom'?'<button class="btn sm ghost" data-a="chEdit">이름·인원</button>':(R.kind!=='dm'?'<button class="btn sm ghost" data-a="chGuest">👥 인원</button>':'')+'<button class="btn sm ghost" data-a="chRename">✏️ 이름</button>'}<button class="btn sm ghost" data-a="chIcon">🙂 아이콘</button><button class="btn sm ${C.mute&&C.mute.has(R.id)?'ch-muted':'ghost'}" data-a="chMute" title="${C.muteErr?'SQL(update_chat_mute.sql)이 아직 없어요':''}">${C.mute&&C.mute.has(R.id)?'🔕 알림 꺼짐 · 켜기':'🔔 알림 켜짐 · 끄기'}</button>
         ${H.S.needV6?'':`<button class="btn sm ghost" data-a="chMgr" title="관리자(HQS)도 이 방을 보고 대화">${r.mgr?'👥 관리자 참여 중':'👥 관리자 빼고'}</button>`}
         <button class="btn sm ghost" data-a="chKeep" title="기간이 지나도 정리하지 않아요">${r.keep?'📌 고정 해제':'📌 보관 고정'}</button>
         <button class="btn sm ghost" data-a="chExport">내보내기(PDF)</button>
@@ -581,5 +581,5 @@ H.ACT.chRdTab = el => { C.rdTab = el.dataset.k; drawReaders(); };
 
 /* 1205m 방마다 알림 끄기 */
 H.ACT.chMute = async () => { const id = C.cur; if (!id) return; C.mute = C.mute || new Set(); const on = !C.mute.has(id);
-  try { await rpc('chat_mute_set_boss', {p_room: id, p_on: on}); } catch(e) { H.toast(/chat_mute/.test((e&&e.message)||'') ? 'SQL(update_chat_mute.sql)을 먼저 실행해 주세요' : '바꾸지 못했어요'); return; }
+  try { await rpc('chat_mute_set_boss', {p_room: id, p_on: on}); } catch(e) { const m = (e&&e.message)||''; C.muteErr = true; alert(/chat_mute|function/.test(m) ? '알림 끄기를 쓰려면 SQL(update_chat_mute.sql)을 먼저 한 번 넣어주세요' : '바꾸지 못했어요: ' + m); return; }
   on ? C.mute.add(id) : C.mute.delete(id); paint(); H.toast(on ? '이 방 알림을 껐어요 · @멘션은 계속 와요' : '이 방 알림을 다시 켰어요'); };
