@@ -194,8 +194,8 @@ const ptBox = () => { const P = (H.S.partners || []).filter(p => p.status === 'a
     <div class="sdl">${rows.map(x => `<div class="sdr fx"><div><b>${esc(x.p.name || '')}</b><small>이번 달 소개 ${x.m}건 · 계약 ${x.won}건</small></div><div class="rs">${x.idle >= 30 ? `${x.idle}일째 조용` : ''}</div>${x.idle >= 30 ? `<span class="pill p-warn">안부 연락</span>` : '<span class="pill p-ok">활동 중</span>'}<span class="sdq">${x.p.phone ? `<a class="b" href="tel:${esc(x.p.phone)}">📞</a>` : ''}</span></div>`).join('') || '<p class="note">아직 활동 중인 파트너가 없어요</p>'}</div></section>`; };
 
 /* ---------- 강의 준비 (창업반) · settings lecture_plan ---------- */
-const LP = () => { const v = (H.S.settings || {}).lecture_plan; if (v && v.items) return v;
-  return {gen: 1, cap: 5, min: 4, enrolled: 0, items: Array.from({length: 12}, (_, i) => ({t: `${i + 1}회`, doc: false, mat: false, done: false, site: ''}))}; };
+const LP = () => { const v = (H.S.settings || {}).lecture_plan; if (v && v.items) { const n = v.n || 16; while (v.items.length < n) v.items.push({t: `${v.items.length + 1}회`, doc: false, mat: false, done: false, site: ''}); return v; }   // 1206 회차 기본 16회 · 늘리고 줄이기
+  return {gen: 1, cap: 5, min: 4, enrolled: 0, n: 16, items: Array.from({length: 16}, (_, i) => ({t: `${i + 1}회`, doc: false, mat: false, done: false, site: ''}))}; };
 const lpSave = async v => { const {error} = await sb.from('settings').upsert({key: 'lecture_plan', value: v}); if (error) return H.toast('저장 실패 · ' + error.message); H.S.settings.lecture_plan = v; H.render(); };
 const lecBox = (lim) => { const v = LP(), dn = v.items.filter(i => i.done).length;
   const it = (i, n) => `<div class="sdr fx"><button class="ck ${i.done ? 'on' : ''}" data-a="lpT" data-i="${n}" data-f="done" aria-label="끝"></button><div data-a="lpName" data-i="${n}" role="button"><b>${esc(i.t)}</b><small>${i.site ? '실습 현장: ' + esc(i.site) : '누르면 이름 바꾸기'}</small></div>
@@ -204,7 +204,8 @@ const lecBox = (lim) => { const v = LP(), dn = v.items.filter(i => i.done).lengt
     <span class="sdq"><button class="b" data-a="lpEn" data-n="-1">－</button><b style="font-size:13px">모집 ${v.enrolled}/${v.cap}명</b><button class="b" data-a="lpEn" data-n="1">＋</button></span></div>
     <div class="bar" style="margin:2px 0 10px"><i style="width:${Math.min(100, Math.round(v.enrolled / v.cap * 100))}%"></i></div>
     ${v.enrolled < v.min ? `<p class="note">최소 ${v.min}명까지 ${v.min - v.enrolled}명 남았어요</p>` : ''}
-    <div class="sdl">${v.items.slice(0, lim || 99).map(it).join('')}</div>${lim && v.items.length > lim ? `<a class="note" href="#lecture">전체 보기 ›</a>` : ''}</section>`; };
+    <div class="sdl">${v.items.slice(0, lim || 99).map(it).join('')}</div>${lim && v.items.length > lim ? `<a class="note" href="#lecture">전체 보기 ›</a>` : `<div class="sdq" style="margin-top:10px;align-items:center"><span class="note">회차 수</span><button class="b" data-a="lpN" data-n="-1">－</button><b style="font-size:13px">${v.items.length}회</b><button class="b" data-a="lpN" data-n="1">＋</button></div>`}</section>`; };
+H.ACT.lpN = el => { const v = LP(), d = +el.dataset.n; if (d < 0) { const last = v.items[v.items.length - 1]; if (v.items.length <= 1) return; if ((last.done || last.doc || last.mat || last.site) && !confirm(`${last.t}에 적어둔 게 있어요. 빼도 될까요?`)) return; v.items.pop(); } else v.items.push({t: `${v.items.length + 1}회`, doc: false, mat: false, done: false, site: ''}); v.n = v.items.length; lpSave(v); };
 H.ACT.lpT = el => { const v = LP(), i = v.items[+el.dataset.i]; i[el.dataset.f] = !i[el.dataset.f]; lpSave(v); };
 H.ACT.lpName = el => { const v = LP(), i = v.items[+el.dataset.i], t = prompt('회차 이름 (예: 3회 입주청소 실습)', i.t); if (t == null || !t.trim()) return; i.t = t.trim(); lpSave(v); };
 H.ACT.lpSite = el => { const v = LP(), i = v.items[+el.dataset.i], t = prompt('실습 현장 (일정 이름이나 날짜)', i.site || ''); if (t == null) return; i.site = t.trim(); lpSave(v); };
