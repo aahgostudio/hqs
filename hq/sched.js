@@ -800,6 +800,7 @@ H.CHANGE.dyCover = async el => { const f = el.files && el.files[0]; if (!f) retu
   const ext = (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg', path = `diary/${id}-${Date.now()}.${ext}`;
   const {error} = await sb.storage.from('live').upload(path, f, {contentType: f.type || 'image/jpeg', cacheControl: '31536000'});
   if (error) return H.toast('올리기 실패 · ' + error.message);
+  if (window.epThumbUp) await epThumbUp(sb, 'live', path, f);
   await H.q(sb.from('jobs').update({diary_cover: path}).eq('id', id)); H.toast('대문 사진 바꿨어요'); H.ACT.dyBoss(el); };
 
 /* ---------- 1108: 🚚 용달 — 문의글 붙여넣기 → 날짜·시간·성함·전화·출발지·도착지·차량·금액·메모 ---------- */

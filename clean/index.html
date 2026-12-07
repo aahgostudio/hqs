@@ -202,7 +202,7 @@ button[aria-pressed=true] .bdot{box-shadow:0 0 0 1.5px var(--navy,#16347A)}
 .okline{font-size:13px;background:var(--okb);color:#065F46;border-radius:10px;padding:8px 11px}
 .ics{font-size:12px;word-break:break-all;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace}
 </style>
-<script src="../thumb.js?v=1205w"></script>
+<script src="../thumb.js?v=1207t"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -768,7 +768,7 @@ document.addEventListener('change', async e => {
       const out = new Array(files.length); let nx = 0, dn = 0; shoot.busy = `0/${files.length}`; render();
       await Promise.all(Array.from({length: Math.min(3, files.length)}, async () => { while (nx < files.length) { const i = nx++;
         const blob = await shrink(files[i]); const path = `${code}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-        if (!DEMO) { const {error} = await sb.storage.from('live').upload(path, blob, {contentType:'image/jpeg', cacheControl:'31536000'}); if (error) throw error; }
+        if (!DEMO) { const {error} = await sb.storage.from('live').upload(path, blob, {contentType:'image/jpeg', cacheControl:'31536000'}); if (error) throw error; if (window.epThumbUp) await epThumbUp(sb, 'live', path, blob); }
         out[i] = path; dn++; shoot.busy = `${dn}/${files.length}`; render(); } }));
       const paths = out.filter(Boolean);
       paths.forEach((path, i) => shoot.done.push({url: DEMO ? URL.createObjectURL(files[i]) : photoUrl(path), stage: shoot.stage}));

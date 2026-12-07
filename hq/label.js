@@ -80,7 +80,7 @@ H.ACT.imFail = async el => { const why = prompt('못 들어간 사유를 적어�
   const {error} = await sb.from('imjang').update({status:'fail', reason:why, done_at:new Date().toISOString()}).eq('id', +el.dataset.id); if (error) return H.toast(needSql(error)); await H.lbLoad(); H.render(); };
 H.ACT.imReopen = async el => { await sb.from('imjang').update({status:'open', reason:null}).eq('id', +el.dataset.id); await H.lbLoad(); H.render(); };
 H.ACT.imPhotos = async el => { const {data} = await sb.storage.from('live').list('imjang/' + el.dataset.id, {limit:100});
-  H.open(`<h3>📷 임장 사진</h3><div class="imgs">${(data||[]).map(o => `<a href="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" alt=""></a>`).join('') || '<p class="note">사진이 없어요</p>'}</div><div class="sacts"><button class="btn" data-a="close">닫기</button></div>`); };
+  H.open(`<h3>📷 임장 사진</h3><div class="imgs">${(data||[]).filter(o => !o.name.endsWith('.t.jpg')).map(o => `<a href="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" alt=""></a>`).join('') || '<p class="note">사진이 없어요</p>'}</div><div class="sacts"><button class="btn" data-a="close">닫기</button></div>`); };
 /* 1130 매물노트 요청 → 사진은 수파베이스 말고 그 매물의 구글 드라이브 폴더로 바로 (매물노트에 자동으로 붙음) */
 const MF = ['agent','id','regDate','status','type','deal','gu','dong','loc','floor','area','sale','deposit','rent','fee','moveIn','feature','photo','checked','memo','owner','phone','addr','access','commission','privMemo','rooms','baths','totalFloor','elevator','parking','direction','subType','roomShape','duplex','dirBase','parkCount','feeType','feeTier','feeBasis','feeItems','loan','buildUse','supplyArea','approvalDate','title'];
 const MAPI = 'https://script.google.com/macros/s/AKfycbxZFsXwTIiiq7xd2iFbbAb5vgtS4lRbNuBp0XCrleCQZYAzr_1ja6VnZKhnvh6fkp-h/exec';
@@ -105,7 +105,7 @@ document.addEventListener('change', async e => { const i = e.target.closest && e
   H.toast(`사진 ${fs.length}장 올리는 중…`); let ok = 0;
   const rq = L.im.find(x => String(x.id) === id);
   if (rq && rq.mm_id) { try { ok = await toMaemul(rq, fs); } catch(err) { i.value = ''; return H.toast('매물노트에 못 붙였어요 · ' + (err.message || err)); } }
-  else for (const f of fs) { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const {error} = await sb.storage.from('live').upload(`imjang/${id}/${Date.now()}-${ok}.${ext}`, f, {contentType: f.type || 'image/jpeg'}); if (!error) ok++; }
+  else for (const f of fs) { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const p = `imjang/${id}/${Date.now()}-${ok}.${ext}`; const {error} = await sb.storage.from('live').upload(p, f, {contentType: f.type || 'image/jpeg'}); if (!error) { ok++; if (window.epThumbUp) await epThumbUp(sb, 'live', p, f); } }
   const r = rq; const {error} = await sb.from('imjang').update({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}).eq('id', +id);
   if (error) return H.toast(needSql(error)); H.toast(`사진 ${ok}장 올렸어요 · 임장 완료`); await H.lbLoad(); H.render(); });
 
