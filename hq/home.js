@@ -216,10 +216,32 @@ H.FORM.mmLink = async v => {
   H.close(); H.toast('매물노트를 연결했어요'); await H.loadMaemul(); H.refresh();
 };
 // 1107: 현금영수증 발행할 것 목록 — 홈택스에서 발행하고 [발행했어요] 누르면 목록에서 빠짐
-H.ACT.depWaitList = () => { const w = H.S.depWait || [];
-  H.open(`<h3>예약금 못 받음 ${w.length}건</h3><p class="note">일정 올린 뒤 아직 '예약금 받음' 체크가 안 된 현장이에요. 받으면 현장 카드 [금액 · 증빙]에서 체크해 주세요.</p>
-    ${w.map(j => `<div class="rw" style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${H.md ? H.md(j.job_date) : j.job_date} ${H.esc(j.title||'')}</span><b>${Number(j.deposit_amount||0).toLocaleString()}</b></div>`).join('')}
-    <div class="sacts"><button class="btn ghost" data-a="close">닫기</button></div>`); };
+// 1207: 예약금 못 받음 — 목록에서 바로 [✓ 받았어요] / [금액 · 증빙] 열기
+H.ACT.depWaitList = () => { const w = H.S.depWait || [], done = H.S.depDone || (H.S.depDone = []);
+  const all = [...w, ...done.filter(d => !w.some(x => x.id === d.id))].sort((a,b) => a.job_date.localeCompare(b.job_date));
+  const md = d => H.md ? H.md(d) : d, n = w.length;
+  H.open(`<h3>예약금 못 받음 ${n}건</h3><p class="note">받았으면 <b>[✓ 받았어요]</b>만 누르면 끝이에요. 금액·결제 방법을 고칠 땐 [금액 · 증빙].</p>
+    ${all.map(j => { const ok = done.some(d => d.id === j.id);
+      return `<div class="dpr${ok ? ' ok' : ''}"><div class="dpt"><span>${ok ? '✓ ' : ''}${md(j.job_date)} ${H.esc(j.title||'')}</span><b>${Number(j.deposit_amount||0).toLocaleString()}</b></div>
+      ${ok ? `<button class="dpu" data-a="depUndo" data-j="${j.id}">받음 처리됨 · 되돌리기</button>`
+           : `<div class="dpb"><button class="btn" data-a="depPaid" data-j="${j.id}">✓ 받았어요</button><button class="btn ghost" data-a="depOpen" data-j="${j.id}">금액 · 증빙 ›</button></div>`}</div>`; }).join('') || '<div class="note">밀린 예약금이 없어요 👍</div>'}
+    <div class="sacts"><button class="btn ghost" data-a="depClose">닫기</button></div>`); };
+H.ACT.depPaid = async el => { const id = +el.dataset.j, S = H.S, j = (S.depWait||[]).find(x => x.id === id); if (!j) return;
+  el.disabled = true;
+  try { await H.q(H.sb.from('jobs').update({deposit_paid: true}).eq('id', id)); } catch(e){ el.disabled = false; return H.toast('저장하지 못했어요'); }
+  S.depWait = S.depWait.filter(x => x.id !== id); (S.depDone || (S.depDone = [])).push(j);
+  const jj = H.J && H.J(id); if (jj) jj.deposit_paid = true;
+  H.toast('예약금 받음으로 바꿨어요'); H.ACT.depWaitList(); };
+H.ACT.depUndo = async el => { const id = +el.dataset.j, S = H.S, j = (S.depDone||[]).find(x => x.id === id); if (!j) return;
+  try { await H.q(H.sb.from('jobs').update({deposit_paid: false, deposit_paid_at: null}).eq('id', id)); } catch(e){ return H.toast('되돌리지 못했어요'); }
+  S.depDone = S.depDone.filter(x => x.id !== id); S.depWait = [...(S.depWait||[]), j];
+  const jj = H.J && H.J(id); if (jj) jj.deposit_paid = false;
+  H.toast('되돌렸어요'); H.ACT.depWaitList(); };
+H.ACT.depOpen = async el => { const id = +el.dataset.j;
+  if (!(H.J && H.J(id))) { try { const r = await H.q(H.sb.from('jobs').select('*').eq('id', id)); if (r && r[0]) (H.S.jobs || (H.S.jobs = [])).push(r[0]); } catch(e){} }
+  if (!(H.J && H.J(id))) return H.toast('현장을 찾지 못했어요');
+  H.S.depDone = []; H.ACT.moneySheet(el); };
+H.ACT.depClose = () => { const ch = (H.S.depDone||[]).length; H.S.depDone = []; H.close(); if (ch) H.refresh(); };
 H.ACT.rcptList = () => {
   const ym = H.ymd(H.today()).slice(0,7), md = d => +d.slice(5,7) + '/' + +d.slice(8,10);
   const rows = (H.S.jobs||[]).filter(j => j.job_date.startsWith(ym)).flatMap(j => H.jobProofSplit(j).items.map(x => ({j, x})))
