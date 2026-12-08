@@ -307,7 +307,8 @@
       if (home && home.on) { try { MUTE = new Set(await rpc('chat_mute_list', {p_token: opt.token}) || []); } catch(_) {} }   // 1205m 🔕
       if (home && home.on && ICONS === null) { try { ICONS = await rpc('chat_icons', {}) || {}; } catch(_) { ICONS = {}; } } }
     const unread = home && home.on ? home.rooms.reduce((a, r) => a + (r.unread || 0), 0) : 0;
-    opt.onState({on: !!(home && home.on), unread}); K().badge(unread);   // 홈 화면 아이콘 숫자
+    const loud = home && home.on ? home.rooms.reduce((a, r) => a + (MUTE.has(r.id) ? 0 : (r.unread || 0)), 0) : 0;   // 1208 🔕 꺼둔 방은 아이콘 숫자에서 빼기
+    opt.onState({on: !!(home && home.on), unread}); K().badge(loud);   // 홈 화면 아이콘 숫자
     if (view === 'list') drawList();
   }
   const CACHE = {};   // 한 번 연 방은 다시 열 때 바로 보여주고 뒤에서 새로 받음
@@ -547,6 +548,7 @@
       if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (!e.data || e.data.t !== 'push') return; bump(); view === 'room' ? refreshRoom() : loadHome(); });
       setInterval(here, 3000); document.addEventListener('visibilitychange', () => here(true)); addEventListener('pagehide', () => here(true));
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { view === 'room' ? refreshRoom() : loadHome(); } });
+      addEventListener('pageshow', () => { view === 'room' ? refreshRoom() : loadHome(); }); addEventListener('focus', () => { if (view !== 'room') loadHome(); });   // 1208 아이폰 앱 다시 열 때 바로 숫자 맞추기
     },
     open, close,
     // 대표님과 1:1 방 바로 열기 (상태 시트의 [어닝톡으로 문의]) — 대화 꺼져 있거나 방이 없으면 false

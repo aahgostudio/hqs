@@ -237,6 +237,7 @@
 
   // 홈 화면 아이콘 배지: 안 읽은 수 (아이폰은 '알림 허용'을 한 번 눌러야 보여요)
   function badge(n){ try { if ('setAppBadge' in navigator) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } } catch(_){}
+    try { if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/').then(r => { const w = r && (r.active || r.waiting); if (w) w.postMessage({t: 'badge', n}); }).catch(() => {}); } catch(_){}   // 1208 서비스워커도 같은 숫자 기억
     if (!n && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/').then(r => r && r.getNotifications().then(a => a.forEach(x => x.close()))).catch(() => {});   // 다 읽으면 알림도 정리
   }
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
