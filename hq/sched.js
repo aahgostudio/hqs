@@ -78,8 +78,8 @@ function dayItems(s){
   const S = H.S, f = st().f, out = [];
   if (f.clean) (S.jobs||[]).filter(j=>j.job_date===s).forEach(j=>{ const m = jobMeta(j); out.push({t:j.start_time||'', cls:m.cls, k:'j'+j.id, crew:(j.assignments||[]).filter(a=>a.status==='approved').map(a=>H.P(a.staff_id).name).concat(j.boss_on?['대표']:[]), title:(j.series_id?'🔁 ':'')+j.title, sub:[j.start_time?j.start_time.slice(0,5):'', m.st].filter(Boolean).join(' · '), badge:m.badge, card:()=>jobCard(j)}); });
   (S.events||[]).filter(e=>e.ev_date===s).forEach(e=>{
-    if (e.staff_id && f.res && e.show_boss) out.push({t:e.ev_time||'', cls:'res', k:'e'+e.id, title:`${H.P(e.staff_id).name} · ${e.kind}${e.maemul_id?' '+e.maemul_id:''}`, sub:[e.ev_time?e.ev_time.slice(0,5):'종일', e.title].filter(Boolean).join(' · '), card:()=>evCard(e)});
-    if (!e.staff_id && f.me) out.push({t:e.ev_time||'', cls:'myev', k:'e'+e.id, title:e.title, sub:e.ev_time?e.ev_time.slice(0,5):'종일', card:()=>evCard(e)});
+    if (e.staff_id && f.res && e.show_boss) out.push({t:e.ev_time||'', cls:'res', k:'e'+e.id, title:`${H.P(e.staff_id).name} · ${e.kind}${e.maemul_id?' '+e.maemul_id:''}`, sub:[e.ev_time?e.ev_time.slice(0,5):'시간 무관', e.title].filter(Boolean).join(' · '), card:()=>evCard(e)});
+    if (!e.staff_id && f.me) out.push({t:e.ev_time||'', cls:'myev', k:'e'+e.id, title:e.title, sub:e.ev_time?e.ev_time.slice(0,5):'시간 무관', card:()=>evCard(e)});
   });
   // 1104E: 부동산 출근도 한 사람씩 일정처럼 — 출근 시간 순서대로 섞여 나옴
   if (f.res && H.S.owner) (S.avail||[]).filter(a => a.day === s && (a.kind === 'work' || a.kind === 'ok') && H.P(a.staff_id).team === 'RES').forEach(a => {
@@ -89,11 +89,14 @@ function dayItems(s){
   if (f.ntc) (S.notices||[]).filter(n=>ymd(new Date(n.created_at))===s).forEach(n=>out.push({t:'00', cls:'ntc', k:'n'+n.id, title:'📢 '+(n.title||n.body.slice(0,20)), sub:'공지', ntc:true}));
   return out.sort((a,b)=>a.t.localeCompare(b.t));
 }
+// 1209: 시간 무관 — 체크하면 시간 칸이 잠기고 비워서 저장(null)
+const tmField = (name, v, extra='') => { const any = !v; return `<div class="field"><label>시간</label><input type="time" name="${name}" value="${(v||'').slice(0,5)}" ${any?'disabled':''} ${extra}><label class="anyt"><input type="checkbox" data-c="anyT" ${any?'checked':''}>시간 무관</label></div>`; };
+H.CHANGE.anyT = el => { const i = el.closest('.field').querySelector('input[type=time]'); i.disabled = el.checked; if (el.checked) i.value = ''; else { i.value = i.value || '09:00'; i.focus(); } };
 function dayBox(x){
   const on = st().open === x.k;
   // 1108e: 왼쪽 시간 + 함께 가는 사람 동그라미
   const tm = /^\d\d:\d\d/.test(x.t) ? x.t.slice(0,5) : '', hh = tm ? +tm.slice(0,2) : -1;
-  const tmBox = `<div class="dtm">${tm ? `${tm}<small>${hh < 12 ? '오전' : hh < 18 ? '오후' : '저녁'}</small>` : '<small>종일</small>'}</div>`;
+  const tmBox = `<div class="dtm">${tm ? `${tm}<small>${hh < 12 ? '오전' : hh < 18 ? '오후' : '저녁'}</small>` : '<span class="any">시간<br>무관</span>'}</div>`;
   const crew = (x.crew||[]).length ? `<div class="dcr">${x.crew.slice(0,4).map((n,i)=>`<span class="c${i%3}">${esc(String(n).slice(-2))}</span>`).join('')}${x.crew.length>4?`<small>+${x.crew.length-4}</small>`:''}</div>` : '';
   return `<div class="dbx ${x.cls}${on?' on':''}" data-a="${x.ntc?'schedSide':'dayOpen'}" data-s="ntc" data-k="${x.k}">${tmBox}<div class="dbd"><div class="dt"><b>${esc(x.title)}</b></div>${(()=>{ const sb2 = String(x.sub||'').replace(/^\d\d:\d\d( · | – )?/,'').replace(/^종일$/,''); return sb2 ? `<div class="ds">${esc(sb2)}</div>` : ''; })()}${crew || x.badge ? `<div class="dft">${crew}${x.badge||''}</div>` : ''}</div></div>${on && x.card ? `<div class="dbx-d">${x.card()}</div>` : ''}`;
 }
@@ -250,7 +253,7 @@ function jobCard(j){
   const spec = [py && !(j.public_note||'').includes(py+'평') ? py+'평' : '', j.public_note||''].filter(Boolean).join(' · ');
   const showPromo = j.job_date <= ymd(H.today()) && j.status !== 'cancelled' && j.status !== 'quote';
   return `<div class="card" style="--tc:${tc}">
-    <div class="t"><span style="font-variant-numeric:tabular-nums">${j.start_time?j.start_time.slice(0,5):'시간 미정'}</span>${j.series_id?'<span title="정기 반복">🔁 </span>':''}${esc(j.title)} ${(j.target_staff||[]).length ? `<span class="tag" style="background:#FEF3C7;color:#92400E">🔒 ${esc(j.target_staff.map(id => (H.P(id)||{}).name || '').filter(Boolean).join('·'))}에게만</span> ` : ''}${(j.teams||[]).map(c=>`<span class="tag" style="background:${H.T(c).color}" title="${c}">${esc(H.T(c).name)}</span>`).join('')}${j.contract_mode?`<span class="tag" style="background:var(--prt)">도급 ${j.contract_mode}</span>`:''}${pill}</div>
+    <div class="t"><span style="font-variant-numeric:tabular-nums">${j.start_time?j.start_time.slice(0,5):'시간 무관'}</span>${j.series_id?'<span title="정기 반복">🔁 </span>':''}${esc(j.title)} ${(j.target_staff||[]).length ? `<span class="tag" style="background:#FEF3C7;color:#92400E">🔒 ${esc(j.target_staff.map(id => (H.P(id)||{}).name || '').filter(Boolean).join('·'))}에게만</span> ` : ''}${(j.teams||[]).map(c=>`<span class="tag" style="background:${H.T(c).color}" title="${c}">${esc(H.T(c).name)}</span>`).join('')}${j.contract_mode?`<span class="tag" style="background:var(--prt)">도급 ${j.contract_mode}</span>`:''}${pill}</div>
     ${spec?`<div class="m" style="color:var(--ink);font-weight:600">${esc(spec)}</div>`:''}<div class="m"><span>${j.headcount}명</span>${j.kind?`<span>${esc(j.kind)}</span>`:''}${j.order_channel?`<span>오더: ${esc(j.order_channel)}</span>`:''}${j.address?`<span>🔒 ${esc(j.address)}</span>`:''}${money}</div>
     ${j.cust_name||j.cust_phone?`<div class="m crow"><span>👤 고객 ${esc(j.cust_name||'')}</span>${j.cust_phone?(()=>{ const n = j.cust_phone.replace(/[^0-9]/g,''), f = n.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'); return `<span class="cph">${esc(f)}</span><a class="cbtn" href="tel:${n}" aria-label="전화">📞</a><a class="cbtn" href="sms:${n}" aria-label="문자">💬</a>`; })():''}</div>`:''}
     ${j.kind === '용달' ? `<div class="m tr-rt"><span>🚚 ${esc(j.vehicle||'차량 미정')}</span>${j.address?`<a href="https://map.naver.com/p/search/${encodeURIComponent(j.address)}" target="_blank" rel="noopener">출발 ${esc(j.address)}</a>`:''}${j.dest_address?`<a href="https://map.naver.com/p/search/${encodeURIComponent(j.dest_address)}" target="_blank" rel="noopener">도착 ${esc(j.dest_address)}</a>`:''}${j.cust_phone?`<a href="tel:${esc(j.cust_phone)}">${esc(j.cust_name||'고객')} ${esc(j.cust_phone)}</a>`:''}</div>` : ''}
@@ -276,7 +279,7 @@ function evCard(e){
   const who = e.staff_id ? H.P(e.staff_id) : null;
   const biz = {res:'부동산', clean:'클린', ago:'아고', edu:'교육', common:'공통', me:'개인'}[e.biz] || e.biz;
   return `<div class="card" style="--tc:${who?'var(--res)':'var(--me)'}">
-    <div class="t"><span>${e.ev_time?e.ev_time.slice(0,5):'종일'}</span>${who?`<b>${esc(who.name)}</b>`:'<span class="tag" style="background:var(--me)">내 일정</span>'} ${esc(e.kind)} ${e.maemul_id?`<span class="tag" style="background:var(--res)">${esc(e.maemul_id)}</span>`:''}${!who?`<span class="tag" style="background:#9CA3AF">${esc(biz)}</span>`:''}</div>
+    <div class="t"><span>${e.ev_time?e.ev_time.slice(0,5):'시간 무관'}</span>${who?`<b>${esc(who.name)}</b>`:'<span class="tag" style="background:var(--me)">내 일정</span>'} ${esc(e.kind)} ${e.maemul_id?`<span class="tag" style="background:var(--res)">${esc(e.maemul_id)}</span>`:''}${!who?`<span class="tag" style="background:#9CA3AF">${esc(biz)}</span>`:''}</div>
     <div class="m">${esc(e.title)}${!who&&e.memo?' · '+esc(e.memo):''}</div>${!who && e.grp ? rsvpRow(e) : ''}
     ${!who?`<div class="acts"><button class="btn ghost sm" data-a="evEdit" data-id="${e.id}">수정</button></div>`:''}</div>`;
 }
@@ -475,7 +478,7 @@ function jobSheet(j, def){
         <div class="prt-pick"><div class="chips">${ps.map(s => `<label><input type="checkbox" name="target" value="${s.id}" ${tgt.includes(s.id) ? 'checked' : ''}><span>${esc(s.name)}</span></label>`).join('')}</div>
           <div class="note">고른 분만 이 현장을 보고, 그분 1:1 방으로만 알림이 가요 · 바꾸면 새로 고른 분에게 알림</div></div></div>`; })()}
     <div class="field"><label>날짜${j.id?'':' (첫 날)'}</label><input type="date" name="job_date" value="${j.job_date}" required data-c="repPrev"></div>
-    <div class="field"><label>시간</label><input type="time" name="start_time" value="${(j.start_time||'').slice(0,5)}" data-c="repPrev"></div>
+    ${tmField('start_time', j.start_time, 'data-c="repPrev"')}
     <div class="field full"><label>지역 · 현장 이름 <small>(팀 전체 공개)</small></label><input name="title" value="${esc(j.title||'')}" placeholder="예) 수영구 광안동 아파트 이사청소 24평" required></div>
     <div class="field"><label>종류</label><input name="kind" value="${esc(j.kind||'')}" list="kinds" placeholder="이사청소" data-c="repKind"><datalist id="kinds">${['이사청소','입주청소','퇴실청소','상가','사무실','정기','에어컨','철거','시설관리','폐기물','특수'].map(k=>`<option value="${k}">`).join('')}</datalist></div>
     <div class="field"><label>필요 인원</label><input type="number" name="headcount" min="1" max="50" value="${j.headcount}"></div>
@@ -670,7 +673,7 @@ function evSheet(e){
   H.open(`<form data-f="ev"><h3>${e.id?'내 일정 수정':'내 일정 올리기'}</h3><div class="fg">
     <div class="field full"><label>사업 꼬리표</label><div class="chips">${BIZ.map(([k,l])=>`<label><input type="radio" name="biz" value="${k}" ${e.biz===k?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
     <div class="field"><label>날짜</label><input type="date" name="ev_date" value="${e.ev_date}" required></div>
-    <div class="field"><label>시간</label><input type="time" name="ev_time" value="${(e.ev_time||'').slice(0,5)}"></div>
+    ${tmField('ev_time', e.ev_time)}
     <div class="field"><label>종류</label><select name="kind">${['기타','미팅','외근','회의','교육','계약','잔금','안내','견적','임장','개인'].map(k=>`<option ${e.kind===k?'selected':''}>${k}</option>`).join('')}</select></div>
     <div class="field"><label>매물번호 (선택)</label><input name="maemul_id" value="${esc(e.maemul_id||'')}" placeholder="2610-원001"></div>
     <div class="field full"><label>제목</label><input name="title" value="${esc(e.title||'')}" required></div>
@@ -843,7 +846,7 @@ function truckSheet(j){
       <button type="button" class="btn" data-a="truckPaste" style="width:100%">자동 채우기</button><div id="tpaste-out" class="note"></div></details>`}
     <div class="fg">
       <div class="field"><label>날짜</label><input type="date" name="job_date" value="${j.job_date}" required></div>
-      <div class="field"><label>시간</label><input type="time" name="start_time" value="${(j.start_time||'').slice(0,5)}"></div>
+      ${tmField('start_time', j.start_time)}
       <div class="field"><label>고객 성함</label><input name="cust_name" value="${esc(j.cust_name||'')}" placeholder="홍길동"></div>
       <div class="field"><label>전화번호</label><input name="cust_phone" type="tel" inputmode="tel" value="${esc(j.cust_phone||'')}" placeholder="010-0000-0000"></div>
       <div class="field full"><label>● 출발지</label><input name="address" value="${esc(j.address||'')}" placeholder="수영구 광안동 123 3층 (엘베 없음)" required></div>

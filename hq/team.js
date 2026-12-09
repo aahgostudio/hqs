@@ -86,7 +86,7 @@ function siteCard(x){
   const extra = (j.boss_on ? '<i class="lead">대표</i>' : '') + H.helpers(j).map(h => call(h.name, h.phone, '', `외부 ${esc(h.name)}`)).join('');
   const c = j.cs || {}, bad = !!(c.claim || c.revisit);
   return `<div class="tm-site ${x.warn.length?'warn':x.partner?'prt':x.state}${bad?' cs':''}">
-    <div class="r1"><b>${esc(j.title)}</b><span class="tm">${hm(j.start_time)||'시간 미정'}~ <a href="#sched" class="go">일정 ›</a></span></div>
+    <div class="r1"><b>${esc(j.title)}</b><span class="tm">${hm(j.start_time) ? hm(j.start_time)+'~' : '시간 무관'} <a href="#sched" class="go">일정 ›</a></span></div>
     <div class="ldr">🧑‍💼 현장 책임자 <b>${x.lead ? esc(x.lead.name) + (x.lead.role ? ' ' + esc(x.lead.role) : '') : x.boss || j.boss_on ? '대표' : '<span class="no">수금 담당 없음</span>'}</b></div>
     <div class="ppl">${x.boss ? '<i class="lead">대표 현장</i>' : x.partner ? '<span class="tg prt">도급 파트너</span> ' + x.ppl.map(p => call(p.name, p.phone, '', esc(p.name))).join('')
       : `<span class="n">${x.crewN}${j.headcount?'/'+j.headcount:''}인</span>${extra}${x.ppl.map(p => call(p.name, p.phone, p===lead&&!j.boss_on?'lead':'', `${esc(p.name)}${p.role&&p===lead?' '+esc(p.role):''}`)).join('')}${empty?`<i class="empty">+${empty} 비었음</i>`:''}`}</div>

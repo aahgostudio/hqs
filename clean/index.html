@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="일정판"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="../diary.css?v=1205w">
+<link rel="stylesheet" href="../diary.css?v=1209a">
 <style>
 body{background:var(--bg)}
 .app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
@@ -228,14 +228,14 @@ button[aria-pressed=true] .bdot{box-shadow:0 0 0 1.5px var(--navy,#16347A)}
 <script src="../config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
 <script src="../demo.js"></script>
-<script src="../status.js?v=1205w"></script>
+<script src="../status.js?v=1209a"></script>
 <script src="../profile.js"></script>
 <script src="../greet.js"></script>
 <script>window.EP_VER='1205w'</script>
 <script src="../chatkit.js?v=1208a"></script>
 <script src="../chat.js?v=1208a"></script>
-<script src="../mymoney.js?v=1205w"></script>
-<script src="../diary.js?v=1205w"></script>
+<script src="../mymoney.js?v=1209a"></script>
+<script src="../diary.js?v=1209a"></script>
 <script>
 (function(){
 const C = window.EP_CONFIG;
@@ -334,7 +334,7 @@ function todayCard(){
   if (!mine.length) return `<button class="tday none" data-goteam="1"><span class="lb">확정된 현장이 없어요</span><b>${open ? `신청 가능한 현장 ${open}곳 보기 ›` : '새 현장이 올라오면 알려드릴게요'}</b></button>`;
   const j = mine[0], isT = j.date === t, more = mine.filter(x => x.date === j.date).length - 1, p = parse(j.date);
   return `<button class="tday${isT ? ' now' : ''}" data-goday="${j.date}"><span class="lb">${isT ? '☀️ 오늘 내 현장' : `다음 내 현장 · ${p.getMonth()+1}/${p.getDate()}(${'일월화수목금토'[p.getDay()]})`}${more > 0 ? ` <i>+${more}곳</i>` : ''}</span>
-    <b>${j.time ? j.time + ' · ' : ''}${esc(j.title)}</b>${j.address ? `<small>📍 ${esc(j.address)}</small>` : ''}<em>›</em></button>`;
+    <b>${j.time ? j.time + ' · ' : '시간 무관 · '}${esc(j.title)}</b>${j.address ? `<small>📍 ${esc(j.address)}</small>` : ''}<em>›</em></button>`;
 }
 function card(j){
   const past = j.date < ymd(today);
@@ -386,7 +386,7 @@ function card(j){
   const crewCall = mates.length ? `<div class="mates"><div class="mt">📞 같이 가는 사람</div>${mates.map(x => `<a class="mate" href="tel:${esc(String(x.phone).replace(/[^0-9+]/g,''))}">${x.kind==='ext'?'외부 ':''}${esc(x.name)}</a>`).join('')}</div>` : '';
   const pay = j.my_pay != null ? `<div class="row2"><span>내 정산</span><b>${won(j.my_pay)}</b></div>` : '';
   return `<article class="card ${j.need_ack?'alert':''}">
-    <div class="t1"><div><div class="when">${md(j.date)}${j.time ? ' · '+j.time : ''}${j.kind ? ' · '+esc(j.kind) : ''}</div><h4>${esc(j.title)}</h4></div>${statusPill(j)}</div>
+    <div class="t1"><div><div class="when">${md(j.date)}${j.time ? ' · '+j.time : ' · 시간 무관'}${j.kind ? ' · '+esc(j.kind) : ''}</div><h4>${esc(j.title)}</h4></div>${statusPill(j)}</div>
     ${spec ? `<div class="note">${esc(spec)}</div>` : ''}
     <div class="row2"><span><b>${j.approved}</b> / ${j.headcount}명 확정</span><span class="crew">${[...j.crew].sort((a,b)=>(b==='대표')-(a==='대표')).map(n=>`<span>${esc(n)}</span>`).join('')}</span></div>
     ${ack}${addr}${crewCall}${cust}${money}${extra}${pay}${shootBtn}${btn}</article>`;
