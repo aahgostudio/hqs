@@ -1180,3 +1180,5 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 .field .anyt input{width:auto;margin:0}
 .field input[type=time]:disabled{background:#F3F4F6;color:#9CA3AF}
 .dbx .dtm .any{display:block;color:#16A34A;font-size:11.5px;line-height:1.25}
+/* 1210 월 정산 세전 표기 */
+.pm .pm-sub{display:block;font-size:11.5px;color:#6B7280;font-weight:500;margin:2px 0 4px;white-space:nowrap}
