@@ -108,6 +108,7 @@ async function loadRes(ym){
     return {s, n, base: Math.round(base), inc, ded, net: inc - ded, paid, list, rate: rate(s.id)}; }).filter(r => r.n || r.s.status !== 'left');
   return {ym, m, payOn, deals, rows, total: deals.reduce((a,d) => a + H.dealTotal(d), 0)};
 }
+H.loadResRows = ym => loadRes(ym);   // 1210 세무 신고 화면에서 같이 씀
 function drawRes(){
   const R = RM, sum = R.rows.reduce((a,r) => a + r.inc, 0), net = R.rows.reduce((a,r) => a + r.net, 0), on = !H.S.needV9;
   H.open(`<div class="st">

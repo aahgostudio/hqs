@@ -10,6 +10,7 @@ const levelPay = () => Object.assign({}, LEVEL_PAY_DEF, (H.S.settings||{}).level
 const lvOf = s => (((H.S.settings||{}).staff_hr||{})[s.id]||{}).level || ROLE_LV[s.role] || '';
 const baseOf = (s, a) => s && (s.pay_type === 'fixed' || (H.isFixed && H.isFixed(s.id))) ? 0 : a.pay_amount != null ? +a.pay_amount : (levelPay()[lvOf(s)] || 0);   // 1130 월정액은 현장마다 0
 const md = d => `${+d.slice(5,7)}/${+d.slice(8,10)}`;
+H.payBase = (s, a) => baseOf(s, a);   // 1210 세무 신고 화면에서 같이 씀
 const nick = s => s.name.length >= 3 ? s.name.slice(1) : s.name;
 
 // 월별 직원 정산: 고른 달 + 앞 두 달 (전월 대비) · 지급액 · 입금 완료 · 남은 돈

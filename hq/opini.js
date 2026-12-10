@@ -58,7 +58,7 @@ H.view('hqhome', {label:'본사 홈', owner:true,
         : [[n(st) || 1, '사람'], ['이내만', '셀렉트']];
       return `<button class="opc" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}"><span class="no">인샵 ${st.no}호 · ${H.storeStage(st)}${st.wait ? ' · 입점 준비' : ''}</span>${st.k === 'label' ? ' ✨' : ''}
         <b>${esc(st.name)}</b><div class="mn">${m.map(([v, l]) => `<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div><span class="go">매장 들어가기 ›</span></button>`; };
-    return `<section class="ophero"><div class="hl"><span class="chip">🏙 어닝플레이스 · 랜드마크 단계</span>
+    return (H.taxAlert ? H.taxAlert() : '') + `<section class="ophero"><div class="hl"><span class="chip">🏙 어닝플레이스 · 랜드마크 단계</span>
         <h1>오피니 스퀘어</h1><p class="optag">작은 사무실들이 모여, 함께 크는 광장</p><p class="opsub">혼자 일해도, 혼자가 아닌 곳</p>
         <div class="kp"><div><b>${ins.length}</b><small>인샵</small></div><div><b>0 / 5</b><small>협력사 입점</small></div><div><b>${ppl}</b><small>스퀘어 사람</small></div><div><b>${S.opJobs ?? '–'}</b><small>이번 달 현장</small></div></div></div>
         <div class="hr eplm">${H.landmark ? H.landmark().replace('<svg ', '<svg preserveAspectRatio="xMidYMid meet" ') : ''}<span>🏢 어닝플레이스 빌딩</span><button class="vbtn" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div></section>

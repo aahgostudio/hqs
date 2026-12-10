@@ -1182,3 +1182,25 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 .dbx .dtm .any{display:block;color:#16A34A;font-size:11.5px;line-height:1.25}
 /* 1210 월 정산 세전 표기 */
 .pm .pm-sub{display:block;font-size:11.5px;color:#6B7280;font-weight:500;margin:2px 0 4px;white-space:nowrap}
+/* 1210 세무 신고 */
+.txbox .lk,.txr .lk{background:none;border:0;color:#6B7280;font-size:12px;text-decoration:underline;cursor:pointer}
+.txal,.txal2{display:block;width:100%;text-align:left;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:12px;line-height:1.5}
+.txal small{display:block;font-weight:500;font-size:12px;margin-top:2px}
+.txr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#eef0f3)}
+.txd{width:58px;flex:none;text-align:center;border-radius:9px;padding:5px 0;font-weight:800;font-size:12.5px}
+.txd.r{background:#FEE2E2;color:#B91C1C}.txd.y{background:#FEF3C7;color:#92400E}.txd.g{background:#F3F4F6;color:#6B7280}.txd.ok{background:#DCFCE7;color:#15803D}
+.txr .txt{flex:1;min-width:0}.txr .txt b{display:block;font-size:14px}.txr .txt small{font-size:11.5px;color:#6B7280}
+.txmh{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px}.txmh b{font-size:15px}.txmh span{display:flex;gap:4px}
+.txk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.txk>div{background:#F8FAFC;border-radius:10px;padding:8px}.txk .h{background:#EFF6FF}.txk .w{background:#F5F3FF}
+.txk span{display:block;font-size:11px;color:#6B7280}.txk b{font-size:15px}
+.txtot{text-align:right;font-size:13px;color:#374151;margin:4px 2px 10px}.txtot b{font-size:15px}
+.txhx{background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:10px;margin-bottom:10px}
+.txhx.w{background:#F5F3FF;border-color:#DDD6FE}.txhx .hh{font-size:13px;font-weight:800;color:#1E3A8A;margin-bottom:4px}.txhx.w .hh{color:#5B21B6}
+.txhx table,.txt2{width:100%;border-collapse:collapse;font-size:12.5px}.txhx th,.txt2 th{color:#6B7280;font-weight:600;padding:5px 3px;border-bottom:1px solid #E5E7EB;text-align:left}
+.txhx td,.txt2 td{padding:6px 3px;border-bottom:1px solid #F1F2F4}.txhx .num,.txt2 .num{text-align:right}
+.txhx tfoot td,.txt2 tfoot td{font-weight:800;border-top:1.5px solid #111;background:#FAFAFA}
+.txhx .btn{width:100%;margin-top:8px}
+.txg{font-size:12px;font-weight:800;color:#6B7280;margin:10px 0 4px}
+.txb{font-size:10.5px;border-radius:6px;padding:1px 5px;background:#EEF2FF;color:#3730A3}
+.txbtn{display:flex;gap:8px;margin-top:10px}.txbtn .btn{flex:1}
