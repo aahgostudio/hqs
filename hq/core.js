@@ -418,6 +418,7 @@ return H;
 })();
 
 /* 1205m 관리자(실장님) 비밀번호 바꾸기 */
+(function(H){   // 1212 고침: 밖에 있어서 H가 없어 버튼이 안 눌렸음
 H.ACT.pwOpen = () => H.open(`<form data-f="pwChange"><h3>🔑 비밀번호 바꾸기</h3><p class="note">8자 이상 · 나만 아는 비밀번호로</p>
   <div class="field"><label>새 비밀번호</label><input type="password" name="p1" minlength="8" autocomplete="new-password" required></div>
   <div class="field"><label>한 번 더</label><input type="password" name="p2" minlength="8" autocomplete="new-password" required></div>
@@ -427,3 +428,4 @@ H.FORM.pwChange = async v => { const a = v.get('p1') || '', b = v.get('p2') || '
   const {error} = await H.sb.auth.updateUser({password: a});
   if (error) return H.toast(/same|different/i.test(error.message) ? '지금 비밀번호와 달라야 해요' : '바꾸지 못했어요 · 잠시 뒤 다시 해주세요');
   H.close(); H.toast('✅ 비밀번호를 바꿨어요 · 다음부터 새 비밀번호로 들어오세요'); };
+})(window.HQ);

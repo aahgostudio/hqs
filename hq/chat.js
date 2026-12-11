@@ -577,9 +577,10 @@ const drawReaders = () => { const d = C.rd || {read: [], unread: []}, L = C.rdTa
     <p class="note">대표님 화면에만 보여요.</p><div class="sacts"><button type="button" class="btn" data-a="close">닫기</button></div></div>`); };
 H.ACT.chRdTab = el => { C.rdTab = el.dataset.k; drawReaders(); };
 
-})(window.HQ);
 
-/* 1205m 방마다 알림 끄기 */
+/* 1205m 방마다 알림 끄기 (1212: IIFE 안으로 옮김 — 밖에 있어서 안 눌렸음) */
 H.ACT.chMute = async () => { const id = C.cur; if (!id) return; C.mute = C.mute || new Set(); const on = !C.mute.has(id);
   try { await rpc('chat_mute_set_boss', {p_room: id, p_on: on}); } catch(e) { const m = (e&&e.message)||''; C.muteErr = true; alert(/chat_mute|function/.test(m) ? '알림 끄기를 쓰려면 SQL(update_chat_mute.sql)을 먼저 한 번 넣어주세요' : '바꾸지 못했어요: ' + m); return; }
   on ? C.mute.add(id) : C.mute.delete(id); paint(); H.toast(on ? '이 방 알림을 껐어요 · @멘션은 계속 와요' : '이 방 알림을 다시 켰어요'); };
+
+})(window.HQ);
