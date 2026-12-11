@@ -320,7 +320,7 @@ const rqBox = () => { if (L.rq === undefined) return '';
   return `<section class="box rqb"><div class="bh"><h3>${own ? '✋ 실장님 요청' : '✋ 내 요청'} ${own && L.rq.filter(r => r.status === 'open').length ? bd(L.rq.filter(r => r.status === 'open').length) : ''}</h3>${own ? '' : '<button class="btn" data-a="rqNew">대표님께 요청하기</button>'}</div>
     <div class="sdl">${list.map(rqRow).join('') || `<p class="note">${own ? '아직 받은 요청이 없어요' : '필요한 게 있으면 버튼을 눌러 보내주세요'}</p>`}</div></section>`; };
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
-const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 빌딩 안 · 정원 앞 자리</span><button class="btn sm ghost" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div>${H.landmark({hi:'hajin', vb:'300 440 480 300'})}</section>` : '';   // 1201 내 사무실
+const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 레이블동 2층 · 1층 EDU 강의장 위</span><button class="btn sm ghost" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div>${H.landmark({hi:'hajin', vb:'300 250 480 300'})}</section>` : '';   // 1201 내 사무실
 const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
 
 /* ---------- 1205o 내 현장 일정 (박스 3개: 교육 동행 · 현장 책임 · 팀원으로) ---------- */
@@ -356,7 +356,7 @@ const phBox = () => { const rows = phRows(), t = new Date(H.ymd(H.today())); PH.
     <p class="note" style="margin-top:10px">• 요청하면 현장 책임자 1:1 대화로 안내가 가요 · 사진이 올라오면 자동으로 빠져요<br>• 3일 넘게 안 오면 빨간색이에요</p></section>`; };
 H.view('lbphoto', {label:'홍보 사진', async load(){ const T = H.today(); await H.loadRange(H.addDays(T, -14), H.addDays(T, 1)); H.S.promoJobs = H.S.jobs; }, render(){ return head() + `<div class="lbg2">${phBox()}</div>`; }});
 H.lbImBox = imBox; H.lbImOpen = () => (L.im || []).filter(r => r.status === 'open').length; H.lbImMm = () => new Set((L.im || []).filter(r => r.status === 'open' && r.mm_id).map(r => String(r.mm_id)));   // 1205u 부동산 탭에서 씀
-H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad() : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ const rq2 = `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>`;   // 1205zj 대표님: 협업 요청 바로 밑에 실장 요청 · 결재
+H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad('김하진') : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ const rq2 = `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>`;   // 1205zj 대표님: 협업 요청 바로 밑에 실장 요청 · 결재
     return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + rq2 + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
@@ -386,10 +386,12 @@ H.lbBadge = k => { lbCnt(); lbNow();
   if (k === 'label:tab' || k === 'label') return H.S.owner ? bd(LBB.rq) : (k === 'label' ? bd(ed) : bd(LBB.im + LBB.sd + ed)); return ''; };
 
 /* ---------- 관리자(HQS) 탭: [리츠종합클린 | 하진 레이블] ---------- */
-H.mgrBar = (k, ritzViews) => { const M = [LB, {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}, {k:'egg', name:'에그홈케어', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}}, {k:'res', name:'리츠부동산', color:'#4B2A8C', views:['reshome','resim','resmm'], lab:{reshome:'홈', resim:'🏠 임장', resmm:'📒 매물노트'}}];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
+H.mgrBar = (k, ritzViews) => { const RZ = {k:'ritz', name:'리츠종합클린', color:'#16347A', views:ritzViews, lab:{}}, RS = {k:'res', name:'리츠부동산', color:'#4B2A8C', views:['reshome','resim','resmm'], lab:{reshome:'홈', resim:'🏠 임장', resmm:'📒 매물노트'}};
+  const WK = H.WLB && /원경/.test(H.S.name || '');   // 1212 원경 소장님: [원경 레이블 | 리츠부동산 | 리츠종합클린]
+  const M = WK ? [H.WLB, RS, RZ] : [LB, RZ, {k:'egg', name:'에그홈케어', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}}, RS];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
   const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(H.noEmo(cur.lab[x] || H.views[x].label))}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="메뉴">${sub}</nav>`}; };
-H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'res' ? 'reshome' : el.dataset.k === 'egg' ? 'egg' : 'home');
+H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'wlabel' ? 'wlabel' : el.dataset.k === 'res' ? 'reshome' : el.dataset.k === 'egg' ? 'egg' : 'home');
 })(window.HQ);

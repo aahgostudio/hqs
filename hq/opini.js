@@ -55,6 +55,7 @@ H.view('hqhome', {label:'본사 홈', owner:true,
       const m = st.k === 'ritz' ? [[S.opJobs ?? '–', '이번 달 현장'], [n(st), '직원']]
         : st.k === 'res' ? [[n(st), '직원'], ['매물노트', '매물·사진']]
         : st.k === 'label' ? [[H.S.lbSalesN ?? '–', '영업 DB'], ['현장·임장', '영업']]
+        : st.k === 'wlabel' ? [[(H.S.wl && H.S.wl.rows) ? H.S.wl.rows.length : '–', '건물 수집'], ['매물·임장', '부동산']]
         : [[n(st) || 1, '사람'], ['이내만', '셀렉트']];
       return `<button class="opc" data-a="storeGo" data-k="${st.k}" style="--k:${st.color}"><span class="no">인샵 ${st.no}호 · ${H.storeStage(st)}${st.wait ? ' · 입점 준비' : ''}</span>${st.k === 'label' ? ' ✨' : ''}
         <b>${esc(st.name)}</b><div class="mn">${m.map(([v, l]) => `<div><b>${esc(String(v))}</b><small>${l}</small></div>`).join('')}</div><span class="go">매장 들어가기 ›</span></button>`; };

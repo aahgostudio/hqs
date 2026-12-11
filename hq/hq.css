@@ -1207,3 +1207,8 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 /* 1212 영업 DB 올린 사람 */
 .sdwho{font-size:10.5px;border-radius:6px;padding:1px 6px;margin-left:5px;font-weight:700;vertical-align:1px}
 .sdwho.hj{background:#CCFBF1;color:#0F766E}.sdwho.ld{background:#E0E7FF;color:#3730A3}
+/* 1212 원경 레이블 */
+.wlo{background:linear-gradient(180deg,#8B74C9 0%,#4C3A84 55%,#2A1F4D 100%)}
+.sdwho.wk{background:#EDE9FE;color:#5B2D9C}
+.wlflow{background:#F5F3FF;border:1px dashed #C4B5FD;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#5B2D9C;margin:0 0 10px}
+.btn.wlsend{background:#0F766E;border-color:#0F766E;color:#fff;white-space:nowrap}
