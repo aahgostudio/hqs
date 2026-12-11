@@ -7,6 +7,8 @@ const {esc, sb} = H;
 const WLB = H.WLB = {k:'wlabel', name:'원경 레이블', no:5, color:'#7E4BC4', wait:true, person:'조원경', views:['wlabel','bkcli','bkdeal','bkad','bkreq','wlsrc','resim','resmm'],
   lab:{wlabel:'한눈에', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 요청', wlsrc:'🏢 정기관리 수집', resim:'🏠 임장', resmm:'📒 매물노트'}};
 if (H.STORES && !H.STORES.find(s => s.k === 'wlabel')) { const i = H.STORES.findIndex(s => s.k === 'label'); H.STORES.splice(i >= 0 ? i : H.STORES.length, 0, WLB); }   // 하진 레이블보다 앞
+// 1212 에그홈케어는 준비 중이라 맨 뒤로
+if (H.STORES) { const e = H.STORES.findIndex(s => s.k === 'egg'); if (e >= 0) H.STORES.push(H.STORES.splice(e, 1)[0]); }
 const W = H.S.wl = H.S.wl || {};
 const GOAL = 10, md = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : '';
 const monday = () => { const x = new Date(H.today()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return H.ymd(x); };
