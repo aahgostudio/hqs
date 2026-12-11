@@ -3,7 +3,7 @@
    · 고객·직원 데이터는 리츠 소속 그대로, 레이블 탭은 레이블 자기 일만 */
 (function(H){
 const {esc, sb} = H;
-const LB = {k:'label', name:'하진 레이블', no:4, color:'#0F766E', wait:true, person:'김하진', views:['label','imjang','salesdb','lbphoto','lbeval','lecture','hqsm','lbdone'], hide:['lbdone'],
+const LB = {k:'label', name:'하진 레이블', no:4, color:'#0F766E', fixed:'오피스 입점', person:'김하진', views:['label','imjang','salesdb','lbphoto','lbeval','lecture','hqsm','lbdone'], hide:['lbdone'],
   lab:{label:'한눈에', imjang:'🏠 임장·매물', salesdb:'📞 영업', lbphoto:'📷 홍보 사진', lbeval:'📝 평가 노트', lecture:'🎓 강의 준비', hqsm:'🧹 HQS 관리'}};
 if (H.STORES && !H.STORES.find(s => s.k === 'label')) H.STORES.push(LB);
 const pad = n => String(n).padStart(2, '0'), md = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : '';
@@ -321,7 +321,7 @@ const rqBox = () => { if (L.rq === undefined) return '';
     <div class="sdl">${list.map(rqRow).join('') || `<p class="note">${own ? '아직 받은 요청이 없어요' : '필요한 게 있으면 버튼을 눌러 보내주세요'}</p>`}</div></section>`; };
 const sqlNote = () => L.err ? `<section class="box"><p class="note">⚠️ 임장·영업 DB를 못 불러왔어요 · <b>${esc(String((L.err.code ? L.err.code + ' ' : '') + (L.err.message || L.err)).slice(0, 160))}</b></p></section>` : '';   // 1130 진짜 오류를 보여줘서 원인 찾기
 const office = () => H.landmark ? `<section class="lbo"><div class="t"><small>EARNING PLACE</small><b>📍 하진 레이블 사무실</b><span>어닝플레이스 레이블동 2층 · 1층 EDU 강의장 위</span><button class="btn sm ghost" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div>${H.landmark({hi:'hajin', vb:'300 250 480 300'})}</section>` : '';   // 1201 내 사무실
-const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(LB) : '팝업'} · 입점 준비</span></div>`;
+const head = () => `<div class="lbh"><h2>${esc(LB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">오피스 입점</span></div>`;
 
 /* ---------- 1205o 내 현장 일정 (박스 3개: 교육 동행 · 현장 책임 · 팀원으로) ---------- */
 const MY = {rows: [], t: 0, err: null};
@@ -390,7 +390,7 @@ H.mgrBar = (k, ritzViews) => { const RZ = {k:'ritz', name:'리츠종합클린', 
   const WK = H.WLB && H.isWK && H.isWK();   // 1212 원경 소장님: [원경 레이블 | 리츠부동산 | 리츠종합클린]
   const M = WK ? [H.WLB, Object.assign({}, RS, {views:['reshome','resim','resmm']}), RZ] : [LB, RZ, RS, {k:'egg', name:'에그홈케어', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}}];   // 1205u 리츠부동산 독립 탭   // 1205m 평가 노트·강의 준비는 리츠종합클린 탭   // 1205m 하진 레이블을 앞으로
   const cur = M.find(s => s.views.includes(k)) || M[0];
-  const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' ? '<small>팝업</small>' + H.lbBadge('label:tab') : ''}</button>`).join('');
+  const tabs = M.map(st => `<button class="stp ${st.k===cur.k?'on':''}" data-a="mgrGo" data-k="${st.k}" style="--k:${st.color}"><i></i>${esc(st.name)}${st.k === 'label' || st.k === 'wlabel' ? '<small>오피스</small>' : ''}${st.k === 'label' ? H.lbBadge('label:tab') : ''}</button>`).join('');
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(H.noEmo(cur.lab[x] || H.views[x].label))}${cur.k === 'label' ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="메뉴">${sub}</nav>`}; };
 H.ACT.mgrGo = el => H.go(el.dataset.k === 'label' ? 'label' : el.dataset.k === 'wlabel' ? 'wlabel' : el.dataset.k === 'res' ? 'reshome' : el.dataset.k === 'egg' ? 'egg' : 'home');

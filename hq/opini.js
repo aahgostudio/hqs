@@ -12,7 +12,7 @@ H.STORES = [
   {k:'ritz', name:'리츠종합클린', no:1, grp:'CLEAN', color:'#16347A', views:['home','sched','pay','team','bldmgr','evalbox','evsign','ops','promo','impact'],
    lab:{home:'홈', bldmgr:'건물관리', impact:'리츠 효과'}},
   {k:'egg',  name:'에그홈케어', fixed:'준비 중', color:'#8A6A2E', views:['egg'], lab:{egg:'🥚 준비'}},   // 1205z 리츠종합클린 안의 프리미엄 라인
-  {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty','bkcli','bkdeal','bkad','bkreq','resreq','resim','resmm'], lab:{realty:'홈', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 소장님 요청', resreq:'📨 요청할 것', resim:'🏠 임장', resmm:'📒 매물노트'}},
+  {k:'res',  name:'리츠부동산', no:2, grp:'RES', color:'#4B2A8C', views:['realty','bkcli','bkdeal','bkad','bkreq','resreq','resim','resmm'], lab:{realty:'홈', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 소장님 요청·결재', resreq:'📨 요청할 것', resim:'🏠 임장', resmm:'📒 매물노트'}},
   {k:'ago',  name:'아고스튜디오', no:3, grp:'AGO', color:'#1F4D3A', views:['ago','select'], lab:{ago:'홈', select:'셀렉트'}}
 ];
 H.storeN = st => { if (!st.grp) return 0; const g = H.GROUPS.find(x => x.key === st.grp);

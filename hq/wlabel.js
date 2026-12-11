@@ -4,8 +4,8 @@
    · 대표: 매장 탭 '원경 레이블' / 관리자(HQS) 조원경: [원경 레이블 | 리츠부동산 | 리츠종합클린] */
 (function(H){
 const {esc, sb} = H;
-const WLB = H.WLB = {k:'wlabel', name:'원경 레이블', no:5, color:'#7E4BC4', wait:true, person:'조원경', views:['wlabel','bkcli','bkdeal','bkad','bkreq','wlsrc','resim','resmm'],
-  lab:{wlabel:'한눈에', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 요청', wlsrc:'🏢 정기관리 수집', resim:'🏠 임장', resmm:'📒 매물노트'}};
+const WLB = H.WLB = {k:'wlabel', name:'원경 레이블', no:5, color:'#7E4BC4', fixed:'오피스 입점', person:'조원경', views:['wlabel','bkcli','bkdeal','bkad','bkreq','wlsrc','resim','resmm'],
+  lab:{wlabel:'한눈에', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 요청·결재', wlsrc:'🏢 정기관리 수집', resim:'🏠 임장', resmm:'📒 매물노트'}};
 if (H.STORES && !H.STORES.find(s => s.k === 'wlabel')) { const i = H.STORES.findIndex(s => s.k === 'label'); H.STORES.splice(i >= 0 ? i : H.STORES.length, 0, WLB); }   // 하진 레이블보다 앞
 // 1212 에그홈케어는 준비 중이라 맨 뒤로
 if (H.STORES) { const e = H.STORES.findIndex(s => s.k === 'egg'); if (e >= 0) H.STORES.push(H.STORES.splice(e, 1)[0]); }
@@ -18,7 +18,7 @@ const USE = ['상가', '오피스', '오피스텔', '아파트 상가', '지식�
 H.wlLoad = async () => { const {data, error} = await sb.from('bld_raw').select('*').order('created_at', {ascending:false}).limit(500); W.err = error || null; W.rows = data || []; };
 
 const office = () => H.landmark ? `<section class="lbo wlo"><div class="t"><small>EARNING PLACE</small><b>📍 원경 레이블 사무실</b><span>어닝플레이스 레이블동 3층 · 하진 레이블 바로 위</span><button class="btn sm ghost" data-a="opiVillage">⤢ 오피니 스퀘어 보기</button></div>${H.landmark({hi:'wonkyung', vb:'300 250 480 300'})}</section>` : '';
-const head = () => `<div class="lbh"><h2>${esc(WLB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">${H.storeStage ? H.storeStage(WLB) : '팝업'} · 입점 준비</span><span class="tag" style="background:#EDE9FE;color:#5B2D9C">리츠부동산 레이블</span></div>`;
+const head = () => `<div class="lbh"><h2>${esc(WLB.name)}</h2><span class="tag" style="background:#FFD76B;color:#3B2A00">오피스 입점</span><span class="tag" style="background:#EDE9FE;color:#5B2D9C">리츠부동산 레이블</span></div>`;
 const sqlNote = () => W.err ? `<section class="box"><div class="banner warn"><b>원경 레이블을 쓰려면 SQL이 필요해요</b> — update_wlabel.sql을 한 번 실행해 주세요.</div></section>` : '';
 
 const kpis = () => { const m = monday(), R = W.rows || [], wk = R.filter(r => String(r.created_at).slice(0, 10) >= m).length, sent = R.filter(r => r.sent_at).length;
@@ -71,6 +71,6 @@ H.ACT.wlSend = async el => { const r = (W.rows || []).find(x => String(x.id) ===
   H.toast('하진 레이블 정기관리 영업 DB로 넘겼어요'); await H.wlLoad(); H.render(); };
 
 H.view('wlabel', {label:'원경 레이블', async load(){ await Promise.all([H.wlLoad(), H.lbLoad ? H.lbLoad() : null, H.clLoad ? H.clLoad('조원경') : null, H.bkLoad ? H.bkLoad() : null, H.bmLoad ? H.bmLoad().catch(() => {}) : null]); },
-  render(){ const K = H.bk; return office() + head() + sqlNote() + (K ? K.sqlBox() : '') + (H.clBox ? H.clBox() : '') + (K ? K.reqBox(3) : '') + kpis() + (K ? `<div class="wlg">${K.cliBox(3)}${K.dealBox(3)}</div>` : '') + srcBox(4); }});   // 1212 하진처럼: 협업 요청·소장님 요청 → 숫자 위
+  render(){ const K = H.bk; return office() + head() + sqlNote() + (K ? K.sqlBox() : '') + (H.clBox ? H.clBox() : '') + (K ? `<div class="wlg">${K.reqBox(3)}${K.signBox(3)}</div>` : '') + kpis() + (K ? `<div class="wlg">${K.cliBox(3)}${K.dealBox(3)}</div>` : '') + srcBox(4); }});   // 1212 하진처럼: 협업 요청·소장님 요청 → 숫자 위
 H.view('wlsrc', {label:'정기관리 수집', async load(){ await H.wlLoad(); }, render(){ return head() + sqlNote() + srcBox(0); }});
 })(window.HQ);

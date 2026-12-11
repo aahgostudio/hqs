@@ -115,30 +115,41 @@ H.ACT.bkAd = async el => { const id = el.dataset.id, k = el.dataset.k, a = (B.ad
   const {error} = await sb.from('bk_ad').upsert(v); if (error) return H.toast(sqlMsg(error)); const i = (B.ad || []).findIndex(x => x.mm_id === id); if (i >= 0) B.ad[i] = v; else (B.ad = B.ad || []).push(v); };
 
 /* ---------- ✋ 소장님 요청 · 결재 ---------- */
-const RK = [['홍보물', '🎨'], ['사진', '📷'], ['광고비·결재', '💳'], ['기타', '💬']], RS = {'요청': 'p-warn', '처리 중': 'p-warn', '승인': 'p-ok', '완료': 'p-ok', '반려': 'p-bad'};
-const reqBox = lim => { const A = (B.req || []).filter(r => B.rf === 'done' ? ['완료', '반려'].includes(r.status) : !['완료', '반려'].includes(r.status)), own = H.S.owner;
-  return `<section class="box bk"><div class="bh"><h3>✋ 소장님 요청 · 결재 <small class="note">${own ? '원경 소장님 → 대표님' : '대표님 화면에도 보여요 · 보내면 대화방으로 알림'}</small></h3>${own ? '' : '<button class="btn sm bkp" data-a="bkReqNew">＋ 요청하기</button>'}</div>
-    <div class="lbcs"><button class="lbc ${B.rf !== 'done' ? 'on' : ''}" data-a="bkRf" data-f="">진행 ${(B.req || []).filter(r => !['완료', '반려'].includes(r.status)).length}</button><button class="lbc ${B.rf === 'done' ? 'on' : ''}" data-a="bkRf" data-f="done">끝난 것</button></div>
-    ${A.slice(0, lim || 500).map(r => `<div class="bkr bkq"><div class="bkt"><b>${(RK.find(k => k[0] === r.kind) || ['', '💬'])[1]} ${esc(r.title)}</b><span class="pill ${RS[r.status] || 'p-mute'}">${esc(r.status)}</span></div>
-      <small class="note">${[r.kind, r.amount ? Number(r.amount).toLocaleString() + '원' : '', md(String(r.created_at).slice(0, 10)), r.due ? '희망 ' + md(r.due) : '', r.who].filter(Boolean).map(esc).join(' · ')}${r.body ? '<br>' + esc(r.body) : ''}${r.reply ? `<br>↳ <b>${esc(r.reply)}</b>` : ''}</small>
-      ${own && !['완료', '반려'].includes(r.status) ? `<div class="bkb">${['처리 중', '승인', '완료', '반려'].map(s => `<button class="btn sm ${s === '반려' ? 'ghost' : ''}" data-a="bkReqSt" data-id="${r.id}" data-s="${s}">${s}</button>`).join('')}</div>` : ''}</div>`).join('') || '<p class="empty">요청이 없어요</p>'}
-    ${lim && A.length > lim ? '<a class="note" href="#bkreq">전체 보기 ›</a>' : ''}</section>`; };
+const RK = [['홍보물', '🎨'], ['사진', '📷'], ['광고비·결재', '💳'], ['기타', '💬']], RK2 = RK.filter(k => k[0] !== '광고비·결재'), RS = {'요청': 'p-warn', '처리 중': 'p-warn', '승인': 'p-ok', '완료': 'p-ok', '반려': 'p-bad'};
+const SIGN = '광고비·결재', isSign = r => r.kind === SIGN, OPEN = r => !['완료', '반려', '승인'].includes(r.status) || (!isSign(r) && r.status === '승인');
+const reqRow = (r, own) => `<div class="bkr bkq"><div class="bkt"><b>${(RK.find(k => k[0] === r.kind) || ['', '💬'])[1]} ${esc(r.title)}</b><span>${isSign(r) && r.amount ? `<b class="bkamt">${Number(r.amount).toLocaleString()}원</b> ` : ''}<span class="pill ${RS[r.status] || 'p-mute'}">${esc(isSign(r) && r.status === '요청' ? '결재 대기' : r.status)}</span></span></div>
+  <small class="note">${[isSign(r) ? '' : r.kind, md(String(r.created_at).slice(0, 10)), r.due ? '희망 ' + md(r.due) : '', r.who].filter(Boolean).map(esc).join(' · ')}${r.body ? '<br>' + esc(r.body) : ''}${r.reply ? `<br>↳ <b>${esc(r.status)} "${esc(r.reply)}"</b>` : ''}</small>
+  ${own && OPEN(r) ? `<div class="bkb">${(isSign(r) ? ['승인', '반려'] : ['처리 중', '완료', '반려']).map(x => `<button class="btn sm ${x === '반려' ? 'ghost' : ''}" data-a="bkReqSt" data-id="${r.id}" data-s="${x}">${x}</button>`).join('')}</div>` : ''}</div>`;
+const reqBox = lim => { const own = H.S.owner, R = (B.req || []).filter(r => !isSign(r)), A = R.filter(r => B.rf === 'done' ? !OPEN(r) : OPEN(r));
+  return `<section class="box bk"><div class="bh"><h3>✋ 소장님 요청 <small class="note">홍보물 · 사진 · 기타${own ? '' : ' · 보내면 대표님 대화방으로 알림'}</small></h3>${own ? '' : '<button class="btn sm bkp" data-a="bkReqNew">＋ 요청하기</button>'}</div>
+    <div class="lbcs"><button class="lbc ${B.rf !== 'done' ? 'on' : ''}" data-a="bkRf" data-f="">진행 ${R.filter(OPEN).length}</button><button class="lbc ${B.rf === 'done' ? 'on' : ''}" data-a="bkRf" data-f="done">끝난 것</button></div>
+    ${A.slice(0, lim || 500).map(r => reqRow(r, own)).join('') || '<p class="empty">요청이 없어요</p>'}${lim && A.length > lim ? '<a class="note" href="#bkreq">전체 보기 ›</a>' : ''}</section>`; };
+const signBox = lim => { const own = H.S.owner, R = (B.req || []).filter(isSign), A = R.filter(r => B.sf === 'done' ? !OPEN(r) : OPEN(r)), ym = T().slice(0, 7);
+  const ok = R.filter(r => r.status === '승인' && String(r.updated_at || r.created_at).slice(0, 7) === ym).reduce((n, r) => n + (+r.amount || 0), 0);
+  return `<section class="box bk"><div class="bh"><h3>💳 결재 <small class="note">광고비 · 비용 · 금액 있는 것${ok ? ` · 이번 달 승인 ${ok.toLocaleString()}원` : ''}</small></h3>${own ? '' : '<button class="btn sm bkp" data-a="bkSignNew">＋ 결재 올리기</button>'}</div>
+    <div class="lbcs"><button class="lbc ${B.sf !== 'done' ? 'on' : ''}" data-a="bkSf" data-f="">대기 ${R.filter(OPEN).length}</button><button class="lbc ${B.sf === 'done' ? 'on' : ''}" data-a="bkSf" data-f="done">처리된 것</button></div>
+    ${A.slice(0, lim || 500).map(r => reqRow(r, own)).join('') || '<p class="empty">결재할 게 없어요</p>'}</section>`; };
+H.ACT.bkSf = el => { B.sf = el.dataset.f; H.render(); };
+H.ACT.bkSignNew = () => H.open(`<form id="bkrf" onsubmit="return false"><h3>＋ 결재 올리기</h3><input type="hidden" name="kind" value="${SIGN}">
+  <div class="field"><label>무엇을</label><input class="in" name="title" maxlength="60" placeholder="예: 다방 프리미엄 광고 1개월"></div>
+  <div class="grid"><div class="field"><label>금액 (원)</label><input class="in" type="number" name="amount"></div><div class="field"><label>희망 날짜</label><input class="in" type="date" name="due"></div></div>
+  <div class="field"><label>자세히 (선택)</label><textarea class="in" name="body" rows="2"></textarea></div></form>${close('<button class="btn" data-a="bkReqSave">올리기</button>')}</div>`);
 H.ACT.bkRf = el => { B.rf = el.dataset.f; H.render(); };
-H.ACT.bkReqNew = () => H.open(`<form id="bkrf" onsubmit="return false"><h3>＋ 요청하기</h3><div class="field"><label>종류</label><div class="bkkind">${RK.map(([k, i], n) => `<label><input type="radio" name="kind" value="${k}" ${n ? '' : 'checked'}><span>${i} ${k}</span></label>`).join('')}</div></div>
+H.ACT.bkReqNew = () => H.open(`<form id="bkrf" onsubmit="return false"><h3>＋ 요청하기</h3><div class="field"><label>종류</label><div class="bkkind">${RK2.map(([k, i], n) => `<label><input type="radio" name="kind" value="${k}" ${n ? '' : 'checked'}><span>${i} ${k}</span></label>`).join('')}</div></div>
   <div class="field"><label>무엇을</label><input class="in" name="title" maxlength="60" placeholder="예: 2611-광007 상가 홍보물 만들어 주세요"></div>
   <div class="field"><label>자세히 (선택)</label><textarea class="in" name="body" rows="2"></textarea></div>
-  <div class="grid"><div class="field"><label>금액 <small>(결재일 때 · 원)</small></label><input class="in" type="number" name="amount"></div><div class="field"><label>희망 날짜</label><input class="in" type="date" name="due"></div></div></form>${close('<button class="btn" data-a="bkReqSave">보내기</button>')}</div>`);
-H.ACT.bkReqSave = async () => { const f = document.getElementById('bkrf'); if (!f.title.value.trim()) return H.toast('무엇을 요청할지 적어주세요');
-  const {error} = await sb.from('bk_req').insert({kind: f.kind.value, title: f.title.value.trim(), body: f.body.value.trim() || null, amount: f.amount.value === '' ? null : +f.amount.value, due: f.due.value || null, who: H.S.owner ? '대표' : H.S.name});
+  <div class="field"><label>희망 날짜 (선택)</label><input class="in" type="date" name="due"></div></form>${close('<button class="btn" data-a="bkReqSave">보내기</button>')}</div>`);
+H.ACT.bkReqSave = async () => { const f = document.getElementById('bkrf'); if (!f.title.value.trim()) return H.toast('무엇을 요청할지 적어주세요'); if (f.kind.value === '광고비·결재' && !f.amount.value) return H.toast('결재 금액을 적어주세요');
+  const {error} = await sb.from('bk_req').insert({kind: f.kind.value, title: f.title.value.trim(), body: f.body.value.trim() || null, amount: !f.amount || f.amount.value === '' ? null : +f.amount.value, due: f.due.value || null, who: H.S.owner ? '대표' : H.S.name});
   if (error) return H.toast(sqlMsg(error)); H.close(); H.toast('대표님께 보냈어요'); await H.bkLoad(); H.render(); };
 H.ACT.bkReqSt = el => { const s = el.dataset.s, rp = ['반려', '승인'].includes(s) ? prompt(`${s} · 한 줄 남길 말 (선택)`) : null;
   up('bk_req', +el.dataset.id, Object.assign({status: s, updated_at: new Date().toISOString()}, rp ? {reply: rp} : {}), `${s}로 바꿨어요`); };
 
 /* ---------- 화면 ---------- */
-H.bk = {cliBox, dealBox, adBox, reqBox, sqlBox, todayN: () => (B.cli || []).filter(c => c.status === '진행' && c.next_at && c.next_at <= T()).length,
+H.bk = {cliBox, dealBox, adBox, reqBox, signBox, sqlBox, todayN: () => (B.cli || []).filter(c => c.status === '진행' && c.next_at && c.next_at <= T()).length,
   dealSoon: () => (B.deal || []).filter(d => d.status !== '완료' && nextOf(d)).length, reqOpen: () => (B.req || []).filter(r => ['요청', '처리 중'].includes(r.status)).length};
 H.view('bkcli', {label:'손님', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + cliBox(0); }});
 H.view('bkdeal', {label:'계약', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + dealBox(0); }});
 H.view('bkad', {label:'광고 현황', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + adBox(); }});
-H.view('bkreq', {label:'소장님 요청', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + reqBox(0); }});
+H.view('bkreq', {label:'소장님 요청', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + `<div class="wlg">${reqBox(0)}${signBox(0)}</div>`; }});
 })(window.HQ);
