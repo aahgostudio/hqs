@@ -4,9 +4,9 @@
    · 대표: 매장 탭 '원경 레이블' / 관리자(HQS) 조원경: [원경 레이블 | 리츠부동산 | 리츠종합클린] */
 (function(H){
 const {esc, sb} = H;
-const WLB = H.WLB = {k:'wlabel', name:'원경 레이블', no:5, color:'#7E4BC4', wait:true, person:'조원경', views:['wlabel','wlsrc','resim','resmm'],
-  lab:{wlabel:'한눈에', wlsrc:'🏢 정기관리 수집', resim:'🏠 임장', resmm:'📒 매물노트'}};
-if (H.STORES && !H.STORES.find(s => s.k === 'wlabel')) { const i = H.STORES.findIndex(s => s.k === 'label'); H.STORES.splice(i >= 0 ? i + 1 : H.STORES.length, 0, WLB); }
+const WLB = H.WLB = {k:'wlabel', name:'원경 레이블', no:5, color:'#7E4BC4', wait:true, person:'조원경', views:['wlabel','bkcli','bkdeal','bkad','bkreq','wlsrc','resim','resmm'],
+  lab:{wlabel:'한눈에', bkcli:'👥 손님', bkdeal:'📝 계약', bkad:'📣 광고 현황', bkreq:'✋ 요청', wlsrc:'🏢 정기관리 수집', resim:'🏠 임장', resmm:'📒 매물노트'}};
+if (H.STORES && !H.STORES.find(s => s.k === 'wlabel')) { const i = H.STORES.findIndex(s => s.k === 'label'); H.STORES.splice(i >= 0 ? i : H.STORES.length, 0, WLB); }   // 하진 레이블보다 앞
 const W = H.S.wl = H.S.wl || {};
 const GOAL = 10, md = d => d ? `${+d.slice(5,7)}/${+d.slice(8,10)}` : '';
 const monday = () => { const x = new Date(H.today()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return H.ymd(x); };
@@ -22,7 +22,7 @@ const sqlNote = () => W.err ? `<section class="box"><div class="banner warn"><b>
 const kpis = () => { const m = monday(), R = W.rows || [], wk = R.filter(r => String(r.created_at).slice(0, 10) >= m).length, sent = R.filter(r => r.sent_at).length;
   const L = H.S.lb || {}, im = (L.im || []).filter(r => r.status === 'open').length;
   const k = (n, l, h, on) => `<a class="lbk${on ? ' on' : ''}" href="#${h}"><b>${n}</b><small>${l}</small></a>`;
-  return `<div class="lbks wlks">${k(`${wk}/${GOAL}`, '🏢 이번 주 건물 수집', 'wlsrc', true)}${k(sent, '하진 영업으로 넘긴 곳', 'wlsrc')}${k(R.length, '모은 건물 전체', 'wlsrc')}${k(im, '🏠 진행 중 임장', 'resim')}${k('›', '📒 매물노트', 'resmm')}</div>`; };
+  const K = H.bk; return `<div class="lbks wlks">${k(K ? K.todayN() : 0, '👥 오늘 연락할 손님', 'bkcli', true)}${k(K ? K.dealSoon() : 0, '📝 진행 중 계약', 'bkdeal')}${k(K ? K.reqOpen() : 0, '✋ 대표님 답 기다림', 'bkreq')}${k(im, '🏠 진행 중 임장', 'resim')}${k(`${wk}/${GOAL}`, '🏢 이번 주 건물 수집', 'wlsrc')}</div>`; };
 
 const row = r => `<div class="sdr" data-a="wlEdit" data-id="${r.id}" role="button"><div><b>${esc(r.name)}${r.added_by ? `<span class="sdwho ${r.added_by === '대표' ? 'ld' : 'wk'}">${esc(r.added_by)}</span>` : ''}</b>
   <small>${[r.addr, r.use_type, r.scale, r.mgr_type, r.clean_now ? '청소 ' + r.clean_now : '', r.expire_at ? '만료 ' + md(r.expire_at) : ''].filter(Boolean).map(esc).join(' · ')}</small></div>
@@ -68,7 +68,7 @@ H.ACT.wlSend = async el => { const r = (W.rows || []).find(x => String(x.id) ===
   await sb.from('bld_raw').update({sent_at: new Date().toISOString(), sales_id: data && data.id}).eq('id', r.id);
   H.toast('하진 레이블 정기관리 영업 DB로 넘겼어요'); await H.wlLoad(); H.render(); };
 
-H.view('wlabel', {label:'원경 레이블', async load(){ await Promise.all([H.wlLoad(), H.lbLoad ? H.lbLoad() : null, H.clLoad ? H.clLoad('조원경') : null]); },
-  render(){ return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + kpis() + srcBox(6); }});
+H.view('wlabel', {label:'원경 레이블', async load(){ await Promise.all([H.wlLoad(), H.lbLoad ? H.lbLoad() : null, H.clLoad ? H.clLoad('조원경') : null, H.bkLoad ? H.bkLoad() : null]); },
+  render(){ const K = H.bk; return office() + head() + sqlNote() + (K ? K.sqlBox() : '') + (H.clBox ? H.clBox() : '') + kpis() + (K ? `<div class="wlg">${K.cliBox(3)}${K.dealBox(3)}</div>${K.reqBox(3)}` : '') + srcBox(4); }});
 H.view('wlsrc', {label:'정기관리 수집', async load(){ await H.wlLoad(); }, render(){ return head() + sqlNote() + srcBox(0); }});
 })(window.HQ);

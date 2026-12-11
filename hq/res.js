@@ -41,6 +41,8 @@ function mmBox(full){ const rows = R.rows || [], S = R.seg;
 function kpis(){ const rows = R.rows || [], im = H.lbImOpen ? H.lbImOpen() : 0;
   return `<div class="resk"><div><b>${rows.length}</b><small>등록 매물</small></div><div><b>${rows.filter(r => r.status === '진행').length}</b><small>진행</small></div><div class="${im ? 'bad' : ''}"><b>${im}</b><small>임장 할 일</small></div><div><b>${rows.filter(r => ['진행','보류'].includes(r.status) && noPh(r)).length}</b><small>사진 없는 매물</small></div></div>`; }
 
+// 1212 중개 도구(손님·계약·광고)에서 매물노트 같이 씀
+H.mm = {rows: () => R.rows || [], err: () => R.err, won, name, hasPh: r => !noPh(r)};
 H.ACT.resSeg = el => { R.seg = el.dataset.k; H.render(); };
 H.ACT.resOne = el => { const r = (R.rows || []).find(x => String(x.id) === el.dataset.id); if (!r) return; const p = ph(r.photo);
   const row = (k, v) => v ? `<div class="resr"><span>${k}</span><b>${esc(v)}</b></div>` : '';
