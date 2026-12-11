@@ -71,6 +71,6 @@ H.ACT.wlSend = async el => { const r = (W.rows || []).find(x => String(x.id) ===
   H.toast('하진 레이블 정기관리 영업 DB로 넘겼어요'); await H.wlLoad(); H.render(); };
 
 H.view('wlabel', {label:'원경 레이블', async load(){ await Promise.all([H.wlLoad(), H.lbLoad ? H.lbLoad() : null, H.clLoad ? H.clLoad('조원경') : null, H.bkLoad ? H.bkLoad() : null, H.bmLoad ? H.bmLoad().catch(() => {}) : null]); },
-  render(){ const K = H.bk; return office() + head() + sqlNote() + (K ? K.sqlBox() : '') + (H.clBox ? H.clBox() : '') + kpis() + (K ? `<div class="wlg">${K.cliBox(3)}${K.dealBox(3)}</div>${K.reqBox(3)}` : '') + srcBox(4); }});
+  render(){ const K = H.bk; return office() + head() + sqlNote() + (K ? K.sqlBox() : '') + (H.clBox ? H.clBox() : '') + (K ? K.reqBox(3) : '') + kpis() + (K ? `<div class="wlg">${K.cliBox(3)}${K.dealBox(3)}</div>` : '') + srcBox(4); }});   // 1212 하진처럼: 협업 요청·소장님 요청 → 숫자 위
 H.view('wlsrc', {label:'정기관리 수집', async load(){ await H.wlLoad(); }, render(){ return head() + sqlNote() + srcBox(0); }});
 })(window.HQ);
