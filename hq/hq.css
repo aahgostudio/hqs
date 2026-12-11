@@ -1204,3 +1204,6 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 .txg{font-size:12px;font-weight:800;color:#6B7280;margin:10px 0 4px}
 .txb{font-size:10.5px;border-radius:6px;padding:1px 5px;background:#EEF2FF;color:#3730A3}
 .txbtn{display:flex;gap:8px;margin-top:10px}.txbtn .btn{flex:1}
+/* 1212 영업 DB 올린 사람 */
+.sdwho{font-size:10.5px;border-radius:6px;padding:1px 6px;margin-left:5px;font-weight:700;vertical-align:1px}
+.sdwho.hj{background:#CCFBF1;color:#0F766E}.sdwho.ld{background:#E0E7FF;color:#3730A3}
