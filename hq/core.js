@@ -205,7 +205,7 @@ H.photosOf = jid => (H.S.photos||[]).filter(p => p.job_id === jid);
 
 /* ---------- 화면 틀 ---------- */
 H.view = (key, def) => { H.views[key] = def; };
-const ORDER = ['home','pay','team','chat','sched','ops','promo','ago','select','money','staff'];
+const ORDER = ['home','pay','team','bldmgr','chat','sched','ops','promo','ago','select','money','staff'];
 // 1212 원경 레이블 HQS: 조원경 소장님 로그인 · 또는 대표님 미리보기에서 '원경'으로 볼 때
 H.isWK = () => { if (H.S.owner) return false; if (/원경/.test(H.S.name || '')) return true; try { return !!H.S.isOwner && localStorage.getItem('hq_preview_who') === 'wk'; } catch(_) { return false; } };
 H.cur = () => { const h = (location.hash||'').replace('#',''); const k = h.split('/')[0]; return H.views[k] && (!H.views[k].owner || H.S.owner) ? k : (H.S.owner && H.storeHome ? H.storeHome() : !H.S.owner && H.isWK() && H.views.wlabel ? 'wlabel' : !H.S.owner && H.views.label ? 'label' : 'home'); };   // 1205m 관리자 첫 화면 = 하진 레이블 한눈에
