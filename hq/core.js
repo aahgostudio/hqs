@@ -208,7 +208,13 @@ H.view = (key, def) => { H.views[key] = def; };
 const ORDER = ['home','pay','team','bldmgr','chat','sched','ops','promo','ago','select','money','staff'];
 // 1212 원경 레이블 HQS: 조원경 소장님 로그인 · 또는 대표님 미리보기에서 '원경'으로 볼 때
 H.isWK = () => { if (H.S.owner) return false; if (/원경/.test(H.S.name || '')) return true; try { return !!H.S.isOwner && localStorage.getItem('hq_preview_who') === 'wk'; } catch(_) { return false; } };
-H.cur = () => { const h = (location.hash||'').replace('#',''); const k = h.split('/')[0]; return H.views[k] && (!H.views[k].owner || H.S.owner) ? k : (H.S.owner && H.storeHome ? H.storeHome() : !H.S.owner && H.isWK() && H.views.wlabel ? 'wlabel' : !H.S.owner && H.views.label ? 'label' : 'home'); };   // 1205m 관리자 첫 화면 = 하진 레이블 한눈에
+const WKV = ['wlabel','wlsrc','bkreq'], HJV = ['label','imjang','salesdb','lbphoto','lbeval','lecture','hqsm','lbdone'];
+H.cur = () => { const h = (location.hash||'').replace('#',''); let k = h.split('/')[0];
+  // 1212 HQS: 원경 화면은 원경 HQS로, 하진 화면은 하진 HQS로 (대표님 미리보기는 자동 전환 · 실제 계정은 자기 화면으로)
+  if (!H.S.owner && H.S.name) { const wk = H.isWK();
+    if (!wk && WKV.includes(k)) { if (H.S.isOwner) { try { localStorage.setItem('hq_preview_who', 'wk'); } catch(_){} } else k = 'label'; }
+    else if (wk && HJV.includes(k)) { if (H.S.isOwner) { try { localStorage.removeItem('hq_preview_who'); } catch(_){} } else k = 'wlabel'; } }
+  return H.views[k] && (!H.views[k].owner || H.S.owner) ? k : (H.S.owner && H.storeHome ? H.storeHome() : !H.S.owner && H.isWK() && H.views.wlabel ? 'wlabel' : !H.S.owner && H.views.label ? 'label' : 'home'); };   // 1205m 관리자 첫 화면 = 하진 레이블 한눈에
 H.go = k => { if (location.hash !== '#'+k) location.hash = k; else H.render(); };
 
 H.untilTxt = u => { if (!u) return ''; const d = new Date(u), p = n => String(n).padStart(2,'0');
