@@ -5,6 +5,26 @@ const won = s => { if (!s) return null; s = String(s).replace(/,/g,'');
   let m = s.match(/(\d+(?:\.\d+)?)\s*만\s*(\d+)?\s*천?/); if (m) return Math.round(parseFloat(m[1])*10000 + (m[2] ? +m[2]*1000 : 0));
   m = s.match(/(\d{4,})\s*원?/); return m ? +m[1] : null; };
 const after = (t, keys) => { for (const k of keys) { const m = t.match(new RegExp(k + '\\s*[:：]\\s*([^\\n]*)')); if (m && m[1].trim()) return m[1].trim(); } return ''; };
+// 1213f: 계약서 속 약속 내용 → [무상]/[확인]/[미선택]/[안내] 한 줄씩 (현장 카드·직원 앱에 보임)
+H.parseTerms = (raw) => {
+  const SEC = [[/무상\s*A\s*\/?\s*S/, '안내', '무상 A/S: '], [/무상\s*서비스/, '무상'], [/유상\s*서비스|미선택|옵션/, '미선택'], [/확인\s*사항|추가\s*품목/, '확인'], [/안내\s*사항|유의\s*사항/, '안내']];
+  const out = []; let sec = null, pre = '', cur = null;
+  const push = () => { if (cur && cur.t.trim()) out.push(`[${cur.s}] ${cur.t.replace(/\s+/g, ' ').trim()}`); cur = null; };
+  String(raw || '').replace(/\r/g, '').split('\n').forEach(l0 => {
+    const l = l0.replace(/^\s*(->|→|=>)\s*/, '').replace(/^[\s◈◆■□●•·\-*]+/, '').trim(); if (!l) return;
+    const arrowL = /^\s*(->|→|=>)/.test(l0);
+    const hd = l.length <= 24 && !/^\d+\s*\)/.test(l) && SEC.find(([re]) => re.test(l));
+    if (hd) { push(); sec = hd[1]; pre = hd[2] || ''; return; }
+    if (/^◈|^◆/.test(l0.trim()) || /\s:\s|[:：]\s*\S/.test(l) && !/^\d+\s*\)/.test(l) && !arrowL) { push(); sec = null; return; }   // 다른 항목(계약 금액 등) 시작
+    if (!sec) return;
+    const arrow = /^\s*(->|→|=>)/.test(l0), num = /^\d+\s*\)\s*/.test(l), dot = /^\s*[•·]/.test(l0);
+    const txt = l.replace(/^(->|→|=>)\s*/, '').replace(/^\d+\s*\)\s*/, '');
+    if (!cur || num || dot || (!arrow && sec === '미선택')) { push(); cur = {s: sec, t: pre + txt}; pre = ''; }
+    else cur.t += (arrow || sec === '무상' || sec === '확인' ? ' → ' : ' ') + txt;
+  });
+  push();
+  return out.join('\n');
+};
 // 1213b: 리츠 견적서(이미지) 양식 — 왼쪽 '수신' 칸만 읽고 오른쪽 '공급자'(우리 회사 주소·전화)는 버림
 const OURS = /연수로\s*367|010[-\s.]?7193[-\s.]?2246|earningplace/i;
 const cutR = v => String(v || '').split(/\s(?:상호|사업자|주소|연락처|earningplace|\S+@\S+)/)[0].trim();
@@ -48,7 +68,7 @@ H.parseQuote = (t) => {
 };
 H.parseOrder = (raw) => {
   const t = String(raw || '').replace(/\r/g,'').replace(/[ \t]+/g,' ');
-  if (/견적번호|QUOTATION|견\s*적\s*서/.test(t)) return H.parseQuote(t);
+  if (/견적번호|QUOTATION|견\s*적\s*서/.test(t)) { const q = H.parseQuote(t), tm = H.parseTerms(raw); if (tm) q.terms = tm; return q; }
   const o = {}, memo = [];
   // 날짜
   let m = t.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || t.match(/(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
@@ -85,9 +105,10 @@ H.parseOrder = (raw) => {
   if (nm) o.cust_name = nm; if (ph) o.cust_phone = (ph.match(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/)||[ph])[0].replace(/[\s.]/g,'-');
   if ((nm || ph) && H.S && H.S.needV19) memo.unshift(`고객 ${[nm, ph].filter(Boolean).join(' ')}`);   // 업데이트 전엔 메모로
   if (memo.length) o.admin_memo = memo.join(' · ');
+  { const tm = H.parseTerms(raw); if (tm) o.terms = tm; }
   return o;
 };
-const LABEL = {job_date:'날짜', start_time:'시간', title:'현장 이름', kind:'종류', headcount:'인원', address:'주소', public_note:'구조 메모', total_amount:'계약 금액', deposit_amount:'예약금', balance_amount:'잔금', admin_memo:'메모', cust_name:'고객 이름', cust_phone:'고객 전화'};
+const LABEL = {terms:'약속 내용', job_date:'날짜', start_time:'시간', title:'현장 이름', kind:'종류', headcount:'인원', address:'주소', public_note:'구조 메모', total_amount:'계약 금액', deposit_amount:'예약금', balance_amount:'잔금', admin_memo:'메모', cust_name:'고객 이름', cust_phone:'고객 전화'};
 H.ACT.jobPaste = () => {
   const f = document.querySelector('#sheet form[data-f="job"]'), ta = document.getElementById('jpaste'), out = document.getElementById('jpaste-out');
   if (!f || !ta) return;
@@ -132,4 +153,9 @@ H.CHANGE.jobImg = async (el) => {   // 1213e: 사진 여러 장(계약서가 길
   } catch (x) { set('읽지 못했어요: ' + (x && x.message || x) + ' · 글 붙여넣기로 해 주세요'); }
   finally { lab.classList.remove('busy'); el.value = ''; }
 };
+// 약속 내용 박스 (HQ 현장 카드)
+H.termsBox = (txt) => { const T = {무상:['🎁 무상 서비스 (꼭 해 드려요)','ok'], 확인:['⚠️ 현장에서 확인할 것','ch'], 미선택:['🚫 고객님이 안 고른 유상 옵션 (하지 않아요)','no'], 안내:['ℹ️ 안내','inf']};
+  const g = {}; String(txt || '').split('\n').forEach(l => { const m = l.match(/^\s*\[(무상|확인|미선택|안내)\]\s*(.+)/); const k = m ? m[1] : '안내', v = m ? m[2] : l.trim(); if (v) (g[k] = g[k] || []).push(v); });
+  const ks = Object.keys(T).filter(k => g[k]); if (!ks.length) return '';
+  return `<div class="tmbx"><b>📄 고객님과 약속한 내용</b>${ks.map(k => `<div class="g ${T[k][1]}">${T[k][0]}</div><ul>${g[k].map(v => `<li>${H.esc(v)}</li>`).join('')}</ul>`).join('')}</div>`; };
 })(window.HQ);

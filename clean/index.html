@@ -201,6 +201,9 @@ button[aria-pressed=true] .bdot{box-shadow:0 0 0 1.5px var(--navy,#16347A)}
 .phg figure{margin:0;position:relative}.phg figcaption{position:absolute;left:4px;bottom:4px;font-size:10px;background:rgba(0,0,0,.5);color:#fff;border-radius:4px;padding:0 4px}
 .okline{font-size:13px;background:var(--okb);color:#065F46;border-radius:10px;padding:8px 11px}
 .ics{font-size:12px;word-break:break-all;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:ui-monospace,Menlo,monospace}
+.tmbx{margin:8px 0 4px;border:1.5px solid #C7D2FE;background:#F5F7FF;border-radius:12px;padding:9px 12px;text-align:left}
+.tmbx>b{display:block;font-size:14px;color:#1E3A8A;margin-bottom:2px}.tmbx .g{margin:6px 0 1px;font-size:12.5px;font-weight:800}.tmbx ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.tmbx .ok{color:#047857}.tmbx .ch{color:#B45309}.tmbx .no{color:#B91C1C}.tmbx .inf{color:#475569}
 </style>
 <script src="../thumb.js?v=1207t"></script>
 </head>
@@ -231,7 +234,7 @@ button[aria-pressed=true] .bdot{box-shadow:0 0 0 1.5px var(--navy,#16347A)}
 <script src="../status.js?v=1209a"></script>
 <script src="../profile.js"></script>
 <script src="../greet.js"></script>
-<script>window.EP_VER='1213e'</script>
+<script>window.EP_VER='1213f'</script>
 <script src="../chatkit.js?v=1208a"></script>
 <script src="../chat.js?v=1208a"></script>
 <script src="../mymoney.js?v=1209a"></script>
@@ -387,10 +390,15 @@ function card(j){
   const pay = j.my_pay != null ? `<div class="row2"><span>내 정산</span><b>${won(j.my_pay)}</b></div>` : '';
   return `<article class="card ${j.need_ack?'alert':''}">
     <div class="t1"><div><div class="when">${md(j.date)}${j.time ? ' · '+j.time : ' · 시간 무관'}${j.kind ? ' · '+esc(j.kind) : ''}</div><h4>${esc(j.title)}</h4></div>${statusPill(j)}</div>
-    ${spec ? `<div class="note">${esc(spec)}</div>` : ''}
+    ${spec ? `<div class="note">${esc(spec)}</div>` : ''}${termsBox(j.terms)}
     <div class="row2"><span><b>${j.approved}</b> / ${j.headcount}명 확정</span><span class="crew">${[...j.crew].sort((a,b)=>(b==='대표')-(a==='대표')).map(n=>`<span>${esc(n)}</span>`).join('')}</span></div>
     ${ack}${addr}${crewCall}${cust}${money}${extra}${pay}${shootBtn}${btn}</article>`;
 }
+// 1213f 고객님과 약속한 내용 (대표님이 계약서에서 넣은 것)
+function termsBox(txt){ if (!txt) return ''; const T = {무상:['🎁 무상 서비스 (꼭 해 드려요)','ok'], 확인:['⚠️ 현장에서 확인할 것','ch'], 미선택:['🚫 고객님이 안 고른 옵션 (하지 않아요)','no'], 안내:['ℹ️ 안내','inf']};
+  const g = {}; String(txt).split('\n').forEach(l => { const m = l.match(/^\s*\[(무상|확인|미선택|안내)\]\s*(.+)/); const k = m ? m[1] : '안내', v = m ? m[2] : l.trim(); if (v) (g[k] = g[k] || []).push(v); });
+  const ks = Object.keys(T).filter(k => g[k]); if (!ks.length) return '';
+  return `<div class="tmbx"><b>📄 고객님과 약속한 내용</b>${ks.map(k => `<div class="g ${T[k][1]}">${T[k][0]}</div><ul>${g[k].map(v => `<li>${esc(v)}</li>`).join('')}</ul>`).join('')}</div>`; }
 function evCard(e){
   if (e.grp) return `<article class="card evc"><div class="t1"><div><div class="when">${md(e.date)}${e.time?' · '+e.time:''} · 대표님 초대</div><h4>${esc(e.kind)} ${esc(e.title)}</h4></div></div>
     <div class="row2" style="gap:8px;flex-wrap:wrap"><span>${e.rsvp==='yes'?'<b style="color:#166534">참석한다고 했어요</b>':e.rsvp==='no'?'<b style="color:#B91C1C">불참한다고 했어요</b>':'참석할 수 있나요?'}</span>

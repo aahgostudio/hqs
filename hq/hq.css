@@ -1244,3 +1244,9 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .bkamt{color:#5B2D9C;font-weight:900;font-size:13px;margin-right:4px}
 /* 1213d: 그리드·플렉스 칸이 글자 길이 때문에 화면 밖으로 밀지 않게 */
 .pay-m>*,.mec>*,.pay-card,.pay-h>div:first-child,.pm-c,.pm-k>div{min-width:0}
+
+/* 1213f 고객님과 약속한 내용 */
+.tmbx{margin:8px 0 4px;border:1.5px solid #C7D2FE;background:#F5F7FF;border-radius:12px;padding:9px 12px}
+.tmbx>b{display:block;font-size:14px;color:#1E3A8A;margin-bottom:2px}
+.tmbx .g{margin:6px 0 1px;font-size:12.5px;font-weight:800}.tmbx ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.tmbx .ok{color:#047857}.tmbx .ch{color:#B45309}.tmbx .no{color:#B91C1C}.tmbx .inf{color:#475569}

@@ -258,6 +258,7 @@ function jobCard(j){
     ${j.cust_name||j.cust_phone?`<div class="m crow"><span>👤 고객 ${esc(j.cust_name||'')}</span>${j.cust_phone?(()=>{ const n = j.cust_phone.replace(/[^0-9]/g,''), f = n.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'); return `<span class="cph">${esc(f)}</span><a class="cbtn" href="tel:${n}" aria-label="전화">📞</a><a class="cbtn" href="sms:${n}" aria-label="문자">💬</a>`; })():''}</div>`:''}
     ${j.kind === '용달' ? `<div class="m tr-rt"><span>🚚 ${esc(j.vehicle||'차량 미정')}</span>${j.address?`<a href="https://map.naver.com/p/search/${encodeURIComponent(j.address)}" target="_blank" rel="noopener">출발 ${esc(j.address)}</a>`:''}${j.dest_address?`<a href="https://map.naver.com/p/search/${encodeURIComponent(j.dest_address)}" target="_blank" rel="noopener">도착 ${esc(j.dest_address)}</a>`:''}${j.cust_phone?`<a href="tel:${esc(j.cust_phone)}">${esc(j.cust_name||'고객')} ${esc(j.cust_phone)}</a>`:''}</div>` : ''}
     ${(()=>{ const m = (j.cust_name||j.cust_phone) ? (j.admin_memo||'').replace(/^고객\s+\S+\s+0[\d\s.\-]{8,}\d\s*(·\s*)?/, '').trim() : j.admin_memo; return m?`<div class="m">메모: ${esc(m)}</div>`:''; })()}
+    ${j.terms && H.termsBox ? H.termsBox(j.terms) : ''}
     <div class="people">${people}${prtMiss}${j.status!=='quote'?`<button class="who" data-a="collPick" data-j="${j.id}" style="cursor:pointer;${j.collector_id?'background:#FFF7E6;border-color:#FDE68A;color:#92400E':'background:#FEF2F2;border-color:#FECACA;color:#B91C1C'}">💰 수금 ${j.collector_id?esc(H.P(j.collector_id).name):'담당 없음'} ▾</button>`:''}${phs?`<span class="who" data-a="photosSheet" data-j="${j.id}" role="button">📷 사진 ${phs}장</span>`:''}${j.job_date <= ymd(H.today()) && !['cancelled','quote'].includes(j.status) ? `<span class="who" data-a="dyBoss" data-j="${j.id}" role="button" style="background:#FFF8DC;border-color:#EFE3B8;color:#7A6A3A">📔 다이어리</span>` : ''}</div>
     ${j.status!=='quote' ? (j.live_code ? `<div class="croom">
       <button class="croom-go" ${H.S.needV21?'data-a="liveSheet"':'data-a="custRoom"'} data-j="${j.id}"><span class="ic">💬</span><span><b>고객님 방</b><small>${j.live_views?`고객 ${j.live_views}번 봄`:'고객이 아직 안 봄'}${phs?` · 사진 ${phs}장`:''}${j.work_done_at?' · ✅ 작업 끝':''}</small></span><span class="go">열기 ›</span></button>
@@ -445,7 +446,7 @@ H.CHANGE.repPrev = el => { const f = el.form, r = f.querySelector('#rep'); if (!
     ${odd.length?`<br><span class="o">${x.rule.mday}일이 없는 달은 말일로 잡혀요</span>`:''}<br><span class="note">끝나기 2주 전에 HQ 홈에서 '연장할까요?' 알려드려요</span>` : '<span class="o">요일·기간을 확인해 주세요 (0건)</span>';
   if (btn) btn.textContent = ds.length ? `${ds.length}건 올리기` : '올리기';
 };
-const SERIES_COPY = ['boss_on','start_time','title','kind','headcount','teams','target_staff','public_note','address','private_note','order_channel','collector_id','total_amount','deposit_amount','balance_amount','admin_memo','contract_mode','live_title','cust_name','cust_phone'];
+const SERIES_COPY = ['terms','boss_on','start_time','title','kind','headcount','teams','target_staff','public_note','address','private_note','order_channel','collector_id','total_amount','deposit_amount','balance_amount','admin_memo','contract_mode','live_title','cust_name','cust_phone'];
 H.ACT.repExtend = async el => { const j = J(el.dataset.j); if (!j || !j.series_id) return;
   const {data:last} = await sb.from('jobs').select('*').eq('series_id', j.series_id).order('job_date', {ascending:false}).limit(1).single();
   const from = H.addDays(parse(last.job_date), 1), end = new Date(from); end.setMonth(end.getMonth()+3);
@@ -487,6 +488,7 @@ function jobSheet(j, def){
     <div class="field full"><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input type="checkbox" name="boss_on" ${j.boss_on?'checked':''} style="width:auto">🧹 대표님도 이 현장 가요 <small style="color:var(--sub)">(직원 화면 대표 상태가 시간 맞춰 '현장 근무중'으로)</small></label></div>
 ${j.id ? repScopeHtml(j) : repHtml(j)}
     <div class="field full"><label>팀 공개 메모 <small>(장비·주차 등)</small></label><input name="public_note" value="${esc(j.public_note||'')}"></div>
+    <div class="field full"><label>📄 고객님과 약속한 내용 <small>(팀원도 봐요 · 한 줄에 하나 · 앞에 [무상] [확인] [미선택] [안내])</small></label><textarea name="terms" rows="4" placeholder="[무상] 피톤치드 작업&#10;[확인] 곰팡이 심하면 고객님과 협의&#10;[미선택] 하수구 소독 5만 원&#10;[안내] 무상 A/S 3일">${esc(j.terms||'')}</textarea></div>
     <div class="sec">${lock} 확정자에게만</div>
     <div class="field full"><label>상세 주소</label><input name="address" value="${esc(j.address||'')}" placeholder="부산 수영구 광안동 ○○아파트 103동 2302호"></div>
     <div class="field full"><label>출입 비번 · 고객 요청</label><input name="private_note" value="${esc(j.private_note||'')}"></div>
@@ -550,6 +552,7 @@ H.FORM.job = async v => {
     target_staff: tgs.length ? tgs : null, public_note:H.nn(v.get('public_note')), address:H.nn(v.get('address')), private_note:H.nn(v.get('private_note')),
     order_channel:H.nn(v.get('order_channel')), collector_id:H.nn(v.get('collector_id')), total_amount:H.nnum(v.get('total_amount')), deposit_amount:H.nnum(v.get('deposit_amount')),
     balance_amount:H.nnum(v.get('balance_amount')), status:v.get('status'), admin_memo:H.nn(v.get('admin_memo')), contract_mode:H.nn(v.get('contract_mode')), live_title:H.nn(v.get('live_title')) };
+  if (v.has('terms') && (v.get('terms')||'').trim() !== (id0 => { const o = id0 ? J(id0) : null; return (o && o.terms) || ''; })(v.get('id'))) row.terms = H.nn((v.get('terms')||'').trim());   // 1213f: 바꿨을 때만 보냄 (SQL 전엔 안 보냄)
   if (!H.S.needV19) { row.cust_name = H.nn((v.get('cust_name')||'').trim()); row.cust_phone = H.nn((v.get('cust_phone')||'').trim()); }
   if (!H.S.needV4) row.boss_on = v.get('boss_on') === 'on';
   const id = v.get('id'); const old = id ? J(id) : null;
@@ -561,7 +564,8 @@ H.FORM.job = async v => {
     const sid = H.rnd(10), rule = Object.assign({anchor: rx.first}, rx.rule);
     const rows = ds.map(d => { const x = Object.assign({}, row, {job_date:d, series_id:sid, series_rule:rule});
       if (x.live_code) x.live_code = H.rnd(8); return x; });
-    const ins = await sb.from('jobs').insert(rows).select();
+    let ins = await sb.from('jobs').insert(rows).select();
+    if (ins.error && /terms/.test(ins.error.message||'')) { rows.forEach(x => delete x.terms); ins = await sb.from('jobs').insert(rows).select(); }
     if (ins.error) { if (/series/.test(ins.error.message||'')) return H.toast('HQ 업데이트(v3)를 먼저 실행해 주세요 · 홈 맨 위'); throw ins.error; }
     H.close(); H.copy(`[${H.C.BRAND}] 정기 일정이 올라왔어요\n${row.title} · ${repRuleTxt(rule)} ${row.start_time?row.start_time.slice(0,5):''}\n${md(ds[0])}부터 ${ds.length}회 · 일정판에서 신청해주세요`, `${ds.length}건 올렸어요 · 카톡 알림 문구 복사됨`);
     return H.refresh();
@@ -579,7 +583,8 @@ H.FORM.job = async v => {
       for (const x of (fut || [])) { const d = parse(x.job_date); d.setDate(d.getDate() + shift); const r2 = await sb.from('jobs').update({job_date: H.ymd(d)}).eq('id', x.id); if (r2.error) throw r2.error; }
       H._shiftMsg = (`이후 정기 일정 ${(fut || []).length + 1}건을 ${shift > 0 ? shift + '일 뒤로' : -shift + '일 앞으로'} 옮겼어요 · 배정된 직원은 다시 확인해 주세요`); }
   }
-  const r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single();
+  let r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single();
+  if (r.error && 'terms' in row && /terms/.test(r.error.message||'')) { delete row.terms; H.toast('약속 내용 칸은 서버 업데이트(SQL) 후 저장돼요'); r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single(); }
   if (r.error) throw r.error; H.close();
   if (!id && row.status !== 'quote') H.copy(jobMsg(r.data), '올렸어요 · 카톡 알림 문구가 복사됐어요'); else { H.toast(H._shiftMsg || '저장했어요'); H._shiftMsg = null; }
   H.refresh();
