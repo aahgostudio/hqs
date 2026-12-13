@@ -112,18 +112,22 @@ const clean = t => String(t || '')
   .replace(/[|¦]/g, '').replace(/[ \t]+/g, ' ')
   .replace(/\s*[;:：]\s*/g, ' : ').replace(/(\d) ?, ?(\d{3})/g, '$1,$2')
   .replace(/(\d) (\d{1,2}) ?(월|일|시)/g, '$1$2$3').split('\n').map(l => l.trim().replace(/^[^0-9A-Za-z가-힣\[(]+\s*/, '')).filter(Boolean).join('\n');
-H.CHANGE.jobImg = async (el) => {
-  const file = el.files && el.files[0]; if (!file) return;
+H.CHANGE.jobImg = async (el) => {   // 1213e: 사진 여러 장(계약서가 길어 2~3장 캡처) 한 번에
+  const files = [...(el.files || [])]; if (!files.length) return;
   const lab = el.closest('.jpimg'), out = document.getElementById('jpaste-out'), ta = document.getElementById('jpaste');
   const set = m => { if (out) out.textContent = m; };
   lab.classList.add('busy'); set('사진 글 읽는 중… (처음엔 10~30초 걸려요)');
   try {
-    const [T, cv] = await Promise.all([tess(), prep(file)]);
-    const r = await T.recognize(cv, 'kor+eng', { logger: g => { if (g.status === 'recognizing text') set(`사진 글 읽는 중… ${Math.round(g.progress * 100)}%`); } });
-    const txt = clean(r && r.data && r.data.text);
+    const T = await tess(), parts = [];
+    for (let k = 0; k < files.length; k++) {
+      const cv = await prep(files[k]), tag = files.length > 1 ? `${k + 1}/${files.length}장 ` : '';
+      const r = await T.recognize(cv, 'kor+eng', { logger: g => { if (g.status === 'recognizing text') set(`사진 글 읽는 중… ${tag}${Math.round(g.progress * 100)}%`); } });
+      const x = clean(r && r.data && r.data.text); if (x) parts.push(x);
+    }
+    const txt = parts.join('\n');
     if (!txt) { set('글을 못 찾았어요. 계약서 글 부분이 잘 보이게 다시 캡처해 주세요'); return; }
     ta.value = txt; H.ACT.jobPaste();
-    if (out) out.innerHTML += '<br><small>📷 사진에서 읽은 거라 날짜·금액·전화는 한 번 더 봐 주세요. 읽은 글은 아래 칸에 있어요.</small>';
+    if (out) out.innerHTML += `<br><small>📷 사진 ${files.length}장에서 읽은 거라 날짜·금액·전화는 한 번 더 봐 주세요. 계약서가 길면 캡처 여러 장을 한 번에 고르세요.</small>`;
     const d = ta.closest('details'); if (d) d.open = true;
   } catch (x) { set('읽지 못했어요: ' + (x && x.message || x) + ' · 글 붙여넣기로 해 주세요'); }
   finally { lab.classList.remove('busy'); el.value = ''; }
