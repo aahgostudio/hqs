@@ -5,8 +5,50 @@ const won = s => { if (!s) return null; s = String(s).replace(/,/g,'');
   let m = s.match(/(\d+(?:\.\d+)?)\s*만\s*(\d+)?\s*천?/); if (m) return Math.round(parseFloat(m[1])*10000 + (m[2] ? +m[2]*1000 : 0));
   m = s.match(/(\d{4,})\s*원?/); return m ? +m[1] : null; };
 const after = (t, keys) => { for (const k of keys) { const m = t.match(new RegExp(k + '\\s*[:：]\\s*([^\\n]*)')); if (m && m[1].trim()) return m[1].trim(); } return ''; };
+// 1213b: 리츠 견적서(이미지) 양식 — 왼쪽 '수신' 칸만 읽고 오른쪽 '공급자'(우리 회사 주소·전화)는 버림
+const OURS = /연수로\s*367|010[-\s.]?7193[-\s.]?2246|earningplace/i;
+const cutR = v => String(v || '').split(/\s(?:상호|사업자|주소|연락처|earningplace|\S+@\S+)/)[0].trim();
+const line = (t, k) => { const m = t.match(new RegExp('(?:^|\\n)\\s*' + k + '\\s*[:：]?\\s*([^\\n]*)')); return m ? cutR(m[1]) : ''; };
+H.parseQuote = (t) => {
+  const o = {}, memo = [], L = t.split('\n');
+  // 작업일
+  const wd = line(t, '작업\\s*일');
+  let m = wd.match(/(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/);
+  if (m) o.job_date = `${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`;
+  m = wd.match(/(오전|오후)?\s*(\d{1,2})\s*(?:시|:)\s*(\d{1,2})?\s*(분|반)?/);
+  if (m && o.job_date) { let h = +m[2], mi = m[3] ? +m[3] : (m[4]==='반' ? 30 : 0); if (m[1]==='오후' && h < 12) h += 12; o.start_time = `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`; }
+  // 현장 주소 (다음 줄이 건물명·층이면 붙임)
+  const i = L.findIndex(l => /^\s*현\s*장\s/.test(l));
+  if (i >= 0) { let a = cutR(L[i].replace(/^\s*현\s*장\s*[:：]?\s*/, '')); const nx = L[i+1] && cutR(L[i+1]);
+    if (nx && !/^(건\s*명|작업\s*일|연락처|받는)/.test(nx)) a += ' ' + nx; if (!OURS.test(a)) o.address = a.trim(); }
+  // 건명 → 종류·평수
+  const nm = line(t, '건\\s*명'); const py = (nm.match(/(\d+(?:\.\d+)?)\s*평/) || [])[1];
+  const kind = (nm.match(/(이사청소|입주청소|거주청소|준공청소|시설청소|상가청소|사무실청소|정기청소|특수청소|외벽청소|에어컨청소)/) || [])[1] || (nm.replace(/\(.*?\)/g,'').replace(/\s/g,'').match(/(\S*청소)/) || [])[1];
+  if (kind) o.kind = kind.replace(/^(상가|사무실|아파트)(?=\S+청소)/, '');
+  let area = ''; if (o.address) { const a = o.address.replace(/^(부산광역시|부산시|부산)\s*/,''); const g = a.match(/(\S+[구군])\s+(\S+?[동읍면리가로길])(?=\s|\d|$)/); area = g ? `${g[1]} ${g[2]}` : a.split(' ').slice(0,2).join(' '); }
+  o.title = [area, nm.replace(/\(\s*\d+(?:\.\d+)?\s*평\s*\)/, '').trim(), py ? py + '평' : ''].filter(Boolean).join(' ');
+  if (py) o.headcount = +py <= 20 ? 2 : +py <= 32 ? 3 : 4;
+  // 작업 항목 → 팀 공개 메모
+  const items = L.filter(l => /^\s*\d\s+\S.*\d회/.test(l)).map(l => l.replace(/^\s*\d\s+[、,.]?\s*/, '').replace(/\s*\d+회.*$/, '').trim());
+  if (items.length) o.public_note = items.join(' / ');
+  // 금액
+  const amt = k => { const x = t.match(new RegExp(k + '[^\\n\\d]*([\\d,]{5,})\\s*원')); return x ? won(x[1]) : null; };
+  const sup = amt('공급\\s*가액'), vat = amt('부가세\\s*\\(?10%\\)?'), sum = amt('견적\\s*합계'), bal = amt('잔\\s*금');
+  o.total_amount = sum || (sup != null ? sup + (vat || 0) : null);
+  m = t.match(/예약금\s*([\d,.]+\s*만\s*원?|[\d,]{5,}\s*원)/); o.deposit_amount = m ? won(m[1]) : null;
+  if (o.total_amount != null) o.balance_amount = o.total_amount - (o.deposit_amount || 0);
+  else if (bal != null) o.balance_amount = bal;
+  if (vat) memo.push('부가세 포함'); if (/세금계산서/.test(t)) memo.push('세금계산서 발행');
+  const no = (t.match(/견적번호\s*([\d\-]+)/) || [])[1]; if (no) memo.push('견적 ' + no);
+  // 고객
+  const who = line(t, '받는\\s*분').replace(/\s*(귀하|님)\s*$/, ''); const ph = (line(t, '연락처').match(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/) || [])[0];
+  if (who) o.cust_name = who; if (ph && !OURS.test(ph)) o.cust_phone = ph.replace(/[\s.]/g,'-');
+  if (memo.length) o.admin_memo = memo.join(' · ');
+  return o;
+};
 H.parseOrder = (raw) => {
   const t = String(raw || '').replace(/\r/g,'').replace(/[ \t]+/g,' ');
+  if (/견적번호|QUOTATION|견\s*적\s*서/.test(t)) return H.parseQuote(t);
   const o = {}, memo = [];
   // 날짜
   let m = t.match(/(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/) || t.match(/(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})/);
@@ -17,7 +59,7 @@ H.parseOrder = (raw) => {
   m = tl.match(/(오전|오후|아침|저녁)?\s*(\d{1,2})\s*(?:시|:)\s*(\d{1,2})?\s*(?:분|반)?/);
   if (m) { let h = +m[2], mi = m[3] ? +m[3] : (/반/.test(tl) ? 30 : 0); if ((m[1]==='오후'||m[1]==='저녁') && h < 12) h += 12; o.start_time = `${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`; }
   // 주소: '서비스 주소' 다음 줄 또는 같은 줄
-  m = t.match(/주소\s*[:：]?\s*\n?\s*([^\n◈]+)/); if (m) o.address = m[1].trim();
+  { const re = /주소\s*[:：]?\s*\n?\s*([^\n◈]+)/g; let x; while ((x = re.exec(t))) { if (!OURS.test(x[1])) { o.address = x[1].trim(); break; } } }
   // 종류 · 타입 · 평형
   const kind = after(t, ['서비스 종류','종류']).replace(/\s/g,''); if (kind) o.kind = kind;
   const typ = after(t, ['서비스 타입','타입','건물']);
