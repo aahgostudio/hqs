@@ -451,7 +451,7 @@ html.chatapp .fab{display:none}
 .pm-hd{display:flex;align-items:center;gap:10px}.pm-hd>div{flex:1;text-align:center}.pm-hd b{display:block;font-size:16.5px}.pm-hd small{font-size:12px;color:var(--sub)}
 .pm-nav{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer}.pm-nav[disabled]{opacity:.3}
 .pm-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.pm-k>div{background:#fff;border-radius:14px;padding:10px 12px;border:1px solid #DFE4EC}.pm-k span{font-size:11.5px;color:var(--sub)}.pm-k b{display:block;font-size:18px;margin-top:1px}.pm-k b.g{color:#15803D}
+.pm-k>div{min-width:0;background:#fff;border-radius:14px;padding:10px 12px;border:1px solid #DFE4EC}.pm-k span{font-size:11.5px;color:var(--sub)}.pm-k b{display:block;font-size:18px;margin-top:1px}.pm-k b.g{color:#15803D}
 .pm-k>div.w{background:#FFF4E5;border-color:#FCD9A5}.pm-k>div.w b{color:#B45309}
 .pd{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-top:3px}.pd.u{background:#DCFCE7;color:#15803D}.pd.d{background:#FEE2E2;color:#B91C1C}.pd.z{background:#EEF1F6;color:var(--sub)}
 .pm-list{display:grid;gap:10px}
@@ -1185,7 +1185,7 @@ body:has(#opvil) #scrim,body:has(#opvil) #sheet{z-index:70}
 .field input[type=time]:disabled{background:#F3F4F6;color:#9CA3AF}
 .dbx .dtm .any{display:block;color:#16A34A;font-size:11.5px;line-height:1.25}
 /* 1210 월 정산 세전 표기 */
-.pm .pm-sub{display:block;font-size:11.5px;color:#6B7280;font-weight:500;margin:2px 0 4px;white-space:nowrap}
+.pm .pm-sub{display:block;font-size:11.5px;color:#6B7280;font-weight:500;margin:2px 0 4px;white-space:normal;word-break:keep-all}
 /* 1210 세무 신고 */
 .txbox .lk,.txr .lk{background:none;border:0;color:#6B7280;font-size:12px;text-decoration:underline;cursor:pointer}
 .txal,.txal2{display:block;width:100%;text-align:left;background:#FEF2F2;border:1px solid #FECACA;color:#B91C1C;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:12px;line-height:1.5}
@@ -1242,3 +1242,5 @@ table.bmt td,table.bmt th{padding:7px 4px}.bmt button.pill{border:0;cursor:point
 .bmt .bmsum td{font-weight:800;border-top:1.5px solid #111}.bmnav{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .bkamt{color:#5B2D9C;font-weight:900;font-size:13px;margin-right:4px}
+/* 1213d: 그리드·플렉스 칸이 글자 길이 때문에 화면 밖으로 밀지 않게 */
+.pay-m>*,.mec>*,.pay-card,.pay-h>div:first-child,.pm-c,.pm-k>div{min-width:0}
