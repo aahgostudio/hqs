@@ -1,5 +1,5 @@
 :root{--clean:#2453C7;--cleanl:#93A9E0;--res:#6D28D9;--ago:#1E4A37;--agol:#E7F5EE;--resl:#C4B5FD;--notice:#0F766E;--prt:#B45309;--me:#F59E0B;--leave:#4B5563;--leaveb:#F3F4F6}
-body{background:#EEF0F4}
+body{background:#EEF0F4;overflow-x:clip;overflow-wrap:break-word}html{overflow-x:clip}
 .top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line)}
 .topin{max-width:1320px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}
