@@ -466,6 +466,8 @@ function jobSheet(j, def){
   const lock = I('lock').replace('class="i"','class="i" style="width:14px;height:14px"');
   H.open(`<form data-f="job"><h3>${j.id?'현장 수정':j.status==='quote'?'오더 접수':'클린 현장 올리기'}</h3>
     ${j.id ? '' : `<details class="jpaste" ${def&&def.paste?'open':''}><summary>📋 예약글(계약서) 붙여넣기 → 자동 채우기</summary>
+      <label class="jpimg">📷 캡처 사진으로 채우기<small>카톡 계약서 캡처를 고르면 글을 읽어서 채워요</small><input type="file" accept="image/*" data-c="jobImg" hidden></label>
+      <div class="jpor">또는 글 붙여넣기</div>
       <textarea id="jpaste" rows="5" placeholder="고객님께 보낸 계약서 글을 통째로 붙여넣으세요"></textarea>
       <button type="button" class="btn" data-a="jobPaste" style="width:100%">자동 채우기</button><div id="jpaste-out" class="note"></div></details>`}
     <div class="fg">

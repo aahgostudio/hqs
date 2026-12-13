@@ -56,4 +56,34 @@ H.ACT.jobPaste = () => {
   out.innerHTML = got.length ? `✅ 채웠어요: ${got.join(' · ')}<br><small>인원은 평수로 넣은 추천값이에요. 확인하고 [올리기]만 누르면 돼요.</small>` : '찾은 내용이 없어요. 양식을 확인해 주세요.';
   const d = ta.closest('details'); if (d && got.length) d.open = false;
 };
+// 1213a: 캡처 사진 → 글 읽기(휴대폰 안에서 처리, 키 필요 없음) → 위 파서로 채우기
+let tessP = null;
+const tess = () => tessP || (tessP = new Promise((ok, no) => { if (window.Tesseract) return ok(window.Tesseract);
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+  s.onload = () => ok(window.Tesseract); s.onerror = () => { tessP = null; no(new Error('글 읽기 도구를 못 불러왔어요')); }; document.head.appendChild(s); }));
+const prep = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const sc = Math.min(1, 1800 / Math.max(im.width, im.height)) * (im.width < 900 ? 1.6 : 1);
+    const c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+    const x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.4)'; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c); };
+  im.onerror = () => no(new Error('사진을 열지 못했어요')); im.src = u; });
+const clean = t => String(t || '')
+  .replace(/[|¦]/g, '').replace(/[ \t]+/g, ' ')
+  .replace(/\s*[;:：]\s*/g, ' : ').replace(/(\d) ?, ?(\d{3})/g, '$1,$2')
+  .replace(/(\d) (\d{1,2}) ?(월|일|시)/g, '$1$2$3').split('\n').map(l => l.trim().replace(/^[^0-9A-Za-z가-힣\[(]+\s*/, '')).filter(Boolean).join('\n');
+H.CHANGE.jobImg = async (el) => {
+  const file = el.files && el.files[0]; if (!file) return;
+  const lab = el.closest('.jpimg'), out = document.getElementById('jpaste-out'), ta = document.getElementById('jpaste');
+  const set = m => { if (out) out.textContent = m; };
+  lab.classList.add('busy'); set('사진 글 읽는 중… (처음엔 10~30초 걸려요)');
+  try {
+    const [T, cv] = await Promise.all([tess(), prep(file)]);
+    const r = await T.recognize(cv, 'kor+eng', { logger: g => { if (g.status === 'recognizing text') set(`사진 글 읽는 중… ${Math.round(g.progress * 100)}%`); } });
+    const txt = clean(r && r.data && r.data.text);
+    if (!txt) { set('글을 못 찾았어요. 계약서 글 부분이 잘 보이게 다시 캡처해 주세요'); return; }
+    ta.value = txt; H.ACT.jobPaste();
+    if (out) out.innerHTML += '<br><small>📷 사진에서 읽은 거라 날짜·금액·전화는 한 번 더 봐 주세요. 읽은 글은 아래 칸에 있어요.</small>';
+    const d = ta.closest('details'); if (d) d.open = true;
+  } catch (x) { set('읽지 못했어요: ' + (x && x.message || x) + ' · 글 붙여넣기로 해 주세요'); }
+  finally { lab.classList.remove('busy'); el.value = ''; }
+};
 })(window.HQ);
