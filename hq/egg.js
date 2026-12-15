@@ -28,7 +28,9 @@ const KB = b => b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Mat
 const fileRow = (v, i) => { const F = (v[i] && v[i].files) || [];
   return `<div class="efs">${F.map((f, k) => `<span class="ef"><button type="button" class="efo" data-a="eggOpen" data-i="${i}" data-k="${k}">${ICON(f.name)} ${esc(f.name)} <small>${KB(f.size || 0)} · ${esc(f.owner ? '대표' : (f.by || '').slice(-2))} ${f.at ? md(f.at) : ''}</small></button>${H.S.owner || f.by === H.S.name ? `<button type="button" class="efx" data-a="eggFdel" data-i="${i}" data-k="${k}" aria-label="지우기">×</button>` : ''}</span>`).join('')}<button type="button" class="eup" data-a="eggUp" data-i="${i}">📎 파일 올리기</button></div>`; };
 H.ACT.eggUp = el => { const i = el.dataset.i, inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true;
-  inp.onchange = async () => { const fs = [...(inp.files || [])]; if (!fs.length) return; const big = fs.find(f => f.size > 52428800); if (big) return H.toast(`${big.name} · 50MB 넘어서 못 올려요`);
+  inp.onchange = () => upFiles(i, [...(inp.files || [])]); inp.click(); };
+H.eggDrop = (row, fs) => { const b = row.querySelector('[data-a="eggUp"]'); if (b) upFiles(b.dataset.i, fs); };
+const upFiles = async (i, fs) => { if (!fs.length) return; const big = fs.find(f => f.size > 52428800); if (big) return H.toast(`${big.name} · 50MB 넘어서 못 올려요`);
     const add = [];
     for (let k = 0; k < fs.length; k++) { const f = fs[k]; H.toast(`올리는 중… ${k + 1}/${fs.length}`);
       const ext = ((f.name.match(/\.([A-Za-z0-9]{1,6})$/) || [])[1] || 'bin').toLowerCase(), path = `egg/${i}/${Date.now()}_${H.rnd(6)}.${ext}`;
@@ -37,7 +39,6 @@ H.ACT.eggUp = el => { const i = el.dataset.i, inp = document.createElement('inpu
       add.push({name: f.name, path, size: f.size, by: H.S.name || '', owner: !!H.S.owner, at: H.ymd(H.today())}); }
     const all = st(); all[i] = Object.assign({}, all[i] || {}, {files: ((all[i] || {}).files || []).concat(add)});
     if (await save(all)) { H.toast(`${add.length}개 올렸어요`); H.render(); } };
-  inp.click(); };
 H.ACT.eggOpen = async el => { const f = ((st()[el.dataset.i] || {}).files || [])[+el.dataset.k]; if (!f) return;
   const w = window.open('', '_blank'); const r = await sb.storage.from('docs').createSignedUrl(f.path, 600, {download: f.name});
   if (r.error) { if (w) w.close(); return H.toast('열지 못했어요 · ' + r.error.message); }

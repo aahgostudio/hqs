@@ -27,8 +27,17 @@ H.clBox = () => { if (!C.rows) return ''; const own = H.S.owner;
 const d2 = n => H.ymd(H.addDays(H.today(), n)), fri = () => { const t = H.today(), k = (5 - t.getDay() + 7) % 7; return H.ymd(H.addDays(t, k)); };
 // 1215 파일 첨부 (잠긴 보관함 docs · 관리자로 로그인한 사람만 열림)
 const FI = n => /\.(xlsx?|csv)$/i.test(n) ? '📊' : /\.(pptx?|key)$/i.test(n) ? '📑' : /\.(jpe?g|png|heic|webp|gif)$/i.test(n) ? '🖼️' : /\.hwpx?$/i.test(n) ? '📝' : '📄';
-const fField = (lab) => `<div class="field"><label>${lab} <small>(엑셀·PPT·PDF·사진 · 여러 개 · 50MB까지)</small></label><label class="fpk"><input type="file" name="files" multiple hidden data-c="fpk"><b>📎 파일 고르기</b><span>고른 파일 없음</span></label></div>`;
-H.CHANGE.fpk = el => { const n = [...(el.files || [])].map(f => f.name); el.parentNode.querySelector('span').textContent = n.length ? n.join(' · ') : '고른 파일 없음'; };
+const fField = (lab) => `<div class="field"><label>${lab} <small>(엑셀·PPT·PDF·사진 · 여러 개 · 50MB까지)</small></label><label class="fpk"><input type="file" name="files" multiple hidden data-c="fpk"><b>📎 파일 고르기</b><span>고른 파일 없음 · PC는 여기로 끌어다 놓아도 돼요</span></label></div>`;
+H.CHANGE.fpk = el => { const n = [...(el.files || [])].map(f => f.name); el.parentNode.querySelector('span').textContent = n.length ? n.join(' · ') : '고른 파일 없음 · PC는 여기로 끌어다 놓아도 돼요'; };
+// 1215: PC에서 파일을 끌어다 놓으면 바로 붙음 (창 어디에 놓아도 · 에그 단계는 그 줄에 놓으면 그 단계로 올라감)
+const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+document.addEventListener('dragover', e => { if (!hasFiles(e)) return; const k = document.querySelector('#sheet .fpk'), g = e.target.closest && e.target.closest('.egs');
+  if (k || (g && H.eggDrop)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); (k || g).classList.add('drag'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.querySelectorAll('.drag').forEach(x => x.classList.remove('drag')); });
+document.addEventListener('drop', e => { if (!hasFiles(e)) return; document.querySelectorAll('.drag').forEach(x => x.classList.remove('drag'));
+  const k = document.querySelector('#sheet .fpk'), g = e.target.closest && e.target.closest('.egs');
+  if (k) { e.preventDefault(); const inp = k.querySelector('input[type=file]'), dt = new DataTransfer(); [...(inp.files || []), ...e.dataTransfer.files].forEach(f => dt.items.add(f)); inp.files = dt.files; H.CHANGE.fpk(inp); return; }
+  if (g && H.eggDrop) { e.preventDefault(); H.eggDrop(g, [...e.dataTransfer.files]); } });
 H.docUp = async (list, dir) => { const out = [], fs = (list || []).filter(f => f && f.size);
   for (let k = 0; k < fs.length; k++) { const f = fs[k]; if (f.size > 52428800) { H.toast(`${f.name} · 50MB 넘어서 뺐어요`); continue; }
     H.toast(`파일 올리는 중… ${k + 1}/${fs.length}`);
