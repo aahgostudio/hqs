@@ -1250,3 +1250,10 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .tmbx>b{display:block;font-size:14px;color:#1E3A8A;margin-bottom:2px}
 .tmbx .g{margin:6px 0 1px;font-size:12.5px;font-weight:800}.tmbx ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
 .tmbx .ok{color:#047857}.tmbx .ch{color:#B45309}.tmbx .no{color:#B91C1C}.tmbx .inf{color:#475569}
+
+/* 1215 에그 단계별 자료 파일 */
+.efs{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.ef{display:inline-flex;align-items:center;border:1px solid #E5D3B0;background:#FFFBF2;border-radius:8px;max-width:100%}
+.efo{border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:#3F2F12;padding:4px 4px 4px 9px;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.efo small{font-weight:500;color:#8A7550;margin-left:3px}.efx{border:0;background:none;color:#B91C1C;font-weight:800;font-size:14px;padding:2px 8px;cursor:pointer}
+.eup{border:1.5px dashed #C9A86A;background:#fff;color:#7A5A1E;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer}
