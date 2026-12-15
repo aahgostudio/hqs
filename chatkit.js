@@ -226,7 +226,8 @@
       const want = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','image/heic':'heic','image/heif':'heif'}[type] || 'jpg';
       name = name.replace(/\.[a-z0-9]{2,5}$/i, '') + '.' + want;
       const b = b0.type === type ? b0 : new Blob([b0], {type}); const f = new File([b], name, {type});
-      if (navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f]}); } catch(_){} return; }   // 아이폰: 공유창 → '이미지 저장'
+      const MOB = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));   // 1215: PC는 공유창 말고 바로 다운로드
+      if (MOB && navigator.canShare && navigator.canShare({files: [f]})) { try { await navigator.share({files: [f]}); } catch(_){} return; }   // 아이폰: 공유창 → '이미지 저장'
       const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch(_) { window.open(dl || src, '_blank'); }
   }

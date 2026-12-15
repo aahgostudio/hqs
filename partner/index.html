@@ -115,7 +115,7 @@ const hm = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()
 async function savePhotos(id, btn){ const a = (KIT||[]).find(x => x.id === id); if (!a) return; btn.disabled = true; const t0 = btn.textContent; btn.textContent = '사진 준비 중…';
   try {
     const files = await Promise.all(a.photos.map(async (p, i) => { const b = await (await fetch(PURL(p.path, p.bucket))).blob(); return new File([b], `리츠_${i+1}_${STG[p.stage]||'사진'}.jpg`, {type: 'image/jpeg'}); }));
-    if (navigator.canShare && navigator.canShare({files})) { await navigator.share({files}); }
+    if ((/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform))) && navigator.canShare && navigator.canShare({files})) { await navigator.share({files}); }   // 1215: PC는 바로 다운로드
     else { files.forEach(f => { const u = URL.createObjectURL(f), l = document.createElement('a'); l.href = u; l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }); toast('사진을 저장했어요'); }
   } catch (e) { if (e && e.name !== 'AbortError') toast('저장하지 못했어요 · 사진을 길게 눌러 저장해 주세요'); }
   btn.disabled = false; btn.textContent = t0; }
