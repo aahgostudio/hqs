@@ -13,14 +13,25 @@ const L = H.S.lb = H.S.lb || {};
 const needSql = e => /label_week|imjang|sales_db/.test(String(e && (e.message || e))) ? '레이블 SQL(update_label.sql)을 먼저 넣어주세요' : '저장 실패 · ' + ((e && e.message) || e);
 
 /* ---------- 데이터 ---------- */
+// 1215: 영업 DB가 1000개를 넘으면 새로 올린 곳(다음 연락일 없음)이 잘려 안 보이던 문제 → 1000개씩 끝까지 받기
+const sdAll = async () => { let all = [];
+  for (let p = 0; p < 10; p++) { const r = await sb.from('sales_db').select('*').order('next_at', {nullsFirst:false}).order('id', {ascending:false}).range(p * 1000, p * 1000 + 999);
+    if (r.error) return r; all = all.concat(r.data || []); if ((r.data || []).length < 1000) break; }
+  return {data: all, error: null}; };
 H.lbLoad = async () => {
   const [w0, w1] = wk();
   const [wr, im, sd] = await Promise.all([
     sb.from('label_week').select('*').eq('week', w0).maybeSingle(),
     sb.from('imjang').select('*').order('status').order('due', {nullsFirst:false}).limit(200),
-    sb.from('sales_db').select('*').order('next_at', {nullsFirst:false}).limit(1000)]);
+    sdAll()]);
   L.err = wr.error || im.error || sd.error || null;
   L.week = wr.data || {week:w0, sales_goal:15}; L.im = im.data || []; L.sd = (sd.data || []).filter(r => !r.archived_at); H.S.lbSalesN = L.sd.length;
+  // 1215: 이번 주 영업 수 = 이번 주에 연락했거나(last_at) 새로 등록한(created_at) 곳 — 서버에서 바로 셈 (1000개 넘어도 정확)
+  { const nx = H.ymd(new Date(new Date(w1 + 'T00:00:00').getTime() + 864e5));
+    const c = await sb.from('sales_db').select('id', {count: 'exact', head: true}).is('archived_at', null)
+      .or(`and(last_at.gte.${w0},last_at.lte.${w1}),and(created_at.gte.${w0}T00:00:00+09:00,created_at.lt.${nx}T00:00:00+09:00)`);
+    L.sN = c.error ? null : c.count;
+    const t = await sb.from('sales_db').select('id', {count: 'exact', head: true}).is('archived_at', null); if (!t.error && t.count != null) H.S.lbSalesN = t.count; }
   // 현장: 이번 주 실장님 배정 현장 (이름으로 찾기)
   const me = (H.S.staff||[]).find(s => s.name === LB.person);
   L.jobs = [];
@@ -30,7 +41,7 @@ H.lbLoad = async () => {
 };
 const weekBox = () => { const [w0, w1] = wk(), W = L.week, today = H.ymd(H.today());
   const jd = L.jobs.filter(j => j.status === 'done' || j.job_date < today).length, jn = L.jobs.length;
-  const sN = L.sd.filter(r => r.last_at && r.last_at >= w0 && r.last_at <= w1).length, sg = +W.sales_goal || 15;
+  const sN = L.sN != null ? L.sN : L.sd.filter(r => (r.last_at && r.last_at >= w0 && r.last_at <= w1) || (r.created_at && H.ymd(new Date(r.created_at)) >= w0 && H.ymd(new Date(r.created_at)) <= w1)).length, sg = +W.sales_goal || 15;
   const imW = L.im.filter(r => !r.due || (r.due >= w0 && r.due <= w1) || r.status === 'open'), iD = imW.filter(r => r.status !== 'open').length;
   const row = (e, t, sub, a, b, warn) => `<div class="lbi"><span class="e">${e}</span><div><b>${t}</b><small>${sub}</small>${b != null ? `<div class="bar"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%"></i></div>` : ''}</div><em${warn ? ' class="w"' : ''}>${b != null ? `${a}/${b}` : a}</em></div>`;
   return `<section class="box lbw"><div class="bh"><h3>📅 이번 주 업무</h3><span class="note">${md(w0)} ~ ${md(w1)}${H.S.owner ? ` · <button class="btn sm ghost" data-a="lbWeekEdit">이번 주 정하기</button>` : ''}</span></div>
