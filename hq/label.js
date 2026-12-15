@@ -369,7 +369,7 @@ H.view('lbphoto', {label:'홍보 사진', async load(){ const T = H.today(); awa
 H.lbImBox = imBox; H.lbImOpen = () => (L.im || []).filter(r => r.status === 'open').length; H.lbImMm = () => new Set((L.im || []).filter(r => r.status === 'open' && r.mm_id).map(r => String(r.mm_id)));   // 1205u 부동산 탭에서 씀
 H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad('김하진') : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ const rq2 = `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>`;   // 1205zj 대표님: 협업 요청 바로 밑에 실장 요청 · 결재
     return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + rq2 + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
-H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); }, render(){ return head() + sqlNote() + imBox(false); }});
+H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); if (H.leadLoad) await H.leadLoad().catch(() => {}); }, render(){ return head() + sqlNote() + (H.leadMine ? H.leadMine('하진') : '') + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
 H.view('lecture', {label:'강의 준비', async load(){ await H.lbLoad(); }, render(){ return lecBox(0); }});
 H.view('lbdone', {label:'다녀온 현장', async load(){ await H.lbDoneLoad(); }, render(){ return head() + doneBox(); }});

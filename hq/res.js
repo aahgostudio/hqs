@@ -28,9 +28,9 @@ const noPh = r => !ph(r.photo).ids.length && !ph(r.photo).folder;
 const md = s => { const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[2]}/${+m[3]}` : ''; };
 
 function table(rows){ if (!rows.length) return '<p class="empty">매물이 없어요</p>';
-  return `<div class="tbl"><table class="rest"><tr><th>매물</th><th>상태</th><th>금액</th><th>면적·층</th><th>사진</th><th>확인</th></tr>${rows.map(r => { const p = ph(r.photo);
+  return `<div class="tbl"><table class="rest"><tr><th>매물</th><th>상태</th><th>금액</th><th>면적·층</th><th>사진</th><th>확보</th><th>확인</th></tr>${rows.map(r => { const p = ph(r.photo);
     return `<tr data-a="resOne" data-id="${esc(r.id)}" style="cursor:pointer"><td><b>${esc(r.id)}</b><br><small>${esc(name(r))}</small></td><td><span class="rst ${r.status === '진행' ? 'go' : 'hold'}">${esc(r.status || '-')}</span></td>
-      <td>${esc(won(r))}</td><td>${r.area ? esc(r.area) + '㎡' : ''}${r.floor ? ' · ' + esc(r.floor) + '층' : ''}</td><td>${p.ids.length ? '✅ ' + p.ids.length : p.folder ? '🟡' : '❌'}</td><td><small>${md(r.checked)}</small></td></tr>`; }).join('')}</table></div>`; }
+      <td>${esc(won(r))}</td><td>${r.area ? esc(r.area) + '㎡' : ''}${r.floor ? ' · ' + esc(r.floor) + '층' : ''}</td><td>${p.ids.length ? '✅ ' + p.ids.length : p.folder ? '🟡' : '❌'}</td><td>${H.leadTag ? H.leadTag(r.id) : ''}</td><td><small>${md(r.checked)}</small></td></tr>`; }).join('')}</table></div>`; }
 function mmBox(full){ const rows = R.rows || [], S = R.seg;
   const segs = [['진행', rows.filter(r => r.status === '진행')], ['보류', rows.filter(r => r.status === '보류')], ['사진 없음', rows.filter(r => ['진행','보류'].includes(r.status) && noPh(r))], ['전체', rows]];
   const cur = (segs.find(x => x[0] === S) || segs[0])[1];
@@ -67,5 +67,5 @@ H.view('resim', {label:'🏠 임장', async load(){ if (H.lbLoad) await H.lbLoad
 
 H.view('reshome', {label:'홈', async load(){ await Promise.all([H.resLoad(), H.lbLoad ? H.lbLoad() : null]); },
   render(){ return kpis() + (H.S.owner ? reqBox() : '') + `<div class="resg">${H.lbImBox ? H.lbImBox(true) : ''}${mmBox(false)}</div>`; }});
-H.view('resmm', {label:'📒 매물노트', async load(){ await H.resLoad(); }, render(){ return mmBox(true); }});
+H.view('resmm', {label:'📒 매물노트', async load(){ await Promise.all([H.resLoad(), H.leadLoad ? H.leadLoad().catch(() => {}) : null]); }, render(){ return (H.leadReview ? H.leadReview() : '') + mmBox(true); }});
 })(window.HQ);

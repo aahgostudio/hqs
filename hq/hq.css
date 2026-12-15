@@ -1264,3 +1264,11 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .fpk{display:flex;align-items:center;gap:10px;border:1.5px dashed #B9C6E4;background:#F7F9FF;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:400}
 .fpk b{flex:none;background:var(--navy);color:#fff;border-radius:8px;padding:6px 12px;font-size:13px}.fpk span{font-size:12.5px;color:#475569;overflow-wrap:anywhere}
 .fpk.drag,.egs.drag{outline:2.5px dashed #2A4FBF;outline-offset:3px;background:#EEF2FF}
+
+/* 1215 확보 매물 */
+.ldr{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:8px}
+.ldr.new{border:2px solid #4C2A85;background:#FAF5FF}.ldr .t{flex:1;min-width:0}.ldr .t b{font-size:13.5px}.ldr .t small{display:block;color:var(--ink2);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.ldph{width:54px;height:54px;border-radius:9px;background:linear-gradient(135deg,#CBD5E1,#94A3B8) center/cover;flex:none;position:relative}.ldph b{position:absolute;right:4px;bottom:2px;color:#fff;font-size:11px;text-shadow:0 1px 2px #0008}
+.ldst{font-size:11px;font-weight:800;border-radius:7px;padding:2px 8px;white-space:nowrap}.ldst.w{background:#FEF3C7;color:#92400E}.ldst.ok{background:#DCFCE7;color:#166534}.ldst.h{background:#F1F5F9;color:#64748B}
+.ldby{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap}.ldby.hj{background:#CCFBF1;color:#0F766E}.ldby.wk{background:#EDE9FE;color:#6D28D9}.ldby.ld{background:#E0E7FF;color:#1E3A8A}
+.ldacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.ldgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}.ldgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
