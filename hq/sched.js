@@ -76,7 +76,7 @@ function shortName(x){ let t = String(x.title||'').replace(/^[🔁📢🏢]\s*/u
   return t.split(' ').slice(0,2).join(' ') || x.title; }
 function dayItems(s){
   const S = H.S, f = st().f, out = [];
-  if (f.clean) (S.jobs||[]).filter(j=>j.job_date===s).forEach(j=>{ const m = jobMeta(j); out.push({t:j.start_time||'', cls:m.cls, k:'j'+j.id, crew:(j.assignments||[]).filter(a=>a.status==='approved').map(a=>H.P(a.staff_id).name).concat(j.boss_on?['대표']:[]), title:(j.series_id?'🔁 ':'')+j.title, sub:[j.start_time?j.start_time.slice(0,5):'', m.st].filter(Boolean).join(' · '), badge:m.badge, card:()=>jobCard(j)}); });
+  if (f.clean) (S.jobs||[]).filter(j=>j.job_date===s).forEach(j=>{ const m = jobMeta(j); out.push({t:j.start_time||'', cls:m.cls + (j.created_by ? ' byhj' : ''), k:'j'+j.id, crew:(j.assignments||[]).filter(a=>a.status==='approved').map(a=>H.P(a.staff_id).name).concat(j.boss_on?['대표']:[]), title:(j.series_id?'🔁 ':'')+j.title, sub:[j.start_time?j.start_time.slice(0,5):'', m.st].filter(Boolean).join(' · '), badge:(j.created_by ? `<em class="hjb">${esc(String(j.created_by).slice(-2))} 등록${!j.owner_ok_at && H.S.owner ? ' · 확인 전' : ''}</em>` : '') + m.badge, card:()=>jobCard(j)}); });
   (S.events||[]).filter(e=>e.ev_date===s).forEach(e=>{
     if (e.staff_id && f.res && e.show_boss) out.push({t:e.ev_time||'', cls:'res', k:'e'+e.id, title:`${H.P(e.staff_id).name} · ${e.kind}${e.maemul_id?' '+e.maemul_id:''}`, sub:[e.ev_time?e.ev_time.slice(0,5):'시간 무관', e.title].filter(Boolean).join(' · '), card:()=>evCard(e)});
     if (!e.staff_id && f.me) out.push({t:e.ev_time||'', cls:'myev', k:'e'+e.id, title:e.title, sub:e.ev_time?e.ev_time.slice(0,5):'시간 무관', card:()=>evCard(e)});
@@ -252,7 +252,9 @@ function jobCard(j){
   const py = ((j.title||'').match(/(\d+(?:\.\d+)?)\s*평/)||[])[1];
   const spec = [py && !(j.public_note||'').includes(py+'평') ? py+'평' : '', j.public_note||''].filter(Boolean).join(' · ');
   const showPromo = j.job_date <= ymd(H.today()) && j.status !== 'cancelled' && j.status !== 'quote';
-  return `<div class="card" style="--tc:${tc}">
+  const byBar = !j.created_by ? '' : j.owner_ok_at ? `<div class="hjok">✓ 대표님 확인 ${md(H.ymd(new Date(j.owner_ok_at)))} · ${esc(j.created_by)} 등록</div>`
+    : `<div class="hjwait">🟡 ${esc(j.created_by)} 등록 · 대표님 확인 전${H.S.owner ? ' · 금액·주소 한 번 봐 주세요' : ''}${H.S.owner ? `<button class="btn sm" data-a="jobOk" data-j="${j.id}">✓ 확인</button>` : ''}</div>`;
+  return `<div class="card${j.created_by ? ' byhj' : ''}" style="--tc:${j.created_by ? '#0F766E' : tc}">${byBar}
     <div class="t"><span style="font-variant-numeric:tabular-nums">${j.start_time?j.start_time.slice(0,5):'시간 무관'}</span>${j.series_id?'<span title="정기 반복">🔁 </span>':''}${esc(j.title)} ${(j.target_staff||[]).length ? `<span class="tag" style="background:#FEF3C7;color:#92400E">🔒 ${esc(j.target_staff.map(id => (H.P(id)||{}).name || '').filter(Boolean).join('·'))}에게만</span> ` : ''}${(j.teams||[]).map(c=>`<span class="tag" style="background:${H.T(c).color}" title="${c}">${esc(H.T(c).name)}</span>`).join('')}${j.contract_mode?`<span class="tag" style="background:var(--prt)">도급 ${j.contract_mode}</span>`:''}${pill}</div>
     ${spec?`<div class="m" style="color:var(--ink);font-weight:600">${esc(spec)}</div>`:''}<div class="m"><span>${j.headcount}명</span>${j.kind?`<span>${esc(j.kind)}</span>`:''}${j.order_channel?`<span>오더: ${esc(j.order_channel)}</span>`:''}${j.address?`<span>🔒 ${esc(j.address)}</span>`:''}${money}</div>
     ${j.cust_name||j.cust_phone?`<div class="m crow"><span>👤 고객 ${esc(j.cust_name||'')}</span>${j.cust_phone?(()=>{ const n = j.cust_phone.replace(/[^0-9]/g,''), f = n.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'); return `<span class="cph">${esc(f)}</span><a class="cbtn" href="tel:${n}" aria-label="전화">📞</a><a class="cbtn" href="sms:${n}" aria-label="문자">💬</a>`; })():''}</div>`:''}
@@ -556,6 +558,7 @@ H.FORM.job = async v => {
   if (!H.S.needV19) { row.cust_name = H.nn((v.get('cust_name')||'').trim()); row.cust_phone = H.nn((v.get('cust_phone')||'').trim()); }
   if (!H.S.needV4) row.boss_on = v.get('boss_on') === 'on';
   const id = v.get('id'); const old = id ? J(id) : null;
+  if (!id && !H.S.owner && H.S.name && !H.S.noJobBy) row.created_by = H.S.name;   // 1215 누가 올렸는지
   if (['open','full'].includes(row.status) && H.autoLive() && !(old && old.live_code)) { row.live_code = H.rnd(8); row.live_close_days = +((H.setting('live')||{}).close_days) || 7; }
   const f = document.querySelector('#sheet form');
   const rx = !id && f ? repRead(f) : null;
@@ -566,6 +569,7 @@ H.FORM.job = async v => {
       if (x.live_code) x.live_code = H.rnd(8); return x; });
     let ins = await sb.from('jobs').insert(rows).select();
     if (ins.error && /terms/.test(ins.error.message||'')) { rows.forEach(x => delete x.terms); ins = await sb.from('jobs').insert(rows).select(); }
+    if (ins.error && /created_by/.test(ins.error.message||'')) { H.S.noJobBy = true; rows.forEach(x => delete x.created_by); ins = await sb.from('jobs').insert(rows).select(); }
     if (ins.error) { if (/series/.test(ins.error.message||'')) return H.toast('HQ 업데이트(v3)를 먼저 실행해 주세요 · 홈 맨 위'); throw ins.error; }
     H.close(); H.copy(`[${H.C.BRAND}] 정기 일정이 올라왔어요\n${row.title} · ${repRuleTxt(rule)} ${row.start_time?row.start_time.slice(0,5):''}\n${md(ds[0])}부터 ${ds.length}회 · 일정판에서 신청해주세요`, `${ds.length}건 올렸어요 · 카톡 알림 문구 복사됨`);
     return H.refresh();
@@ -585,10 +589,18 @@ H.FORM.job = async v => {
   }
   let r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single();
   if (r.error && 'terms' in row && /terms/.test(r.error.message||'')) { delete row.terms; H.toast('약속 내용 칸은 서버 업데이트(SQL) 후 저장돼요'); r = id ? await sb.from('jobs').update(row).eq('id', +id).select().single() : await sb.from('jobs').insert(row).select().single(); }
+  if (r.error && 'created_by' in row && /created_by/.test(r.error.message||'')) { H.S.noJobBy = true; delete row.created_by; r = await sb.from('jobs').insert(row).select().single(); }
   if (r.error) throw r.error; H.close();
   if (!id && row.status !== 'quote') H.copy(jobMsg(r.data), '올렸어요 · 카톡 알림 문구가 복사됐어요'); else { H.toast(H._shiftMsg || '저장했어요'); H._shiftMsg = null; }
   H.refresh();
 };
+H.ACT.jobOk = async el => { const {error} = await sb.from('jobs').update({owner_ok_at: new Date().toISOString()}).eq('id', +el.dataset.j); if (error) return H.toast('확인 저장 실패 · ' + error.message); JB.t = 0; H.toast('확인했어요'); H.refresh(); };
+const JB = {t: 0, rows: null, busy: false};
+H.jobByAlert = () => { if (!H.S.owner || H.S.noJobBy) return ''; const t = ymd(H.today());
+  if (!JB.busy && Date.now() - JB.t > 60e3) { JB.busy = true; sb.from('jobs').select('id,title,job_date,status,created_by,owner_ok_at').not('created_by', 'is', null).is('owner_ok_at', null).gte('job_date', t).neq('status', 'cancelled').order('job_date').limit(50)
+    .then(r => { JB.busy = false; JB.t = Date.now(); if (r.error) { if (/created_by|owner_ok/.test(r.error.message || '')) H.S.noJobBy = true; return; } const n = JSON.stringify(r.data || []); if (n !== JSON.stringify(JB.rows)) { JB.rows = r.data || []; H.render(); } }); }
+  const L = JB.rows || (H.S.jobs || []).filter(j => j.created_by && !j.owner_ok_at && j.status !== 'cancelled' && j.job_date >= t);
+  return L.length ? `<a class="hjalert" href="#sched">🟢 하진 등록 · 확인 전 <b>${L.length}건</b> — ${L.slice(0, 2).map(j => esc(md(j.job_date) + ' ' + j.title)).join(', ')}${L.length > 2 ? ' 외' : ''} <span>일정에서 보기 →</span></a>` : ''; };
 H.ACT.quoteConfirm = async el => { const j = J(el.dataset.j);
   const up = {status:'open'}; if (H.autoLive() && !j.live_code) { up.live_code = H.rnd(8); up.live_close_days = +((H.setting('live')||{}).close_days) || 7; }
   await H.q(sb.from('jobs').update(up).eq('id', j.id)); H.copy(jobMsg(Object.assign({}, j, up)), '확정 · 모집 시작 · 카톡 알림 문구 복사됐어요'); H.refresh(); };
