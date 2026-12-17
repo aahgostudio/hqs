@@ -232,6 +232,7 @@
     w.dataset.room = String(room.room.id); w.dataset.ed = edKey;
     const box = w.querySelector('.epc-msgs');
     box.scrollTop = keepScroll && !atBottom ? prevTop : box.scrollHeight;
+    box.onscroll = () => { if (box.scrollTop < 80) loadOlder(); };   // 1217: 위로 올리면 이전 대화 더 불러오기
     const t = w.querySelector('#epc-t');
     if (keepIn) { bindBox(box); return; }
     // 입력줄: 카카오워크식 · @멘션 · 이모지 (PC는 Enter 전송, 폰은 [↑])
@@ -322,6 +323,18 @@
       room = d; msgs = d.msgs; unreadMap = d.unread || {}; mark = K().firstUnread(msgs, was); drawRoom(); K().jump(shell().querySelector('.epc-msgs')); poll(); loadHome(); custSeen();  loadPin(id); }
     catch(_) { if (cc) { poll(); return; } view = 'list'; await loadHome(); drawList(); }
   }
+  // 1217: 방은 최근 60개만 먼저 받아요 → 사진을 여러 장 올리면 예전 글이 밀려서 안 보이던 문제. 위로 올리면 60개씩 더 받아 붙임
+  const OLDER = {busy: false, end: {}};
+  async function loadOlder(){ if (!room || opt.demo || OLDER.busy) return; const rid = room.room.id; if (OLDER.end[rid]) return;
+    const real = msgs.filter(m => !m.tmp); if (real.length < 60) { OLDER.end[rid] = true; return; }
+    OLDER.busy = true;
+    try { const d = await rpc('chat_load', {p_token: opt.token, p_room: rid, p_after: 0, p_before: real[0].id});
+      if (!room || room.room.id !== rid) return; const have = new Set(real.map(m => m.id)), add = (d.msgs || []).filter(m => !have.has(m.id)).sort((a, b) => a.id - b.id);
+      if (add.length < 60) OLDER.end[rid] = true; if (!add.length) return;
+      const b0 = shell().querySelector('.epc-msgs'), h0 = b0 ? b0.scrollHeight : 0, t0 = b0 ? b0.scrollTop : 0;
+      msgs = add.concat(msgs); if (CACHE[rid]) CACHE[rid] = {room, msgs: msgs.filter(m => !m.tmp), unread: unreadMap};
+      drawRoom(true); const b1 = shell().querySelector('.epc-msgs'); if (b1) b1.scrollTop = b1.scrollHeight - h0 + t0;
+    } catch(_){} finally { OLDER.busy = false; } }
   async function refreshRoom(){
     if (view !== 'room' || !room || opt.demo || document.hidden) return;
     try { const rid0 = room.room.id, real = msgs.filter(m => !m.tmp), lastId = real.length ? real[real.length-1].id : 0;
