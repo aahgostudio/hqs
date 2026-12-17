@@ -224,14 +224,20 @@ function chatBar(){
     if (error) return toast(/too_many/.test(error.message) ? '잠시 후 다시 보내주세요' : /closed/.test(error.message) ? '이 방은 닫혔어요 · 전화로 연락 주세요' : '전송이 안 됐어요 · 다시 눌러주세요');
     t.value = ''; t.style.height = 'auto'; await chatLoad(); drawFeed(true); });
 }
+// 1217: 고객님 방을 열면 맨 아래(새 글)부터 — 사진이 늦게 뜨며 길이가 늘어도 4초간 따라 내려감 (손가락으로 올리면 멈춤)
+function toLatest(){ let stop = false; const end = () => window.scrollTo(0, document.body.scrollHeight);
+  const quit = () => { stop = true; }; ['touchstart', 'wheel', 'keydown'].forEach(e => window.addEventListener(e, quit, {once: true, passive: true}));
+  end(); requestAnimationFrame(end);
+  document.querySelectorAll('#feed img, #feed video').forEach(m => m.addEventListener(m.tagName === 'IMG' ? 'load' : 'loadedmetadata', () => { if (!stop) end(); }, {once: true}));
+  const t0 = Date.now(), iv = setInterval(() => { if (stop || Date.now() - t0 > 4000) return clearInterval(iv); end(); }, 300); }
 async function chatTick(){ if (document.visibilityState !== 'visible' || !CH.ok) return; try { const n = await chatLoad(); if (n) { drawFeed(); toast('새 메시지가 왔어요'); } } catch(_){} }
 
 (async () => {
   if (!CODE) { $('#app').innerHTML = '<main><div class="empty">링크를 다시 확인해 주세요.</div></main>'; return; }
-  try { await load(); try { await chatLoad(); } catch(_){} render(); intro(false); }
+  try { await load(); try { await chatLoad(); } catch(_){} render(); intro(false); if (D.state === 'live') toLatest(); }
   catch(_) { $('#app').innerHTML = '<header class="hd"><img src="img/mark.png" alt=""><b>리츠종합클린</b></header><main><div class="empty">링크를 찾지 못했어요.<br>받으신 링크를 다시 확인해 주세요.</div></main>'; return; }
   setInterval(async () => { if (document.visibilityState !== 'visible' || !D || D.state !== 'live' || $('#pop')) return;
-    const n = (D.photos||[]).length; try { await load(); if ((D.photos||[]).length !== n || D.state !== 'live') { render(); if ((D.photos||[]).length > n) toast('새 사진이 올라왔어요'); } } catch(_){} }, 30000);
+    const n = (D.photos||[]).length; try { await load(); if ((D.photos||[]).length !== n || D.state !== 'live') { const atEnd = window.innerHeight + window.scrollY >= document.body.scrollHeight - 160; render(); if (atEnd) toLatest(); if ((D.photos||[]).length > n) toast('새 사진이 올라왔어요'); } } catch(_){} }, 30000);
   if (D.state !== 'closed') setInterval(chatTick, 5000);
   // 👀 고객님이 보고 있다고 현장팀에 알림 (열어둔 동안 30초마다)
   const ping = () => { if (document.visibilityState === 'visible') sb.rpc('live_ping', {p_code: CODE}).then(() => {}, () => {}); };
