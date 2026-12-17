@@ -4,7 +4,7 @@
 const won = s => { if (!s) return null; s = String(s).replace(/,/g,'');
   let m = s.match(/(\d+(?:\.\d+)?)\s*만\s*(\d+)?\s*천?/); if (m) return Math.round(parseFloat(m[1])*10000 + (m[2] ? +m[2]*1000 : 0));
   m = s.match(/(\d{4,})\s*원?/); return m ? +m[1] : null; };
-const after = (t, keys) => { for (const k of keys) { const m = t.match(new RegExp(k + '\\s*[:：]\\s*([^\\n]*)')); if (m && m[1].trim()) return m[1].trim(); } return ''; };
+const after = (t, keys) => { for (const k of keys) { const m = t.match(new RegExp(k + '\\s*(?:[:：]\\s*|(?=\\d))([^\\n]*)')); if (m && m[1].trim()) return m[1].trim(); } return ''; };
 // 1213f: 계약서 속 약속 내용 → [무상]/[확인]/[미선택]/[안내] 한 줄씩 (현장 카드·직원 앱에 보임)
 H.parseTerms = (raw) => {
   const SEC = [[/무상\s*A\s*\/?\s*S/, '안내', '무상 A/S: '], [/무상\s*서비스/, '무상'], [/유상\s*서비스|미선택|옵션/, '미선택'], [/확인\s*사항|추가\s*품목/, '확인'], [/안내\s*사항|유의\s*사항/, '안내']];
@@ -52,12 +52,12 @@ H.parseQuote = (t) => {
   const items = L.filter(l => /^\s*\d\s+\S.*\d회/.test(l)).map(l => l.replace(/^\s*\d\s+[、,.]?\s*/, '').replace(/\s*\d+회.*$/, '').trim());
   if (items.length) o.public_note = items.join(' / ');
   // 금액
-  const amt = k => { const x = t.match(new RegExp(k + '[^\\n\\d]*([\\d,]{5,})\\s*원')); return x ? won(x[1]) : null; };
+  const amt = k => { const x = t.match(new RegExp(k + '[^\\n\\d]*([\\d,.]{5,})\\s*[원윈월]')); return x ? won(x[1].replace(/\\./g, ',')) : null; };
   const sup = amt('공급\\s*가액'), vat = amt('부가세\\s*\\(?10%\\)?'), sum = amt('견적\\s*합계'), bal = amt('잔\\s*금');
   o.total_amount = sum || (sup != null ? sup + (vat || 0) : null);
   m = t.match(/예약금\s*([\d,.]+\s*만\s*원?|[\d,]{5,}\s*원)/); o.deposit_amount = m ? won(m[1]) : null;
+  if (o.total_amount == null && bal != null) o.total_amount = bal + (o.deposit_amount || 0);   // 1217: 합계를 못 읽으면 잔금+예약금
   if (o.total_amount != null) o.balance_amount = o.total_amount - (o.deposit_amount || 0);
-  else if (bal != null) o.balance_amount = bal;
   if (vat) memo.push('부가세 포함'); if (/세금계산서/.test(t)) memo.push('세금계산서 발행');
   const no = (t.match(/견적번호\s*([\d\-]+)/) || [])[1]; if (no) memo.push('견적 ' + no);
   // 고객
@@ -95,7 +95,7 @@ H.parseOrder = (raw) => {
   if (/주차비/.test(t)) pub.push('주차비 별도');
   if (pub.length) o.public_note = pub.join(' · ');
   // 금액
-  const tot = after(t, ['계약 ?금액','총 ?금액','금액']); o.total_amount = won(tot);
+  const tot = after(t, ['계\\s*약\\s*금\\s*액','총\\s*금\\s*액','합\\s*계','금\\s*액']); o.total_amount = won(tot);
   m = t.match(/예약금\s*[:：]?\s*([\d,.]+\s*만?\s*원?)/); o.deposit_amount = m ? won(m[1]) : null;
   if (o.total_amount != null) o.balance_amount = o.total_amount - (o.deposit_amount || 0);
   if (/현금가/.test(tot)) memo.push('현금가');
@@ -124,10 +124,19 @@ let tessP = null;
 const tess = () => tessP || (tessP = new Promise((ok, no) => { if (window.Tesseract) return ok(window.Tesseract);
   const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   s.onload = () => ok(window.Tesseract); s.onerror = () => { tessP = null; no(new Error('글 읽기 도구를 못 불러왔어요')); }; document.head.appendChild(s); }));
+// 1217: 휴대폰 세로 캡처가 줄어들어 숫자를 못 읽던 문제 → 가로 1600px로 키우고, 주황·파랑 글자(금액)도 진하게 (밝은 바탕은 RGB 중 가장 어두운 값, 어두운 바탕은 뒤집기)
 const prep = file => new Promise((ok, no) => { const u = URL.createObjectURL(file), im = new Image();
-  im.onload = () => { const sc = Math.min(1, 1800 / Math.max(im.width, im.height)) * (im.width < 900 ? 1.6 : 1);
+  im.onload = () => { let sc = Math.max(1, 1600 / im.width); if (im.height * sc > 7000) sc = 7000 / im.height;
     const c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
-    const x = c.getContext('2d'); x.filter = 'grayscale(1) contrast(1.4)'; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c); };
+    const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    try { const d = x.getImageData(0, 0, c.width, c.height), a = d.data; let L = 0, n = 0;
+      for (let k = 0; k < a.length; k += 4 * 97) { L += a[k] * .3 + a[k + 1] * .59 + a[k + 2] * .11; n++; }
+      const dark = L / n < 110, h = new Uint32Array(256), v = new Uint8Array(a.length / 4);
+      for (let k = 0, q = 0; k < a.length; k += 4, q++) { const m = dark ? 255 - Math.max(a[k], a[k + 1], a[k + 2]) : Math.min(a[k], a[k + 1], a[k + 2]); v[q] = m; h[m]++; }
+      let lo = 0, hi = 255, acc = 0; const N = v.length; for (let g = 0; g < 256; g++) { acc += h[g]; if (acc > N * .02) { lo = g; break; } } acc = 0; for (let g = 255; g >= 0; g--) { acc += h[g]; if (acc > N * .02) { hi = g; break; } }
+      const sp = Math.max(1, hi - lo); for (let k = 0, q = 0; k < a.length; k += 4, q++) { const y = Math.max(0, Math.min(255, (v[q] - lo) * 255 / sp)); a[k] = a[k + 1] = a[k + 2] = y; }
+      x.putImageData(d, 0, 0); } catch (_) {}
+    ok(c); };
   im.onerror = () => no(new Error('사진을 열지 못했어요')); im.src = u; });
 const clean = t => String(t || '')
   .replace(/[|¦]/g, '').replace(/[ \t]+/g, ' ')
