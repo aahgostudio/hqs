@@ -65,6 +65,8 @@ H.view('home', {label:'홈',
     const waiting = jobs.filter(j=>j.job_date>=today).flatMap(j=>(j.assignments||[]).filter(a=>a.status==='applied').map(a=>({a, j}))).sort((x,y)=>(x.j.job_date+(x.j.start_time||'')).localeCompare(y.j.job_date+(y.j.start_time||'')));
     const unseen = jobs.filter(j=>j.job_date>=today).reduce((n,j)=>n+appr(j).filter(a=>!a.seen_at||new Date(a.seen_at)<new Date(j.changed_at)).length,0);
     const notClosed = jobs.filter(j=>j.job_date<today && (j.status==='open'||j.status==='full'));
+    const balWait = jobs.filter(j => j.job_date <= today && !['cancelled','quote'].includes(j.status) && (j.work_done_at || j.done_at || j.status === 'done' || j.job_date < today) && !j.collected_at && (j.balance_amount != null ? +j.balance_amount : Math.max(0, (+j.total_amount||0) - (+j.deposit_amount||0))) > 0)   // 1218 잔금 수금 대기
+      .map(j => Object.assign({}, j, {_pay: 1, _who: '잔금 ' + (j.balance_amount != null ? +j.balance_amount : Math.max(0, (+j.total_amount||0) - (+j.deposit_amount||0))).toLocaleString()}));
     const quotes = S.jobs.filter(j=>j.status==='quote');
     const past14 = jobs.filter(j=>j.job_date<=today && j.job_date>=H.ymd(H.addDays(T,-14)));
     const noPhoto = past14.filter(j=>!(j.promo&&j.promo.photo>0) && !H.photosOf(j.id).length);
@@ -144,11 +146,12 @@ ${(() => { const w = S.depWait || deps.filter(j=>!j.deposit_paid); return w.leng
         <div class="k kc ${waiting.length?'wait':''}" data-a="hmList" data-k="wait"><span>신청 대기</span>${waiting.length?`<b>${waiting.length}</b><small>직원 신청 승인</small>`:`<b style="color:#16A34A">✓</b><small>승인할 신청 없음</small>`}</div>
         <div class="k kc ${quotes.length?'wait':''}" data-a="hmList" data-k="quote"><span>견적 중</span>${quotes.length?`<b>${quotes.length}</b><small>오더 접수함</small>`:`<b style="color:#16A34A">✓</b><small>밀린 견적 없음</small>`}</div>
         <div class="k kc ${notClosed.length?'wait':''}" data-a="hmList" data-k="close"><span>미마감</span>${notClosed.length?`<b>${notClosed.length}</b><small>지난 현장</small>`:`<b style="color:#16A34A">✓</b><small>지난 현장 다 마감</small>`}</div>
-        ${S.owner ? `<div class="k kc ${unpaidRows.length?'wait':''}" data-a="hmList" data-k="unpaid"><span>미정산</span>${unpaidRows.length?`<b>${unpaidRows.length}</b><small>직원 입금 완료 안 누름</small>`:`<b style="color:#16A34A">✓</b><small>다 보냈어요</small>`}</div>` : ''}
+        ${S.owner ? `<div class="k kc ${unpaidRows.length?'wait':''}" data-a="hmList" data-k="unpaid"><span>미정산</span>${unpaidRows.length?`<b>${unpaidRows.length}</b><small>직원 입금 완료 안 누름</small>`:`<b style="color:#16A34A">✓</b><small>다 보냈어요</small>`}</div>
+        <div class="k kc ${balWait.length?'wait':''}" data-a="hmList" data-k="bal"><span>잔금 수금 대기</span>${balWait.length?`<b>${balWait.length}</b><small>${balWait.reduce((a,j)=>a+(j.balance_amount!=null?+j.balance_amount:Math.max(0,(+j.total_amount||0)-(+j.deposit_amount||0))),0).toLocaleString()}원 받을 돈</small>`:`<b style="color:#16A34A">✓</b><small>다 받았어요</small>`}</div>` : ''}
       </div>${cleanMoney}
       ${short.length?`<div class="ptitle">사람이 더 필요한 현장</div>${short.slice(0,6).map(j=>`<div class="rw"><span>${md(j.job_date)} ${j.start_time?j.start_time.slice(0,5):''} ${esc(j.title)}</span><span class="pill p-warn">${appr(j).length}/${j.headcount}명</span></div>`).join('')}`:''}`;
 
-    H._hl = {today: ['오늘 현장', todayJ], week: ['이번 7일 현장', weekJ], short: ['인원 미달 · 7일 안', short], wait: ['신청 대기', waiting.map(x => Object.assign({}, x.j, {_who: H.P(x.a.staff_id).name}))], quote: ['견적 중', quotes], close: ['미마감 · 지난 현장 (금액 기입)', notClosed], unpaid: ['미정산 · 입금 완료 안 누른 곳', unpaidRows.map(x => Object.assign({}, x.j, {_who: x.s.name, _pay: 1}))]};
+    H._hl = {today: ['오늘 현장', todayJ], week: ['이번 7일 현장', weekJ], short: ['인원 미달 · 7일 안', short], wait: ['신청 대기', waiting.map(x => Object.assign({}, x.j, {_who: H.P(x.a.staff_id).name}))], quote: ['견적 중', quotes], close: ['미마감 · 지난 현장 (금액 기입)', notClosed], unpaid: ['미정산 · 입금 완료 안 누른 곳', unpaidRows.map(x => Object.assign({}, x.j, {_who: x.s.name, _pay: 1}))], bal: ['잔금 수금 대기 · 고객님께 아직 못 받음', balWait]};
     const todayList = [...todayJ.map(j=>({t:j.start_time, h:`<span class="tag" style="background:var(--clean)">클린</span> ${esc(j.title)} <span class="note">${appr(j).map(a=>esc(H.P(a.staff_id).name)).join('·')||'미배정'}</span>`})),
       ...(S.events||[]).filter(e=>e.ev_date===today && (!e.staff_id || e.show_boss)).map(e=>({t:e.ev_time, h:`<span class="tag" style="background:${e.staff_id?'var(--res)':'#6B7280'}">${e.staff_id?esc(H.P(e.staff_id).name):'내 일정'}</span> ${esc(e.kind)} ${esc(e.title)}`}))]
       .sort((a,b)=>(a.t||'').localeCompare(b.t||''));
