@@ -151,5 +151,14 @@ H.bk = {cliBox, dealBox, adBox, reqBox, signBox, sqlBox, todayN: () => (B.cli ||
 H.view('bkcli', {label:'손님', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + cliBox(0); }});
 H.view('bkdeal', {label:'계약', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + dealBox(0); }});
 H.view('bkad', {label:'광고 현황', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + adBox(); }});
+// 1218 대표님 본사 홈 맨 위 — 🗝️ 소장님이 기다려요 (결재는 바로 승인·반려, 요청은 보기)
+H.bk.wkBanner = () => { if (!H.S.owner) return ''; const R = (B.req || []).filter(r => /원경/.test(r.who || '') && (isSign(r) ? ['요청', '처리 중'].includes(r.status) : ['요청', '처리 중'].includes(r.status)));
+  if (!R.length) return ''; const ym = T().slice(0, 7);
+  const ok = (B.req || []).filter(r => isSign(r) && r.status === '승인' && String(r.updated_at || r.created_at).slice(0, 7) === ym).reduce((n, r) => n + (+r.amount || 0), 0);
+  const dt = s => { const d = new Date(s); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const L = R.sort((a, b) => (isSign(b) - isSign(a)) || String(a.created_at).localeCompare(String(b.created_at)));
+  return `<section class="wkb"><div class="h"><b>🗝️ 소장님이 기다려요</b><span>${R.length}건</span></div>${L.slice(0, 5).map(r => `<div class="wkr"><span class="tg ${isSign(r) ? 's' : 'r'}">${isSign(r) ? '결재' : '요청'}</span><div class="t"><b>${esc(r.title)}${r.amount ? ' ' + (+r.amount).toLocaleString() + '원' : ''}</b><small>${dt(r.created_at)}${r.due ? ' · 희망 ' + esc(r.due.slice(5).replace('-', '/')) : ''}${isSign(r) && ok ? ' · 이번 달 승인 ' + ok.toLocaleString() + '원' : ''}</small></div>${isSign(r)
+    ? `<button class="bt ok" data-a="bkReqSt" data-s="승인" data-id="${r.id}">승인</button><button class="bt no" data-a="bkReqSt" data-s="반려" data-id="${r.id}">반려</button>`
+    : `<a class="bt go" href="#bkreq">보기</a>`}</div>`).join('')}<a class="more" href="#bkreq">원경 레이블 › 요청·결재 전체${R.length > 5 ? ` (${R.length}건)` : ''} →</a></section>`; };
 H.view('bkreq', {label:'소장님 요청', async load(){ await H.bkLoad(); }, render(){ return sqlBox() + `<div class="wlg">${reqBox(0)}${signBox(0)}</div>`; }});
 })(window.HQ);
