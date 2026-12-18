@@ -1292,3 +1292,8 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .wkr .tg{flex:none;font-size:11px;font-weight:800;border-radius:7px;padding:2px 7px}.wkr .tg.s{background:#FEF3C7;color:#92400E}.wkr .tg.r{background:#E0E7FF;color:#3730A3}
 .wkr .bt{flex:none;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:800;font-size:12px;cursor:pointer;text-decoration:none}.wkr .bt.ok{background:#16A34A;color:#fff}.wkr .bt.no{background:#fff;border:1px solid #CBD5E1;color:#475569}.wkr .bt.go{background:#4C2A85;color:#fff}
 .wkb .more{display:block;text-align:right;font-size:12.5px;font-weight:800;color:#4C2A85;margin-top:8px;text-decoration:none}
+
+/* 1218 원경 레이블 심볼 — 금열쇠 + 큰 금별 1 · 작은 보라별 2 (확정: 섞기 2) */
+.wks{position:relative;display:inline-block;margin-left:6px;font-size:16px;vertical-align:middle;width:30px;height:22px;line-height:22px}
+.wks b{font-weight:400}.wks i{position:absolute;font-style:normal;line-height:1}
+.wks .s1{left:19px;top:0;font-size:11px;color:#F5B400}.wks .s2{left:13px;top:-8px;font-size:6.5px;color:#8B5CF6}.wks .s3{left:-4px;top:-3px;font-size:5.5px;color:#8B5CF6}
