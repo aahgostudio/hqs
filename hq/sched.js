@@ -327,6 +327,9 @@ H.ACT.schedNav = async el => { const n = +el.dataset.n; const v = st();
   if (n === 0) v.sel = ymd(H.today()); else v.sel = ymd(v.anchor);
   H._dirty = Date.now(); H.render(); };
 H.ACT.schedPick = el => { st().sel = el.dataset.d; st().side = 'day'; st().open = null; H.render(); };
+// 1218: 다른 화면에서 '그 현장'으로 바로 — 달력 그 날 + 카드 펼침
+H.schedGo = (date, jobId) => { const v = V.sched; v.sel = date; const d = new Date(date + 'T00:00:00'); v.anchor = new Date(d.getFullYear(), d.getMonth(), 1); v.side = 'day'; v.open = jobId ? 'j' + jobId : null; H.close && H.close(); H.go('sched'); setTimeout(() => { const e = document.querySelector('.dbx.on'); if (e) e.scrollIntoView({block: 'center', behavior: 'smooth'}); }, 400); };
+H.ACT.schedGo = el => H.schedGo(el.dataset.d, el.dataset.j);
 H.ACT.dayOpen = el => { st().open = st().open === el.dataset.k ? null : el.dataset.k; H.render(); };
 H.ACT.schedSide = el => { st().side = el.dataset.s; H.render(); };
 H.ACT.addMenu = () => H.open(`<h3>무엇을 올릴까요?</h3><div style="display:flex;flex-direction:column;gap:8px">

@@ -137,16 +137,18 @@ H.view('home', {label:'홈',
 ${(() => { const w = S.depWait || deps.filter(j=>!j.deposit_paid); return w.length ? `<div class="k wait" data-a="depWaitList" role="button"><span>예약금 못 받음</span><b>${won(w.reduce((n,j)=>n+(+j.deposit_amount||0),0))}</b><small>${w.length}건 · ${w.slice(0,2).map(j=>`${md(j.job_date)} ${esc(String(j.title||'').slice(0,8))}`).join(', ')}${w.length>2?' 외':''}</small></div>` : `<div class="k"><span>예약금 못 받음</span><b style="color:#16A34A">✓</b><small>밀린 예약금 없음</small></div>`; })()}
       </div>` : '';
     const cleanHtml = `<div class="kp">
-        <div class="k"><span>오늘 현장</span><b>${todayJ.length}</b><small>인원 확정 ${todayJ.filter(j=>appr(j).length>=j.headcount).length}</small></div>
-        <div class="k"><span>이번 7일</span><b>${weekJ.length}</b><small>~${md(wk)}</small></div>
+        <div class="k kc" data-a="hmList" data-k="today"><span>오늘 현장</span><b>${todayJ.length}</b><small>인원 확정 ${todayJ.filter(j=>appr(j).length>=j.headcount).length}</small></div>
+        <div class="k kc" data-a="hmList" data-k="week"><span>이번 7일</span><b>${weekJ.length}</b><small>~${md(wk)}</small></div>
         ${/* 1107: 0이면 ✓ 이상 없음 */''}
-        <div class="k ${short.length?'warn':''}"><span>인원 미달</span>${short.length?`<b>${short.length}</b><small>7일 안</small>`:`<b style="color:#16A34A">✓</b><small>7일 안 · 이상 없음</small>`}</div>
-        <div class="k ${waiting.length?'wait':''}"><span>신청 대기</span>${waiting.length?`<b>${waiting.length}</b><small>직원 신청 승인</small>`:`<b style="color:#16A34A">✓</b><small>승인할 신청 없음</small>`}</div>
-        <div class="k ${quotes.length?'wait':''}"><span>견적 중</span>${quotes.length?`<b>${quotes.length}</b><small>오더 접수함</small>`:`<b style="color:#16A34A">✓</b><small>밀린 견적 없음</small>`}</div>
-        <div class="k ${notClosed.length?'wait':''}"><span>미마감</span>${notClosed.length?`<b>${notClosed.length}</b><small>지난 현장</small>`:`<b style="color:#16A34A">✓</b><small>지난 현장 다 마감</small>`}</div>
+        <div class="k kc ${short.length?'warn':''}" data-a="hmList" data-k="short"><span>인원 미달</span>${short.length?`<b>${short.length}</b><small>7일 안</small>`:`<b style="color:#16A34A">✓</b><small>7일 안 · 이상 없음</small>`}</div>
+        <div class="k kc ${waiting.length?'wait':''}" data-a="hmList" data-k="wait"><span>신청 대기</span>${waiting.length?`<b>${waiting.length}</b><small>직원 신청 승인</small>`:`<b style="color:#16A34A">✓</b><small>승인할 신청 없음</small>`}</div>
+        <div class="k kc ${quotes.length?'wait':''}" data-a="hmList" data-k="quote"><span>견적 중</span>${quotes.length?`<b>${quotes.length}</b><small>오더 접수함</small>`:`<b style="color:#16A34A">✓</b><small>밀린 견적 없음</small>`}</div>
+        <div class="k kc ${notClosed.length?'wait':''}" data-a="hmList" data-k="close"><span>미마감</span>${notClosed.length?`<b>${notClosed.length}</b><small>지난 현장</small>`:`<b style="color:#16A34A">✓</b><small>지난 현장 다 마감</small>`}</div>
+        ${S.owner ? `<div class="k kc ${unpaidRows.length?'wait':''}" data-a="hmList" data-k="unpaid"><span>미정산</span>${unpaidRows.length?`<b>${unpaidRows.length}</b><small>직원 입금 완료 안 누름</small>`:`<b style="color:#16A34A">✓</b><small>다 보냈어요</small>`}</div>` : ''}
       </div>${cleanMoney}
       ${short.length?`<div class="ptitle">사람이 더 필요한 현장</div>${short.slice(0,6).map(j=>`<div class="rw"><span>${md(j.job_date)} ${j.start_time?j.start_time.slice(0,5):''} ${esc(j.title)}</span><span class="pill p-warn">${appr(j).length}/${j.headcount}명</span></div>`).join('')}`:''}`;
 
+    H._hl = {today: ['오늘 현장', todayJ], week: ['이번 7일 현장', weekJ], short: ['인원 미달 · 7일 안', short], wait: ['신청 대기', waiting.map(x => Object.assign({}, x.j, {_who: H.P(x.a.staff_id).name}))], quote: ['견적 중', quotes], close: ['미마감 · 지난 현장 (금액 기입)', notClosed], unpaid: ['미정산 · 입금 완료 안 누른 곳', unpaidRows.map(x => Object.assign({}, x.j, {_who: x.s.name, _pay: 1}))]};
     const todayList = [...todayJ.map(j=>({t:j.start_time, h:`<span class="tag" style="background:var(--clean)">클린</span> ${esc(j.title)} <span class="note">${appr(j).map(a=>esc(H.P(a.staff_id).name)).join('·')||'미배정'}</span>`})),
       ...(S.events||[]).filter(e=>e.ev_date===today && (!e.staff_id || e.show_boss)).map(e=>({t:e.ev_time, h:`<span class="tag" style="background:${e.staff_id?'var(--res)':'#6B7280'}">${e.staff_id?esc(H.P(e.staff_id).name):'내 일정'}</span> ${esc(e.kind)} ${esc(e.title)}`}))]
       .sort((a,b)=>(a.t||'').localeCompare(b.t||''));
@@ -201,7 +203,10 @@ ${(() => { const w = S.depWait || deps.filter(j=>!j.deposit_paid); return w.leng
 H.ACT.copyVN = async el => { const t = await (await fetch('update_v' + el.dataset.v + '.sql', {cache:'no-store'})).text(); H.copy(t, `v${el.dataset.v} SQL을 복사했어요 · SQL Editor에 붙여넣고 Run → 새로고침`); };
 H.ACT.copyV19 = async () => { const t = await (await fetch(H.S.needV19 ? 'update_v19.sql' : H.S.needV22 ? 'update_v22.sql' : H.S.needV23 ? 'update_v23.sql' : H.S.needV24 ? 'update_v24.sql' : H.S.needV25 ? 'update_v25.sql' : H.S.needV26 ? 'update_v26.sql' : H.S.needV27 ? 'update_v27.sql' : 'update_v29.sql', {cache:'no-store'})).text(); H.copy(t, 'SQL을 복사했어요 · SQL Editor에 붙여넣고 Run → 새로고침'); };
 H.ACT.copyV3 = async () => { const t = await (await fetch(H.S.needV3 ? 'update_v3.sql' : H.S.needV5 ? 'update_v5.sql' : H.S.needV6 ? 'update_v6.sql' : H.S.needV7 ? 'update_v7.sql' : H.S.needV9 ? 'update_v9.sql' : 'update_v10.sql', {cache:'no-store'})).text(); H.copy(t, 'SQL을 복사했어요 · SQL Editor에 붙여넣고 Run → 새로고침'); };
-H.ACT.payDay = el => { if (H.payDate) H.payDate(el.dataset.d); H.go('pay'); };
+H.ACT.hmList = el => { const [t, L] = (H._hl || {})[el.dataset.k] || []; if (!L) return;
+  if (!L.length) return H.toast(t + ' · 없어요');
+  H.open(`<h3>${H.esc(t)} · ${L.length}건</h3><p class="note">누르면 그 현장으로 가요</p><div class="hml">${L.map(j => `<button type="button" class="hmi" data-a="${j._pay ? 'payDay' : 'schedGo'}" data-d="${j.job_date}" data-j="${j.id}"><b>${H.md(j.job_date)} ${j.start_time ? j.start_time.slice(0, 5) : ''}</b><span>${H.esc(j.title || '')}${j._who ? ` · <i>${H.esc(j._who)}</i>` : ''}</span><em>${j._pay ? '정산 열기 →' : j.status === 'quote' ? '견적 →' : '보기 →'}</em></button>`).join('')}</div><div class="sacts"><button class="btn ghost" data-a="close">닫기</button></div>`); };
+H.ACT.payDay = el => { if (H.payDate) H.payDate(el.dataset.d); H.close && H.close(); H.go('pay'); };
 H.ACT.bossIcs = () => { const k = H.S.settings.ics_key; H.copy(`${H.MAEMUL_API}?ics=${encodeURIComponent(typeof k === 'string' ? k : String(k))}&boss=1`, '구독 주소를 복사했어요 · 반영까지 몇 시간 걸릴 수 있어요'); };
 // 매물노트 연결 (대표 링크 붙여넣기)
 H.ACT.mmLink = () => H.open(`<form data-f="mmLink"><h3>매물노트 연결</h3><p class="note">대표님 매물노트 개인 링크를 붙여넣어 주세요. 예) team.earningplace.kr/maemul/?k=…</p>
