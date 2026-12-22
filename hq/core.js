@@ -241,6 +241,7 @@ H.bossChip = () => {
 };
 
 H.render = async () => {
+  const rt = H._rt = (H._rt || 0) + 1;   // 1222 늦게 끝난 옛 화면(본사 홈 등)이 지금 화면(대화)을 덮어쓰지 않게
   const S = H.S, k = H.cur(), v = H.views[k];
   document.body.dataset.tab = k;
   document.title = `${S.owner ? 'HQ' : H.isWK() ? '원경 HQS' : 'HQS'} · ${v.label} · 어닝플레이스`;
@@ -259,7 +260,8 @@ H.render = async () => {
   { const ac = document.querySelector('header .attc'); if (ac && H.attChip) ac.outerHTML = H.attChip(); }
   for (const sel of ['.stp.on', '.snav a[aria-current]']) { const on = document.querySelector(sel), w = on && on.parentNode; if (w) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }   // 폰: 고른 매장·메뉴가 보이게
   try {
-    if (v.load && H._loaded !== k + (H._dirty||'')) { await v.load(); H._loaded = k + (H._dirty||''); }
+    if (v.load && H._loaded !== k + (H._dirty||'')) { await v.load(); if (rt !== H._rt) return; H._loaded = k + (H._dirty||''); }
+    if (rt !== H._rt || H.cur() !== k) return;
     $('#main').innerHTML = v.render();
     if (v.after) v.after();
   } catch(e){ $('#main').innerHTML = '<p class="empty">불러오지 못했어요</p>'; H.fail(e); }
@@ -420,7 +422,7 @@ H.boot = async () => {
     if (H.S.owner && !H.S.mcode) H.toast('매물노트를 연결하면 부동산 현황도 보여요 (홈 › 연결하기)');
     await H.render();
     H.loadMaemul().then(() => { if (['home','team','staff','ops','realty'].includes(H.cur())) { H._dirty = Date.now(); H.render(); } });
-    setInterval(() => { if (document.visibilityState === 'visible' && !$('#scrim').classList.contains('on') && !document.activeElement.closest('#main input,#main select,#main textarea')) H.refresh(); }, 90000);
+    setInterval(() => { if (document.visibilityState === 'visible' && H.cur() !== 'chat' && !$('#scrim').classList.contains('on') && !document.activeElement.closest('#main input,#main select,#main textarea')) H.refresh(); }, 90000);
   } catch(e){ H.fail(e); }
 };
 return H;
