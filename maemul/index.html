@@ -289,7 +289,7 @@ setTimeout(function(){var r=document.getElementById('root');if(r&&r.querySelecto
 <script src="../status.js?v=1205w"></script>
 <script src="../profile.js?v=1205w"></script>
 <script src="../greet.js"></script>
-<script>window.EP_VER='1222a'</script>
+<script>window.EP_VER='1223a'</script>
 <script src="../chatkit.js?v=1215b"></script>
 <script src="../chat.js?v=1217b"></script>
 <script src="../mymoney.js"></script>
@@ -445,6 +445,8 @@ const imDue=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString
 const imWeek=()=>{const d=new Date(),w=d.getDay();d.setDate(d.getDate()+(w>=4?13-w:6-w));const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
 async function imRpc(fn,body){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.text()).slice(0,120));return r.json()}
 async function imSend(r,src,needs,due,memo){return imRpc('imjang_from_maemul',{p_token:KEY,p_mm_id:String(r.id),p_addr:imAddr(r),p_unit:'',p_needs:needs,p_due:due||null,p_memo:memo||'',p_source:src,p_purpose:[r.deal,(r.type==='상가'&&r.subType)||r.type].filter(Boolean).join(' ')})}
+const imSent=new Set();   // 1223 매물노트에 사진이 붙으면 그 매물 임장 요청 자동 완료
+function imSweep(){if(!KEY||S.demo||!S.imq||!S.data||!S.data.mine)return;for(const r of S.data.mine.map(toObj)){const id=String(r.id),q=S.imq[r.id];if(!q||q.status!=='open'||imSent.has(id))continue;const p=photoInfo(r.photo);if(!p.ids.length&&!p.folder)continue;imSent.add(id);imRpc('imjang_photo_done',{p_token:KEY,p_mm_id:id,p_n:p.ids.length,p_folder:p.folder||''}).then(n=>{if(n){q.status='done';render()}}).catch(()=>imSent.delete(id))}}
 async function loadIm(){if(!KEY||S.demo)return;try{S.imq=await imRpc('imjang_for_maemul',{p_token:KEY});if(S.data)render()}catch(e){}}
 function imSheet(r){const all=['전경·입구','거실·방','내부','욕실','화장실','주방','창밖 방향','주차장','계량기','간판 위치'],on=new Set(IM_NEED(r).split(','));
   const d=document.createElement('div');d.className='imsh';d.innerHTML=`<div class="imbox"><b style="font-size:16px">📍 실장님께 임장 요청</b><div class="muted" style="font-size:13px;margin:4px 0 10px">${esc(imAddr(r))}</div>
@@ -487,6 +489,7 @@ const root=document.getElementById('root');
 function render(){
   if(!S.data) return;
   if(S.data.error) return renderBlocked();
+  try{imSweep()}catch(_){}
   const {mine,all}=allRows();
   const live=all.filter(r=>r.status!=='계약완료');
   const myLive=mine.filter(r=>r.status==='진행');

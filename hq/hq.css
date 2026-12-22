@@ -1297,3 +1297,13 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .wks{position:relative;display:inline-block;margin-left:6px;font-size:16px;vertical-align:middle;width:30px;height:22px;line-height:22px}
 .wks b{font-weight:400}.wks i{position:absolute;font-style:normal;line-height:1}
 .wks .s1{left:19px;top:0;font-size:11px;color:#F5B400}.wks .s2{left:13px;top:-8px;font-size:6.5px;color:#8B5CF6}.wks .s3{left:-4px;top:-3px;font-size:5.5px;color:#8B5CF6}
+
+/* 1223 임장 완료 버튼 · 📷 사진 들어온 매물 */
+.imq .imok{background:#059669;color:#fff;border-color:#059669}
+.phbox .phr{border:1px solid #E5E7EB;border-radius:12px;padding:10px 11px;margin-top:8px}
+.phbox .phr .t{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.phbox .phch{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.phbox .pc{font:inherit;font-size:12px;font-weight:700;border:1px solid #E5E7EB;background:#F9FAFB;border-radius:99px;padding:5px 10px;cursor:pointer}
+.phbox .pc.draft{background:#FEF9C3;border-color:#FDE047}.phbox .pc.done{background:#DCFCE7;border-color:#86EFAC}
+.phbox .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.phbox .phgo{background:#5B21B6;border-color:#5B21B6;color:#fff}

@@ -69,8 +69,8 @@ const imCard = r => { const urg = imUrg(r), late = r.status === 'open' && r.due 
     <div class="iw">${H.S.owner ? `요청: ${esc(r.requested_by || '-')}` : '리츠부동산 요청'}${r.source === 'auto' ? ' · 🔄 매물노트 자동' : r.source === 'button' ? ' · 📍 직접 요청' : ''}${r.purpose ? ' · ' + esc(r.purpose) : ''}${r.photos ? ` · 사진 ${r.photos}장` : ''}${r.reason ? ` · 사유: ${esc(r.reason)}` : ''}</div>
     ${r.needs ? `<div class="need">${r.needs.split(/[,，]/).map(x => x.trim()).filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
     ${r.memo && r.memo.replace(/^\[급함\]\s*/, '') ? `<div class="iw">💬 ${esc(r.memo.replace(/^\[급함\]\s*/, ''))}</div>` : ''}
-    ${r.status === 'open' ? `<div class="acts"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}">🗺 길찾기</a><button class="btn sm ghost" data-a="imFail" data-id="${r.id}">못 들어감 · 사유</button><label class="btn sm" style="cursor:pointer">📷 사진 올리기<input type="file" accept="image/*" multiple hidden data-imup="${r.id}"></label></div>`
-      : `<div class="acts">${r.link ? `<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">매물노트 열기</a>` : ''}${r.mm_id ? `<span class="note">사진은 매물노트에 붙었어요</span>` : `<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>`}${H.S.owner ? `<button class="btn sm ghost" data-a="imReopen" data-id="${r.id}">다시 열기</button>` : ''}</div>`}</div>`; };
+    ${r.status === 'open' ? `<div class="acts"><a class="btn sm ghost" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${encodeURIComponent(r.addr)}">🗺 길찾기</a><button class="btn sm ghost" data-a="imFail" data-id="${r.id}">못 들어감 · 사유</button><label class="btn sm" style="cursor:pointer">📷 사진 올리기<input type="file" accept="image/*" multiple hidden data-imup="${r.id}"></label><button class="btn sm imok" data-a="imDone" data-id="${r.id}">✓ 사진 올렸어요 · 완료</button></div>`
+      : `<div class="acts">${r.link ? `<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener">매물노트 열기</a>` : ''}${r.folder ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${esc(r.folder)}">📁 사진 폴더</a>` : ''}${r.mm_id ? `<span class="note">사진은 매물노트에 붙었어요</span>` : `<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>`}${H.S.owner ? `<button class="btn sm ghost" data-a="imReopen" data-id="${r.id}">다시 열기</button>` : ''}</div>`}</div>`; };
 const imBox = (lim) => { const open = L.im.filter(r => r.status === 'open').sort((a, b) => (imUrg(b) - imUrg(a)) || String(a.due || '9').localeCompare(String(b.due || '9'))), done = L.im.filter(r => r.status !== 'open').slice(0, lim ? 3 : 30);
   return `<section class="box"><div class="bh"><h3>🏠 임장 요청 <small class="note">요청받은 매물만 보여요</small></h3><button class="btn sm" data-a="imAdd">＋ 임장 요청</button></div>
     ${open.map(imCard).join('') || '<p class="note">지금 요청된 임장이 없어요</p>'}${done.length ? `<div class="ptitle">끝난 것</div>${done.map(imCard).join('')}` : ''}
@@ -89,6 +89,8 @@ H.ACT.imSave = async () => { const f = document.getElementById('imf'); if (!f.ad
   const {error} = await sb.from('imjang').insert(v); if (error) return H.toast(needSql(error)); H.close(); H.toast('임장 요청을 넣었어요'); await H.lbLoad(); H.render(); };
 H.ACT.imFail = async el => { const why = prompt('못 들어간 사유를 적어주세요 (예: 출입 비번 모름)'); if (!why) return;
   const {error} = await sb.from('imjang').update({status:'fail', reason:why, done_at:new Date().toISOString()}).eq('id', +el.dataset.id); if (error) return H.toast(needSql(error)); await H.lbLoad(); H.render(); };
+H.ACT.imDone = async el => { if (!confirm('매물노트에 사진 올리셨죠?\n완료로 바꾸면 목록에서 빠지고 대표님께 알림이 가요')) return;   // 1223
+  const {error} = await sb.from('imjang').update({status:'done', done_at:new Date().toISOString()}).eq('id', +el.dataset.id); if (error) return H.toast(needSql(error)); H.toast('✓ 임장 완료 · 목록에서 뺐어요'); await H.lbLoad(); H.render(); };
 H.ACT.imReopen = async el => { await sb.from('imjang').update({status:'open', reason:null}).eq('id', +el.dataset.id); await H.lbLoad(); H.render(); };
 H.ACT.imPhotos = async el => { const {data} = await sb.storage.from('live').list('imjang/' + el.dataset.id, {limit:100});
   H.open(`<h3>📷 임장 사진</h3><div class="imgs">${(data||[]).filter(o => !o.name.endsWith('.t.jpg')).map(o => `<a href="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(H.photoUrl('imjang/' + el.dataset.id + '/' + o.name))}" alt=""></a>`).join('') || '<p class="note">사진이 없어요</p>'}</div><div class="sacts"><button class="btn" data-a="close">닫기</button></div>`); };
@@ -111,14 +113,39 @@ async function toMaemul(rq, fs) {
   if (!ok) throw new Error('사진을 못 올렸어요');
   rec = find(await mcall(k, 'getBootstrap')) || rec;   // 그사이 바뀐 내용 덮어쓰지 않게 최신으로 다시
   rec.photo = 'https://drive.google.com/drive/folders/' + folder + '#ids=' + ids.join(',');
+  rq._folder = folder;
   await mcall(k, 'saveListing', rec); return ok; }
 document.addEventListener('change', async e => { const i = e.target.closest && e.target.closest('[data-imup]'); if (!i) return; const id = i.dataset.imup, fs = [...(i.files || [])]; if (!fs.length) return;
   H.toast(`사진 ${fs.length}장 올리는 중…`); let ok = 0;
   const rq = L.im.find(x => String(x.id) === id);
   if (rq && rq.mm_id) { try { ok = await toMaemul(rq, fs); } catch(err) { i.value = ''; return H.toast('매물노트에 못 붙였어요 · ' + (err.message || err)); } }
+  else if (H.S.mcode) { let folder = rq && rq.folder || '';   // 1223 매물노트 없는 요청도 드라이브 '임장 주소' 폴더로
+    for (const f of fs) { H.toast(`드라이브에 올리는 중… ${ok + 1}/${fs.length}`); try { const x = await mcall(H.S.mcode, 'uploadPhoto', {folder, data: await toData(f), label: '임장 ' + (rq ? rq.addr + (rq.unit ? ' ' + rq.unit : '') : '')}); folder = x.folder; ok++; } catch(_) {} }
+    if (rq) rq._folder = folder; if (!ok) { i.value = ''; return H.toast('드라이브에 못 올렸어요 · 다시 해주세요'); } }
   else for (const f of fs) { const ext = (f.name.split('.').pop() || 'jpg').toLowerCase(); const p = `imjang/${id}/${Date.now()}-${ok}.${ext}`; const {error} = await sb.storage.from('live').upload(p, f, {contentType: f.type || 'image/jpeg'}); if (!error) { ok++; if (window.epThumbUp) await epThumbUp(sb, 'live', p, f); } }
-  const r = rq; const {error} = await sb.from('imjang').update({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}).eq('id', +id);
+  const r = rq; const {error} = await sb.from('imjang').update(Object.assign({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}, r && r._folder ? {folder: r._folder} : {})).eq('id', +id);
   if (error) return H.toast(needSql(error)); H.toast(`사진 ${ok}장 올렸어요 · 임장 완료`); await H.lbLoad(); H.render(); });
+
+/* 1223 📷 사진 들어온 매물 → 홍보 채널 현황 (대표님 본사 홈 · 원경 HQS) */
+const PCH = [['dabang','다방'], ['blog','블로그'], ['insta','인스타'], ['daangn','당근'], ['home','홈페이지']], PST = {'':'❌', draft:'🟡', done:'✅'};
+H.phBox = () => { const T = Date.now() - 30 * 864e5;
+  const rows = (L.im || []).filter(r => r.status === 'done' && new Date(r.done_at || 0) > T && (r.photos > 0 || r.mm_id || r.folder) && !PCH.every(([k]) => (r.promo || {})[k] === 'done'));
+  if (!rows.length) return '';
+  return `<section class="box phbox"><div class="bh"><h3>📷 사진 들어온 매물 <small class="note">채널을 누르면 ❌ → 🟡 준비 → ✅ 올림</small></h3></div>
+  ${rows.map(r => { const pr = r.promo || {};
+    return `<div class="phr"><div class="t"><b>${esc(r.addr)}${r.unit ? ' · ' + esc(r.unit) : ''}</b><span class="note">${r.photos ? r.photos + '장 · ' : ''}${md(H.ymd(new Date(r.done_at)))}${r.mm_id ? ' · 매물 ' + esc(r.mm_id) : ''}</span></div>
+    <div class="phch">${PCH.map(([k, n]) => `<button class="pc ${pr[k] || 'no'}" data-a="phCh" data-id="${r.id}" data-k="${k}">${n} ${PST[pr[k] || '']}</button>`).join('')}</div>
+    <div class="acts">${r.folder ? `<a class="btn sm ghost" target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/${esc(r.folder)}">📁 폴더 열기</a>` : r.mm_id ? '<span class="note">📁 사진은 매물노트 그 매물에</span>' : `<button class="btn sm ghost" data-a="imPhotos" data-id="${r.id}">사진 보기</button>`}
+      <button class="btn sm phgo" data-a="phGo" data-id="${r.id}">${r.promo_at ? '🚀 홍보 진행 중' : '🚀 홍보 시작'}</button></div></div>`; }).join('')}</section>`; };
+H.ACT.phCh = async el => { const r = L.im.find(x => x.id === +el.dataset.id); if (!r) return; const k = el.dataset.k, cur = (r.promo || {})[k] || '';
+  const promo = Object.assign({}, r.promo || {}, {[k]: cur === '' ? 'draft' : cur === 'draft' ? 'done' : ''});
+  const {error} = await sb.from('imjang').update({promo}).eq('id', r.id); if (error) return H.toast(needSql(error)); r.promo = promo; H.render(); };
+H.ACT.phGo = async el => { const r = L.im.find(x => x.id === +el.dataset.id); if (!r) return;
+  if (!r.promo_at) { const {error} = await sb.from('imjang').update({promo_at: new Date().toISOString()}).eq('id', r.id); if (error) return H.toast(needSql(error)); r.promo_at = new Date().toISOString(); }
+  if (H.S.owner) { const cmd = r.mm_id ? `매물2차 ${r.mm_id}` : `홍보 시작 · ${r.addr}${r.unit ? ' ' + r.unit : ''}${r.folder ? ' · https://drive.google.com/drive/folders/' + r.folder : ''}`;
+    try { await navigator.clipboard.writeText(cmd); H.toast(`📋 "${cmd.slice(0, 40)}" 복사했어요 · 붙여넣으면 바로 시작해요`); } catch(_) { prompt('이 글을 복사해 주세요', cmd); } }
+  else H.toast('🚀 홍보 시작으로 표시했어요 · 대표님 화면에도 보여요');
+  H.render(); };
 
 /* ---------- 영업 DB ---------- */
 /* 1205z 정기관리 / 일반 청소 분리: kind 'reg' | 'gen' (비어 있으면 업종 보고 자동) */

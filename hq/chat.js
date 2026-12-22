@@ -43,9 +43,9 @@ const OWN = () => !!H.S.owner;
 const rpc = async (fn, args) => { const {data, error} = await H.sb.rpc(fn, args || {}); if (error) throw error; return data; };
 
 const pushKey = () => rpc('push_pub').catch(() => null);
-const pushSave = (sub, ua) => rpc('push_subscribe_boss', {p_sub: sub, p_ua: ua});
+const pushSave = (sub, ua) => rpc(OWN() ? 'push_subscribe_boss' : 'push_subscribe_mgr', {p_sub: sub, p_ua: ua});   // 1223 소장님 등 관리자 폰 알림도
 let pushSynced = false;
-async function loadHome(){ if (OWN() && !pushSynced) { pushSynced = true; K.pushSync(pushKey, pushSave); }   // 대표 폰: 알림 허용해 뒀으면 조용히 다시 등록
+async function loadHome(){ if (!pushSynced) { pushSynced = true; K.pushSync(pushKey, pushSave); }   // 대표 폰: 알림 허용해 뒀으면 조용히 다시 등록
   try { C.pushWho = new Set(await rpc('push_who') || []); C.pushReady = true; } catch(_) { C.pushWho = C.pushWho || new Set(); }   // 📲 푸시로 받는 직원
   if (OWN() && !C.muteLoaded) { C.muteLoaded = true; try { C.mute = new Set(await rpc('chat_mute_list_boss') || []); C.muteErr = false; } catch(_) { C.mute = new Set(); C.muteErr = true; } }   // 1205m 🔕
   C.home = await rpc('chat_admin_home'); H.S.chatUnread = C.home.rooms.reduce((a,r) => a + (r.closed ? 0 : r.unread||0), 0); K.badge(H.S.chatUnread); }   // 홈 화면 아이콘 숫자
@@ -70,7 +70,7 @@ function listHtml(){
   const lt = vis.filter(isLater).sort((a, b) => (a.job_date||'').localeCompare(b.job_date||''));
   const due = !OWN() ? [] : rs.filter(r => r.kind === 'dm' && r.left_at && !r.keep && (Date.now() - new Date(r.left_at)) > 365*864e5);
   const dueHtml = due.map(r => `<div class="ch-due">⏳ <b>${esc(r.title)}</b> 퇴사 1년 지남 · 1:1 대화 ${r.count}건<span><button class="btn sm" data-a="chKeepId" data-id="${r.id}">장기 보관</button><button class="btn sm ghost" data-a="chPurge" data-id="${r.id}">정리</button></span></div>`).join('');
-  return `${OWN() && C.pushReady && K.needPush() ? '<button class="ch-due" data-a="chPushOk" style="width:100%;border:1px solid #FCD34D;cursor:pointer;text-align:left">🔔 <b>알림 받기</b> · 눌러서 [허용] 한 번 · 앱을 닫아도 새 메시지가 바로 와요</button>' : ''}${K.needBadgeOk() && !(OWN() && C.pushReady && K.needPush()) ? '<button class="ch-due" data-a="chBadgeOk" style="width:100%;border:1px solid #FCD34D;cursor:pointer;text-align:left">🔔 <b>아이콘에 안 읽은 숫자 보이기</b> · 눌러서 [허용] 한 번</button>' : ''}${dueHtml}<div class="ch-lh"><input class="inp" placeholder="방 이름 찾기" value="${esc(C.q)}" data-chq="1">${OWN()?'<button class="btn sm" data-a="chNew">＋ 새 방</button>':''}</div>${OWN()?'':'<p class="note" style="margin:2px 4px 6px">관리자 참여 방만 보여요 · 방 만들기·닫기는 대표님만</p>'}
+  return `${C.pushReady && K.needPush() ? '<button class="ch-due" data-a="chPushOk" style="width:100%;border:1px solid #FCD34D;cursor:pointer;text-align:left">🔔 <b>알림 받기</b> · 눌러서 [허용] 한 번 · 앱을 닫아도 새 메시지가 바로 와요</button>' : ''}${K.needBadgeOk() && !(OWN() && C.pushReady && K.needPush()) ? '<button class="ch-due" data-a="chBadgeOk" style="width:100%;border:1px solid #FCD34D;cursor:pointer;text-align:left">🔔 <b>아이콘에 안 읽은 숫자 보이기</b> · 눌러서 [허용] 한 번</button>' : ''}${dueHtml}<div class="ch-lh"><input class="inp" placeholder="방 이름 찾기" value="${esc(C.q)}" data-chq="1">${OWN()?'<button class="btn sm" data-a="chNew">＋ 새 방</button>':''}</div>${OWN()?'':'<p class="note" style="margin:2px 4px 6px">관리자 참여 방만 보여요 · 방 만들기·닫기는 대표님만</p>'}
     ${C.showClosed ? `<div class="ch-sec">보관함 (닫은 방) <button class="link" data-a="chClosed">← 돌아가기</button></div>${vis.map(row).join('') || '<p class="note" style="padding:10px">닫은 방이 없어요</p>'}`
       : grp.map(([l, f]) => { const a = l === '1:1' ? recent(vis.filter(f)) : l === '현장' ? byJobDay(vis.filter(f).filter(r => !isDone(r) && !isLater(r))) : tree(byOrd(vis.filter(f)).map(r => (delete r._kid, delete r._kids, r))); return a.length ? `<div class="ch-sec">${l} <span>${a.length}</span></div>${a.map(row).join('')}` : ''; }).join('')
         + (lt.length ? `<button class="ch-closed" data-a="chLater" style="margin-top:14px">📅 다가오는 현장 ${lt.length}개 (모레부터) ${C.showLater ? '▴ 접기' : '▾ 보기'}</button>${C.showLater ? lt.map(row).join('') : ''}` : '')
