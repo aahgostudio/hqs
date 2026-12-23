@@ -173,13 +173,14 @@ function extPeople(){ const out = [];
       gross: b + e, ded: 0, net: b + e, sent: 0, paid: !!x.paid, done: !!x.paid, miss: x.pay == null}); }));
   return out; }
 // 홈 요약용: 그 날 현장 직원별 보낼 돈 (jobs = assignments 포함)
-H.paySummary = jobs => { const by = {};
+H.paySummary = (jobs, pays) => { const by = {};   // 1223 pays: 그날 입금 기록 — 정산 화면처럼 보낸 돈 ≥ 보낼 돈이면 완료
   (jobs||[]).filter(j => j.status !== 'cancelled' && j.status !== 'quote').forEach(j => (j.assignments||[]).filter(a => a.status === 'approved').forEach(a => {
     const s = H.P(a.staff_id); if (s.team === 'RES' || H.isFixed(s.id)) return; const p = by[a.staff_id] = by[a.staff_id] || {s, g: 0, paid: true, done: true};
     p.g += baseOf(s, a) + (+a.extra_amount || 0); if (!a.paid) p.paid = false; if (!(j.work_done_at || j.done_at || j.status === 'done')) p.done = false; }));
   (jobs||[]).filter(j => j.status !== 'cancelled' && j.status !== 'quote').forEach(j => H.helpers(j).forEach(x => {
     by['h_' + j.id + '_' + x.id] = {s: {name: x.name, ext: true}, g: (+x.pay||0) + (+x.extra||0), ext: true, paid: !!x.paid, done: !!(j.work_done_at || j.done_at || j.status === 'done')}; }));
   const ps = Object.values(by).map(p => Object.assign(p, {net: p.ext ? p.g : p.g - (p.s.pay_type === 'salary' ? 0 : H.deduct(p.s.pay_type, p.g, 1))}));
+  if (pays) ps.forEach(p => { if (p.paid || p.ext) return; const sent = pays.filter(x => x.staff_id === p.s.id).reduce((a,x) => a + (+x.amount||0), 0); if (sent && sent >= p.net) p.paid = true; });
   return {n: ps.length, left: ps.filter(p => !p.paid), net: ps.filter(p => !p.paid).reduce((a,p) => a + p.net, 0), notDone: ps.filter(p => !p.done).length, paidN: ps.filter(p => p.paid).length};
 };
 H.payDate = d => { P.d = d; };

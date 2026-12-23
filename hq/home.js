@@ -190,7 +190,7 @@ ${(() => { const w = S.depWait || deps.filter(j=>!j.deposit_paid); return w.leng
     <div class="g2">
       <section class="box"><div class="bh"><h3>오늘 ${md(today)}</h3><span style="display:flex;gap:6px">${S.owner?'<a class="btn sm" href="#pay" style="text-decoration:none">💸 오늘 정산</a>':''}<a class="btn sm ghost" href="#sched">일정판 →</a></span></div>
         ${todayList.map(x=>`<div class="rw"><span>${x.t?x.t.slice(0,5)+' · ':''}${x.h}</span></div>`).join('') || '<div class="note">오늘 일정이 없어요</div>'}</section>
-      ${S.owner && H.paySummary ? (() => { const ps = H.paySummary(todayJ);
+      ${S.owner && H.paySummary ? (() => { const ps = H.paySummary(todayJ, (S.payouts14||[]).filter(x => x.paid_on === today && !x.void));
         return `<section class="box"><div class="bh"><h3>💸 오늘 정산</h3><a class="btn sm" href="#pay" style="text-decoration:none">정산 열기 →</a></div>
         ${ps.n ? `<div class="hp-k"><div><span>보낼 돈</span><b>${won(ps.net)}</b></div><div><span>남은 입금</span><b>${ps.left.length}명</b></div><div><span>입금 완료</span><b>${ps.paidN}명</b></div></div>
           ${ps.notDone ? `<div class="note" style="margin-top:8px">⏳ 아직 작업 끝 안 누른 직원 ${ps.notDone}명 · 끝나면 금액이 확정돼요</div>` : '<div class="note" style="margin-top:8px">✓ 오늘 현장 모두 끝났어요</div>'}
