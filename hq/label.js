@@ -10,7 +10,7 @@ const pad = n => String(n).padStart(2, '0'), md = d => d ? `${+d.slice(5,7)}/${+
 const monday = (d = H.today()) => { const x = new Date(d); const w = (x.getDay() + 6) % 7; x.setDate(x.getDate() - w); return x; };
 const wk = () => { const m = monday(), e = new Date(m); e.setDate(m.getDate() + 5); return [H.ymd(m), H.ymd(e)]; };
 const L = H.S.lb = H.S.lb || {};
-const needSql = e => /label_week|imjang|sales_db/.test(String(e && (e.message || e))) ? '레이블 SQL(update_label.sql)을 먼저 넣어주세요' : '저장 실패 · ' + ((e && e.message) || e);
+const needSql = e => /promo|folder/.test(String(e && (e.message || e))) ? '홍보 SQL(update_imjang_promo.sql)을 먼저 넣어주세요' : /label_week|imjang|sales_db/.test(String(e && (e.message || e))) ? '레이블 SQL(update_label.sql)을 먼저 넣어주세요' : '저장 실패 · ' + ((e && e.message) || e);
 
 /* ---------- 데이터 ---------- */
 // 1215: 영업 DB가 1000개를 넘으면 새로 올린 곳(다음 연락일 없음)이 잘려 안 보이던 문제 → 1000개씩 끝까지 받기
