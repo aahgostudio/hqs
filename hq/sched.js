@@ -682,10 +682,12 @@ H.CHANGE.payFmt = el => { const n = H.nnum(el.value); if (n != null && !isNaN(n)
 H.FORM.pay = async v => { const id = +v.get('id'); const j = J(id);
   for (const a of j.assignments.filter(a=>a.status==='approved'))
     await H.paySet(id, a.staff_id, {pay_amount:H.nnum(v.get('pay_'+a.staff_id)), extra_amount:H.nnum(v.get('extra_'+a.staff_id)), pay_memo:H.nn(v.get('memo_'+a.staff_id))});
-  const up = {status:'done'};
+  // 1226 작업 중인 현장은 금액만 저장할지 물어봄 (작업 도중 금액 넣다가 마감돼 버리던 문제)
+  const closeIt = j.status === 'done' || j.work_done_at || confirm('아직 [작업 끝]이 안 된 현장이에요.\n\n확인 = 마감까지 하기\n취소 = 금액만 저장 (마감 안 함)');
+  const up = closeIt ? {status:'done'} : {};
   if (H.helpers(j).length) up.helpers = H.helpers(j).map(x => Object.assign({}, x, {pay:H.nnum(v.get('pay_h_'+x.id)), extra:H.nnum(v.get('extra_h_'+x.id)), memo:H.nn(v.get('memo_h_'+x.id))}));
-  await H.q(sb.from('jobs').update(up).eq('id', id));
-  H.close(); H.toast('마감 저장 · 직원들이 자기 금액을 볼 수 있어요'); H.refresh(); };
+  if (Object.keys(up).length) await H.q(sb.from('jobs').update(up).eq('id', id));
+  H.close(); H.toast(closeIt ? '마감 저장 · 직원들이 자기 금액을 볼 수 있어요' : '금액만 저장했어요 · 마감은 아직이에요'); H.refresh(); };
 
 /* 내 일정 (대표) */
 const BIZ = [['clean','클린'],['res','부동산'],['ago','아고'],['edu','교육'],['common','공통'],['me','개인']];
