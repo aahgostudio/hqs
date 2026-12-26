@@ -252,8 +252,9 @@ function jobCard(j){
   const py = ((j.title||'').match(/(\d+(?:\.\d+)?)\s*평/)||[])[1];
   const spec = [py && !(j.public_note||'').includes(py+'평') ? py+'평' : '', j.public_note||''].filter(Boolean).join(' · ');
   const showPromo = j.job_date <= ymd(H.today()) && j.status !== 'cancelled' && j.status !== 'quote';
-  const byBar = !j.created_by ? '' : j.owner_ok_at ? `<div class="hjok">✓ 대표님 확인 ${md(H.ymd(new Date(j.owner_ok_at)))} · ${esc(j.created_by)} 등록</div>`
-    : `<div class="hjwait">🟡 ${esc(j.created_by)} 등록 · 대표님 확인 전${H.S.owner ? ' · 금액·주소 한 번 봐 주세요' : ''}${H.S.owner ? `<button class="btn sm" data-a="jobOk" data-j="${j.id}">✓ 확인</button>` : ''}</div>`;
+  const byN = H.byRank ? H.byRank(j) : '';
+  const byBar = !j.created_by ? '' : j.owner_ok_at ? `<div class="hjok">✓ 대표님 확인 ${md(H.ymd(new Date(j.owner_ok_at)))} · ${esc(j.created_by)} 등록${byN}</div>`
+    : `<div class="hjwait">🟡 ${esc(j.created_by)} 등록${byN} · 대표님 확인 전${H.S.owner ? ' · 금액·주소 한 번 봐 주세요' : ''}${H.S.owner ? `<button class="btn sm" data-a="jobOk" data-j="${j.id}">✓ 확인</button>` : ''}</div>`;
   return `<div class="card${j.created_by ? ' byhj' : ''}" style="--tc:${j.created_by ? '#0F766E' : tc}">${byBar}
     <div class="t"><span style="font-variant-numeric:tabular-nums">${j.start_time?j.start_time.slice(0,5):'시간 무관'}</span>${j.series_id?'<span title="정기 반복">🔁 </span>':''}${esc(j.title)} ${(j.target_staff||[]).length ? `<span class="tag" style="background:#FEF3C7;color:#92400E">🔒 ${esc(j.target_staff.map(id => (H.P(id)||{}).name || '').filter(Boolean).join('·'))}에게만</span> ` : ''}${(j.teams||[]).map(c=>`<span class="tag" style="background:${H.T(c).color}" title="${c}">${esc(H.T(c).name)}</span>`).join('')}${j.contract_mode?`<span class="tag" style="background:var(--prt)">도급 ${j.contract_mode}</span>`:''}${pill}</div>
     ${spec?`<div class="m" style="color:var(--ink);font-weight:600">${esc(spec)}</div>`:''}<div class="m"><span>${j.headcount}명</span>${j.kind?`<span>${esc(j.kind)}</span>`:''}${j.order_channel?`<span>오더: ${esc(j.order_channel)}</span>`:''}${j.address?`<span>🔒 ${esc(j.address)}</span>`:''}${money}</div>
@@ -502,6 +503,7 @@ ${j.id ? repScopeHtml(j) : repHtml(j)}
     <div class="field"><label>고객 전화번호</label><input name="cust_phone" type="tel" inputmode="tel" value="${esc(j.cust_phone||'')}" placeholder="010-0000-0000"></div>
     <div class="sec">${lock} 관리 정보 (직원에게 안 보임)</div>
     <div class="field"><label>오더 채널</label><select name="order_channel"><option value="">-</option>${chans.map(c=>`<option ${(j.order_channel||(j.series_id?'정기':''))===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+    ${H.S.owner && !H.S.noJobBy ? `<div class="field full"><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" name="byhj" ${j.created_by ? 'checked' : ''}> 💼 하진이 받아온 일 <small class="note">(하진 레이블에서 세요)</small></label></div>` : ''}
     <div class="field"><label>상태</label><select name="status">${[['quote','견적 중 (오더 접수함)'],['open','모집 중'],['full','인원 완료'],['done','마감 완료'],['cancelled','취소']].map(([v,l])=>`<option value="${v}" ${j.status===v?'selected':''}>${l}</option>`).join('')}</select></div>
     <div class="field"><label>계약금액</label><input type="number" name="total_amount" step="1" value="${j.total_amount??''}"></div>
     <div class="field"><label>예약금</label><input type="number" name="deposit_amount" step="1" value="${j.deposit_amount??''}"></div>
@@ -562,6 +564,9 @@ H.FORM.job = async v => {
   if (!H.S.needV4) row.boss_on = v.get('boss_on') === 'on';
   const id = v.get('id'); const old = id ? J(id) : null;
   if (!id && !H.S.owner && H.S.name && !H.S.noJobBy) row.created_by = H.S.name;   // 1215 누가 올렸는지
+  if (H.S.owner && !H.S.noJobBy) { const on = v.get('byhj') === 'on';   // 1227 대표님이 대신 올린 하진 건도 세기
+    if (on && !(old && old.created_by)) { row.created_by = '김하진'; row.owner_ok_at = new Date().toISOString(); }
+    else if (!on && old && old.created_by) { row.created_by = null; row.owner_ok_at = null; } }
   if (['open','full'].includes(row.status) && H.autoLive() && !(old && old.live_code)) { row.live_code = H.rnd(8); row.live_close_days = +((H.setting('live')||{}).close_days) || 7; }
   const f = document.querySelector('#sheet form');
   const rx = !id && f ? repRead(f) : null;
@@ -649,6 +654,11 @@ H.ACT.helperDel = async el => { const j = J(el.dataset.j), x = H.helpers(j).find
   if (!confirm(`외부지원 ${x.name}님을 이 현장에서 뺄까요?`)) return;
   const up = {helpers: H.helpers(j).filter(y => y.id !== x.id)}; if (j.status === 'full' && H.crewN(j) - 1 < j.headcount) up.status = 'open';
   await H.q(sb.from('jobs').update(up).eq('id', j.id)); H.toast('외부지원을 뺐어요'); H.refresh(); };
+
+// 1227 💼 하진이 받아온 일 — 그 달 몇 번째
+H.byRank = j => { if (!j.created_by || j.status === 'cancelled') return ''; const m = String(j.job_date).slice(0, 7);
+  const L = (H.S.jobs || []).filter(x => x.created_by === j.created_by && x.status !== 'cancelled' && String(x.job_date).slice(0, 7) === m).sort((a, b) => a.job_date < b.job_date ? -1 : a.job_date > b.job_date ? 1 : a.id - b.id);
+  const i = L.findIndex(x => x.id === j.id); return i < 0 ? '' : ` <span class="bycnt">💼 ${+m.slice(5)}월 ${i + 1}번째</span>`; };
 
 /* 당일 마감 · 지급액 */
 H.ACT.payClose = el => { const j = J(el.dataset.j);

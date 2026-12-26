@@ -1307,3 +1307,12 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
 .phbox .pc.draft{background:#FEF9C3;border-color:#FDE047}.phbox .pc.done{background:#DCFCE7;border-color:#86EFAC}
 .phbox .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .phbox .phgo{background:#5B21B6;border-color:#5B21B6;color:#fff}
+
+/* 1227 💼 하진이 받아온 일 */
+.bycnt{display:inline-block;background:#0F766E;color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.lbk.by{border:2px solid #0F766E;background:#F0FDFA}.lbk.by em{color:#0F766E}
+.bybox{border:2px solid #0F766E}.bybox .bynav{display:flex;gap:6px;align-items:center}
+.bysum{display:flex;gap:18px;flex-wrap:wrap;background:#F0FDFA;border-radius:12px;padding:10px 12px;margin-bottom:6px}.bysum b{display:block;font-size:18px;color:#0F766E}.bysum small{font-size:11px;color:var(--mute)}
+.byr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-size:13px}
+.byr .d{color:var(--mute);font-size:12px}.byr .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.byr .rt{display:flex;gap:6px;align-items:center}
+.byst{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}.byst.ok{background:#DCFCE7;color:#166534}.byst.wait{background:#FEF9C3;color:#854D0E}.byst.done{background:#E0E7FF;color:#3730A3}

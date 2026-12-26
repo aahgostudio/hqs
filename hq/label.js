@@ -126,6 +126,25 @@ document.addEventListener('change', async e => { const i = e.target.closest && e
   const r = rq; const {error} = await sb.from('imjang').update(Object.assign({status:'done', photos:(r && r.photos || 0) + ok, done_at:new Date().toISOString()}, r && r._folder ? {folder: r._folder} : {})).eq('id', +id);
   if (error) return H.toast(needSql(error)); H.toast(`사진 ${ok}장 올렸어요 · 임장 완료`); await H.lbLoad(); H.render(); });
 
+/* 1227 💼 하진 실장이 받아온 일 (하진 계정으로 올렸거나, 대표님이 '하진이 받아온 일' 체크한 현장) */
+const BY = {m: null, rows: [], all: null, t: 0, key: '', err: null};
+const byMonth = () => BY.m || H.ymd(H.today()).slice(0, 7);
+H.lbByLoad = async () => { const m = byMonth(); if (BY.key === m && Date.now() - BY.t < 30e3) return;
+  const [y, mo] = m.split('-').map(Number), m1 = H.ymd(new Date(y, mo, 0));
+  const r = await sb.from('jobs').select('*').eq('created_by', LB.person).neq('status', 'cancelled').gte('job_date', m + '-01').lte('job_date', m1).order('job_date');
+  if (r.error) { BY.rows = []; BY.err = r.error.message; return; } BY.err = null; BY.rows = r.data || [];
+  const c = await sb.from('jobs').select('id', {count: 'exact', head: true}).eq('created_by', LB.person).neq('status', 'cancelled'); BY.all = c.error ? null : c.count;
+  BY.key = m; BY.t = Date.now(); };
+const byAmt = rows => rows.reduce((n, j) => n + (H.jobRevenue ? H.jobRevenue(j) : (+j.total_amount || 0)), 0);
+const man = n => n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString() + '만' : H.won(n);
+const byBox = () => { if (BY.err) return ''; const m = byMonth(), rows = BY.rows;
+  const st = j => j.status === 'done' || j.work_done_at ? '<span class="byst done">끝남</span>' : j.owner_ok_at ? '<span class="byst ok">✓ 대표님 확인</span>' : '<span class="byst wait">🟡 확인 전</span>';
+  return `<section class="box bybox" id="bybox"><div class="bh"><h3>💼 하진 실장이 받아온 일</h3><span class="bynav"><button class="btn sm ghost" data-a="byM" data-d="-1">‹</button><b>${+m.slice(5)}월</b><button class="btn sm ghost" data-a="byM" data-d="1">›</button></span></div>
+  <div class="bysum"><div><b>${rows.length}건</b><small>${+m.slice(5)}월</small></div><div><b>${man(byAmt(rows))}원</b><small>현장 금액 합계</small></div>${BY.all != null ? `<div><b>${BY.all}건</b><small>누적</small></div>` : ''}</div>
+  ${rows.map(j => `<a class="byr" role="button" style="cursor:pointer" data-a="schedGo" data-d="${j.job_date}" data-j="${j.id}"><span class="d">${md(j.job_date)}</span><span class="tt">${esc(j.title)}${j.headcount ? ' · ' + j.headcount + '명' : ''}</span><span class="rt">${H.jobRevenue && H.jobRevenue(j) ? `<b>${man(H.jobRevenue(j))}</b>` : ''}${st(j)}</span></a>`).join('') || '<p class="empty">이 달에 받아온 일이 아직 없어요</p>'}</section>`; };
+H.ACT.byGo = (el, e) => { if (e && e.preventDefault) e.preventDefault(); const b = document.getElementById('bybox'); if (b) b.scrollIntoView({behavior:'smooth', block:'start'}); };
+H.ACT.byM = async el => { const [y, mo] = byMonth().split('-').map(Number), d = new Date(y, mo - 1 + +el.dataset.d, 1); BY.m = H.ymd(d).slice(0, 7); await H.lbByLoad(); H.render(); };
+
 /* 1223 📷 사진 들어온 매물 → 홍보 채널 현황 (대표님 본사 홈 · 원경 HQS) */
 const PCH = [['dabang','다방'], ['blog','블로그'], ['insta','인스타'], ['daangn','당근'], ['home','홈페이지']], PST = {'':'❌', draft:'🟡', done:'✅'};
 H.phBox = () => { const T = Date.now() - 30 * 864e5;
@@ -319,7 +338,8 @@ const kpis = () => { const [w0, w1] = wk(), today = H.ymd(H.today()), W = L.week
   const v = LP(), dn = v.items.filter(i => i.done).length;
   const k = (n, l, h) => `<a class="lbk" href="#${h}"><b>${n}</b><small>${l}</small></a>`;
   const k1 = `<a class="lbk on" href="#lbdone"><b>${jd}/${jn}</b><small>🧹 현장 청소·교육</small><em>이번 달 ${L.monN || 0}곳 ›</em></a>`;   // 1205m 누르면 다녀온 현장
-  return `<div class="lbks">${k1}${k(`${sN}/${sg}`, '📞 영업 연락', 'salesdb')}${k(`${iD}/${imW.length}`, '🏠 임장', 'imjang')}${k(`${dn}/${v.items.length}`, '🎓 강의 준비', 'lecture')}${k(L.hq ? hqsN() + '건' : '…', '🧹 HQS 확인할 것', 'hqsm')}</div>`; };
+  const kBy = BY.err ? '' : `<a class="lbk by" role="button" style="cursor:pointer" data-a="byGo"><b>${BY.rows.length}건</b><small>💼 받아온 일</small><em>${+byMonth().slice(5)}월 · ${man(byAmt(BY.rows))}원 ›</em></a>`;
+  return `<div class="lbks">${k1}${k(`${sN}/${sg}`, '📞 영업 연락', 'salesdb')}${kBy}${k(`${iD}/${imW.length}`, '🏠 임장', 'imjang')}${k(`${dn}/${v.items.length}`, '🎓 강의 준비', 'lecture')}${k(L.hq ? hqsN() + '건' : '…', '🧹 HQS 확인할 것', 'hqsm')}</div>`; };
 
 /* ---------- 1205m 실장님 → 대표님 요청함 (label_req) ---------- */
 const RQK = [['db','📋','DB 다 했어요','새 업체 더 주세요'],['doc','📦','자료 주세요','소개서·견적틀·명함·전단'],['quote','💰','견적 봐주세요','견적 요청 온 업체 금액'],['site','🧹','현장 지원','인원·장비·자재'],
@@ -394,8 +414,8 @@ const phBox = () => { const rows = phRows(), t = new Date(H.ymd(H.today())); PH.
     <p class="note" style="margin-top:10px">• 요청하면 현장 책임자 1:1 대화로 안내가 가요 · 사진이 올라오면 자동으로 빠져요<br>• 3일 넘게 안 오면 빨간색이에요</p></section>`; };
 H.view('lbphoto', {label:'홍보 사진', async load(){ const T = H.today(); await H.loadRange(H.addDays(T, -14), H.addDays(T, 1)); H.S.promoJobs = H.S.jobs; }, render(){ return head() + `<div class="lbg2">${phBox()}</div>`; }});
 H.lbImBox = imBox; H.lbImOpen = () => (L.im || []).filter(r => r.status === 'open').length; H.lbImMm = () => new Set((L.im || []).filter(r => r.status === 'open' && r.mm_id).map(r => String(r.mm_id)));   // 1205u 부동산 탭에서 씀
-H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad('김하진') : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ const rq2 = `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>`;   // 1205zj 대표님: 협업 요청 바로 밑에 실장 요청 · 결재
-    return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + rq2 + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
+H.view('label', {label:'레이블', async load(){ MY.t = 0; await Promise.all([H.lbLoad(), H.lbRqLoad(), H.clLoad ? H.clLoad('김하진') : null, H.evEduLoad ? H.evEduLoad() : null, H.lbMyLoad(), H.evReqLoad ? (RQt0(), H.evReqLoad()) : null, H.lbByLoad().catch(() => {})]); H.lbHqs().then(() => H.cur() === 'label' && H.render()).catch(() => {}); }, render(){ const rq2 = `<div class="lbrq2">${rqBox()}${H.evReqBox ? H.evReqBox() : ''}</div>`;   // 1205zj 대표님: 협업 요청 바로 밑에 실장 요청 · 결재
+    return office() + head() + sqlNote() + (H.clBox ? H.clBox() : '') + rq2 + kpis() + (H.evEduBox ? H.evEduBox() : '') + myBox() + byBox() + `<div class="lbg">${weekBox()}${imBox(true)}${sdBox(6)}</div>`; }});   // 1205o 숫자 5칸 맨 위 · 내 현장 일정 박스
 H.view('imjang', {label:'임장', async load(){ await H.lbLoad(); if (H.leadLoad) await H.leadLoad().catch(() => {}); }, render(){ return head() + sqlNote() + (H.leadMine ? H.leadMine('하진') : '') + imBox(false); }});
 H.view('salesdb', {label:'영업', async load(){ await H.lbLoad(); if (H.loadPartners && !H.S.partners) await H.loadPartners().catch(() => {}); }, render(){ return head() + sqlNote() + `<div class="lbg2">${sdBox(0)}${ptBox()}</div>`; }});
 H.view('lecture', {label:'강의 준비', async load(){ await H.lbLoad(); }, render(){ return lecBox(0); }});
