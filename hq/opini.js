@@ -36,6 +36,27 @@ H.ownerBar = k => {
   const sub = cur.views.filter(x => H.views[x] && !(cur.hide||[]).includes(x)).map(x => `<a href="#${x}" ${x===k?'aria-current="page"':''}>${esc(H.noEmo(cur.lab[x] || H.views[x].label))}${x === 'evsign' && H.evSignN && H.evSignN() ? ` <b class="stbd">${H.evSignN()}</b>` : ''}${x === 'chat' && H.S.chatUnread ? ` <b class="stbd">${H.S.chatUnread}</b>` : ''}${cur.k === 'label' && H.lbBadge ? H.lbBadge(x) : ''}</a>`).join('');
   return {cur, html:`<div class="stores">${tabs}</div><nav class="snav" style="--k:${cur.color}" aria-label="매장 메뉴">${sub}</nav>`};
 };
+/* 1229 폰 = 앱처럼: 위 '사무실 바꾸기' 알약 + 아래 탭바 5개 (PC는 그대로) */
+const TABS = [['home','🏠','홈'], ['sched','📅','일정'], ['chat','💬','대화'], ['pay','💰','정산'], ['more','☰','더보기']];
+H.appTop = k => { const cur = H.storeOfView(k), lab = (cur.lab && cur.lab[k]) || (H.views[k] && H.views[k].label) || '';
+  return `<button class="apill" data-a="appStores" style="--k:${cur.color}">${cur.icon ? cur.icon : '<i></i>'}<b>${esc(cur.name)}</b><small>${esc(H.storeStage(cur))}</small><span>▾</span></button><div class="attl">${esc(H.noEmo(lab))}</div>`; };
+H.appNav = k => { const cur = H.storeOfView(k), home = cur.views[0];
+  const on = t => t === 'home' ? k === home : t === 'more' ? !['sched','chat','pay'].includes(k) && k !== home : k === t;
+  return TABS.map(([t, ic, l]) => `<button class="${on(t) ? 'on' : ''}" data-a="appTab" data-t="${t}"><span>${ic}</span>${l}${t === 'chat' && H.S.chatUnread ? `<i>${H.S.chatUnread}</i>` : ''}</button>`).join(''); };
+H.ACT.appTab = el => { const t = el.dataset.t, k = H.cur(), cur = H.storeOfView(k);
+  if (t === 'home') return H.go(cur.views[0]);
+  if (t === 'more') return H.ACT.appMore();
+  const st = H.STORES.find(s => s.views.includes(t)); if (st) { try { localStorage.setItem('hq_store', st.k); } catch(_){} }
+  H.go(t); };
+H.ACT.appStores = () => H.open(`<h3>사무실 바꾸기</h3><div class="ast">${H.STORES.map(st => `<button data-a="appStoreGo" data-k="${st.k}" style="--k:${st.color}">${st.icon ? `<span>${st.icon}</span>` : '<i></i>'}<b>${esc(st.name)}</b><small>${esc(H.storeStage(st))}</small></button>`).join('')}</div><div class="sacts"><button class="btn ghost" data-a="close">닫기</button></div>`);
+H.ACT.appStoreGo = el => { H.close(); H.ACT.storeGo(el); };
+H.ACT.appMore = () => { const k = H.cur(), cur = H.storeOfView(k);
+  const grp = st => { const vs = st.views.filter(x => H.views[x] && !(st.hide||[]).includes(x)); if (!vs.length) return '';
+    return `<div class="amg"><h4 style="--k:${st.color}">${esc(st.name)}</h4><div>${vs.map(x => `<a href="#${x}" data-a="appMoreGo" data-k="${st.k}" data-v="${x}" class="${x === k ? 'on' : ''}">${esc(H.noEmo((st.lab && st.lab[x]) || H.views[x].label))}</a>`).join('')}</div></div>`; };
+  H.open(`<h3>더보기</h3>${grp(cur)}${H.STORES.filter(s => s.k !== cur.k).map(grp).join('')}
+    <div class="amg"><h4>내 설정</h4><div>${H.S.isOwner ? `<a data-a="modeSwap">대표 ⇄ 관리자 화면</a>` : ''}<a data-a="logout">로그아웃</a></div></div><div class="sacts"><button class="btn ghost" data-a="close">닫기</button></div>`); };
+H.ACT.appMoreGo = (el, e) => { if (e && e.preventDefault) e.preventDefault(); try { localStorage.setItem('hq_store', el.dataset.k); } catch(_){} H.close(); H.go(el.dataset.v); };
+
 H.ACT.opiJoin = () => H.open(`<h3>협력사 입점</h3><p class="note" style="line-height:1.7">외부 사장님이 입점하면 여기에 탭이 하나 더 생겨요.<br>첫 협력사는 도급팀 4주 시범으로 시작할 예정이에요 (로드맵 4단계).</p><div class="sacts"><button class="btn" data-a="close">확인</button></div>`);
 
 /* ---------- 본사 홈 (어닝플레이스) ---------- */

@@ -255,10 +255,12 @@ H.render = async () => {
         : `<a class="brand" href="#home" title="본사 홈" style="text-decoration:none;color:inherit"><img class="logo" src="../logo.svg" alt=""><div><b>${!S.owner && H.isWK() ? '원경 레이블 HQS' : '어닝플레이스 ' + (S.owner ? 'HQ' : 'HQS')}</b><small>${S.owner ? '대표 · 본사 홈' : H.isWK() ? '리츠부동산 레이블 · 중개' : '본사일정관리팀'}</small></div></a>
       ${ob ? '' : `<nav class="tabs" aria-label="메뉴">${tabs}</nav>`}`}
       <div class="me">${S.isOwner ? `<button class="mode ${S.owner?'owner':'mgr'}" data-a="modeSwap" title="${S.owner?'눌러서 관리자(HQS) 화면 보기':'눌러서 대표 화면으로 돌아가기'}" style="border:0;cursor:pointer">${S.owner?'대표 모드 ⇄':'관리자 모드 · 미리보기 ⇄'}</button>${!S.owner && H.S.isOwner ? `<button class="mode mgr" data-a="whoSwap" style="border:0;cursor:pointer;background:${H.isWK() ? '#7E4BC4' : '#0F766E'};color:#fff">${H.isWK() ? '원경 HQS' : '하진 HQS'} ⇄</button>` : ''}` : `<span class="mode mgr">관리자 모드</span>`}${H.attChip ? H.attChip() : ''}${H.bossChip()}<span style="color:var(--sub)">${H.esc(S.name||'')}</span>${S.isOwner ? '' : '<button class="btn ghost sm" data-a="pwOpen" style="border-color:#0F766E;color:#0F766E">🔑 비밀번호</button>'}<button class="btn ghost sm" data-a="logout">로그아웃</button></div>
-    </div>${ob ? ob.html : ''}</header><main class="wrap" id="main"><div class="spin"></div></main><button class="fab" data-a="quickAdd" aria-label="올리기">＋</button>`;
+    </div>${ob ? ob.html : ''}${ob && S.owner && H.appTop ? '<div class="apptop" id="apptop"></div>' : ''}</header><main class="wrap" id="main"><div class="spin"></div></main><button class="fab" data-a="quickAdd" aria-label="올리기">＋</button>${ob && S.owner && H.appNav ? '<nav class="appnav" id="appnav" aria-label="앱 메뉴"></nav>' : ''}`;
   if (!document.querySelector('header.top') || H._lastShell !== tabs + S.owner) { $('#app').innerHTML = shell; H._lastShell = tabs + S.owner; }
   else { const bc = document.querySelector('header .bstat'); if (bc) bc.outerHTML = H.bossChip(); }
   { const ac = document.querySelector('header .attc'); if (ac && H.attChip) ac.outerHTML = H.attChip(); }
+  { const at = document.getElementById('apptop'), an = document.getElementById('appnav'); document.body.classList.toggle('appui', !!an);   // 1229 폰 앱 모양
+    if (at && H.appTop) at.innerHTML = H.appTop(k); if (an && H.appNav) an.innerHTML = H.appNav(k); }
   for (const sel of ['.stp.on', '.snav a[aria-current]']) { const on = document.querySelector(sel), w = on && on.parentNode; if (w) w.scrollLeft = on.offsetLeft - w.offsetLeft - (w.clientWidth - on.offsetWidth) / 2; }   // 폰: 고른 매장·메뉴가 보이게
   try {
     if (v.load && H._loaded !== k + (H._dirty||'')) { await v.load(); if (rt !== H._rt) return; H._loaded = k + (H._dirty||''); }
