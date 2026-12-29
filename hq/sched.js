@@ -716,7 +716,7 @@ function evSheet(e){
   </div>${H.sacts('저장', e.id?`<button type="button" class="btn danger" data-a="evDel" data-id="${e.id}" style="flex:0 0 auto">삭제</button>`:'')}<input type="hidden" name="id" value="${e.id||''}"></form>`);
 }
 // 1205zn 내 일정에 직원 초대 (회의·교육) — 사람마다 그 사람 일정에 복사본(grp로 묶음) + 1:1 알림
-function invitePick(sel){ const L = (H.S.staff || []).filter(s => s.active !== false && !s.left_at).slice().sort((a, b) => (H.RANK.indexOf(a.role) + 1 || 99) - (H.RANK.indexOf(b.role) + 1 || 99) || String(a.name).localeCompare(b.name));
+function invitePick(sel){ const L = (H.S.staff || []).filter(s => s.active !== false && !s.left_at && s.status !== 'left').slice().sort((a, b) => (H.RANK.indexOf(a.role) + 1 || 99) - (H.RANK.indexOf(b.role) + 1 || 99) || String(a.name).localeCompare(b.name));
   return `<div class="evinv">${L.map(s => `<label><input type="checkbox" name="inv" value="${s.id}" ${sel.includes(s.id) ? 'checked' : ''}><span>${esc(s.name)} <small>${esc(s.role || '')}</small></span></label>`).join('')}</div>`; }
 H.ACT.evNew = el => { H.close(); setTimeout(()=>evSheet({ev_date: el.dataset.d || st().sel, kind:'기타', biz:'common'}), 10); };
 H.ACT.evEdit = el => evSheet((H.S.events||[]).find(e=>e.id==el.dataset.id));
