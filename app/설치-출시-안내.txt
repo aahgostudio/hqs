@@ -1,0 +1,44 @@
+오피니 앱 — 집 PC에서 만들고 출시하기 (이내만이랑 같은 방식 · Expo/EAS)
+====================================================================
+이 폴더(app)는 "껍데기 앱"이에요. 화면은 전부 웹(team.earningplace.kr)에서 와요.
+→ 화면·기능을 고치면 앱에 바로 반영. 아래 작업은 처음 한 번만 (아이콘·알림 바꿀 때만 다시).
+
+■ 1. 코드 받기
+  GitHub Desktop → aahgostudio/hqs 를 C:\hqs 로 받기 (이미 있으면 Fetch → Pull)
+  → C:\hqs\app 폴더가 오피니 앱이에요.
+
+■ 2. 부품 설치 (명령 프롬프트 cmd, PowerShell 말고)
+     cd C:\hqs\app
+     npm install
+     npx expo install --fix
+  (노란 WARN 은 무시 · 빨간 ERR! 나오면 화면 캡처해서 클로에게)
+
+■ 3. Expo 연결 (이내만 때 쓰던 Expo 계정 그대로)
+     npx eas login
+     npx eas init          ← "오피니" 프로젝트가 새로 만들어져요 (Y 누르기)
+
+■ 4. 안드로이드 먼저 — 테스트용 APK (15~20분)
+     npx eas build -p android --profile preview
+  → 끝나면 나오는 링크/QR 을 갤럭시(백업폰 S26)로 열어서 설치 → 로그인해 보기
+
+■ 5. 아이폰 — TestFlight
+     npx eas build -p ios --profile production
+     npx eas submit -p ios
+  (애플 로그인 물으면 이내만 때 그 애플 개발자 계정 · 앱 이름 '오피니', 번들 com.aahgostudio.opini)
+  → App Store Connect → 오피니 → TestFlight 에서 대표님 아이폰에 설치
+
+■ 6. 정식 출시 (테스트 OK 후)
+  · 플레이: Play Console(어닝플레이스 조직 계정) → 앱 만들기 '오피니'
+       npx eas build -p android --profile production   → 나온 .aab 를 '내부 테스트' → '프로덕션'
+  · 애플: App Store Connect → 심사 제출
+       ※ 심사용 테스트 계정(아이디·비번)을 하나 만들어 심사 정보에 적어야 해요 — 클로가 만들어 드림
+
+■ 7. 서버 알림 함수 업데이트 (앱 알림 받으려면 1번)
+  Supabase 대시보드 → Edge Functions → push → 코드 전체를
+  GitHub hqs/supabase/functions/push/index.ts 내용으로 바꾸고 Deploy
+
+■ 8. 카톡 링크가 앱으로 바로 열리게 (빌드 후 클로가 마무리)
+  빌드 끝나면 아래 2가지를 클로에게 알려주세요:
+     npx eas credentials -p android  → "SHA256 Fingerprint" 한 줄
+     애플 개발자 Team ID (developer.apple.com → Membership, 10글자)
+  → 클로가 사이트에 연결 파일(.well-known)을 올려요

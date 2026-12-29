@@ -247,9 +247,14 @@
   // 📲 푸시 알림: 홈 화면 아이콘으로 연 사람만 (아니면 서버가 카톡 알림톡으로 보냄)
   const canPush = () => standalone() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   const pushed = () => { try { return localStorage.getItem('ep_push') === '1'; } catch(_) { return false; } };
-  const needPush = () => canPush() && Notification.permission !== 'denied' && !(Notification.permission === 'granted' && pushed());
+  const needPush = () => !window.OPINI_APP && canPush() && Notification.permission !== 'denied' && !(Notification.permission === 'granted' && pushed());
   const u8 = b => { const p = '='.repeat((4 - b.length % 4) % 4), s = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
+  // 1229 오피니 앱: 폰 알림 토큰을 앱이 넘겨줌 → 웹 푸시 대신 그 토큰으로 등록 (push_subs endpoint = 'expo:토큰')
+  const appTok = () => window.OPINI_PUSH || null; let appSave = null;
+  const appSub = t => ({endpoint: 'expo:' + t, expo: t, keys: {}});
+  window.addEventListener('opinipush', () => { if (appSave && appTok()) appSave(appSub(appTok()), 'OpiniApp ' + (window.OPINI_APP || '')).catch(() => {}); });
   async function pushOn(getKey, save, ask){
+    if (window.OPINI_APP) { appSave = save; if (!appTok()) return 'waiting'; await save(appSub(appTok()), 'OpiniApp ' + window.OPINI_APP); try { localStorage.setItem('ep_push', '1'); } catch(_){} return 'ok'; }
     if (!canPush()) return 'unsupported';
     const perm = ask ? await Notification.requestPermission() : Notification.permission; if (perm !== 'granted') return perm;
     const reg = await navigator.serviceWorker.register('/sw.js', {scope: '/'}); await navigator.serviceWorker.ready;
@@ -259,7 +264,7 @@
     return 'ok';
   }
   // 앱 열 때마다 조용히 다시 등록 (허용해 둔 사람만) — 구독이 바뀌어도 이어지게
-  function pushSync(getKey, save){ if (canPush() && Notification.permission === 'granted') pushOn(getKey, save, false).catch(() => {}); }
+  function pushSync(getKey, save){ if (window.OPINI_APP) return pushOn(getKey, save, false).catch(() => {}); if (canPush() && Notification.permission === 'granted') pushOn(getKey, save, false).catch(() => {}); }
   // 파일 종류: 사진·동영상 말고 문서도 대화로 (PDF·한글·엑셀·워드·PPT·ZIP·TXT)
   const DOC = /\.(pdf|hwp|hwpx|xlsx?|docx?|pptx?|zip|txt|csv)$/i, VID = /\.(mov|mp4|m4v|webm|3gp)$/i, IMG = /\.(jpe?g|png|webp|heic|heif|gif)$/i;
   const kind = f => { const n = f.name || '', t = f.type || ''; if (/^video\//.test(t) || VID.test(n)) return 'vid'; if (/^image\//.test(t) || IMG.test(n)) return 'img'; if (DOC.test(n)) return 'doc'; return null; };

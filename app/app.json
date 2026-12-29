@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "오피니",
+    "slug": "opini",
+    "scheme": "opini",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.aahgostudio.opini",
+      "supportsTablet": false,
+      "associatedDomains": ["applinks:team.earningplace.kr"],
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "현장 사진을 찍어 올리려면 카메라가 필요해요.",
+        "NSPhotoLibraryUsageDescription": "현장·매물 사진을 올리려면 사진 보관함이 필요해요."
+      }
+    },
+    "android": {
+      "package": "com.aahgostudio.opini",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#5B6CFF" },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/hq" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/clean" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/talk" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/go" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/live" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/maemul" },
+            { "scheme": "https", "host": "team.earningplace.kr", "pathPrefix": "/partner" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#F4F6FA", "imageWidth": 160 }],
+      ["expo-notifications", { "color": "#5B6CFF" }]
+    ]
+  }
+}
