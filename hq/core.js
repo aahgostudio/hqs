@@ -206,7 +206,7 @@ H.photosOf = jid => (H.S.photos||[]).filter(p => p.job_id === jid);
 
 /* ---------- 화면 틀 ---------- */
 H.view = (key, def) => { H.views[key] = def; };
-const ORDER = ['home','pay','team','bldmgr','chat','sched','ops','promo','ago','select','money','staff'];
+const ORDER = ['home','pay','team','bldmgr','chat','sched','ops','promo','ago','agosel','money','staff'];   // 1229: 셀렉트(생활용품 사입) 탭은 숨기고 아고셀렉트(타일)로 — select.js는 남겨둠
 // 1212 원경 레이블 HQS: 조원경 소장님 로그인 · 또는 대표님 미리보기에서 '원경'으로 볼 때
 H.isWK = () => { if (H.S.owner) return false; if (/원경/.test(H.S.name || '')) return true; try { return !!H.S.isOwner && localStorage.getItem('hq_preview_who') === 'wk'; } catch(_) { return false; } };
 const WKV = ['wlabel','wlsrc','bkreq'], HJV = ['label','imjang','salesdb','lbphoto','lbeval','lecture','hqsm','lbdone'];
@@ -282,7 +282,7 @@ H.ACT.quickAdd = () => { const S = H.S;
     <button class="qa" data-a="truckNew"><b>🚚 용달</b><small>문의글 붙여넣으면 출발지·도착지까지 자동</small></button>
     <button class="qa" data-a="evNew"><b>📅 내 일정</b><small>계약 · 잔금 · 안내 · 미팅 · 견적</small></button>
     ${S.owner && S.mcode ? `<a class="qa" href="../maemul/?k=${encodeURIComponent(S.mcode)}&new=1"><b>🏠 매물 등록</b><small>매물노트에서 캡처·글로 자동 채우기</small></a>` : ''}
-    ${S.owner ? `<button class="qa" data-a="selQuick"><b>🏷 셀렉트 사입</b><small>사진 한 번에 올리고 사입가·수량만 적기</small></button>` : ''}
+    ${S.owner ? `<button class="qa" data-a="agQuick"><b>🏷 아고셀렉트 주문</b><small>타일 납품·스토어 주문 적기</small></button>` : ''}
     <button class="qa" data-a="quoteNew"><b>📝 오더 접수 (견적 중)</b><small>아직 날짜 안 정해진 문의</small></button>
     <button class="qa" data-a="ntcGo"><b>📣 공지</b><small>직원 일정판에 공지 올리기</small></button>
   </div><div class="sacts"><button type="button" class="btn ghost" data-a="close">닫기</button></div>`); };
