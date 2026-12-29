@@ -38,14 +38,18 @@ H.view('staff', {label:'직원',
         <td style="white-space:nowrap">${s.status!=='left'?`<button class="btn sm ghost" data-a="stLink" data-s="${s.id}">링크 복사</button> `:''}<button class="btn sm ghost" data-a="stEdit" data-s="${s.id}">수정</button></td></tr>`; };
     const hidden = S.staff.filter(isOldLeft);
     const groups = H.GROUPS.filter(g => S.owner || g.key === 'CLEAN').map(g => {   // 1205w 실장님(HQS) 화면엔 리츠종합클린 직원만
-       const ms = S.staff.filter(s => g.teams.includes(s.team) && (S.showOldLeft || !isOldLeft(s))); if (!ms.length) return '';
+       const ms = S.staff.filter(s => g.teams.includes(s.team) && s.status !== 'left'); if (!ms.length) return '';   // 1229 퇴사자는 바로 아래 '퇴사' 칸으로
       const sub = {OPS:'직영', SPT:'지원', PRT:'도급'};
       return `<tr class="grp"><td colspan="7">${g.label} · ${ms.filter(s=>s.status!=='left').length}명</td></tr>` + g.teams.map(t => { const ts = ms.filter(s=>s.team===t).sort(byOrder); if (!ts.length) return '';
         return (g.teams.length > 1 ? `<tr><td colspan="7" class="note" style="padding:6px 8px 2px;font-weight:700">${sub[t]||t}</td></tr>` : '') + ts.map(row).join(''); }).join(''); }).join('');
+    const gTeams = H.GROUPS.filter(g => S.owner || g.key === 'CLEAN').flatMap(g => g.teams);
+    const lefts = S.staff.filter(s => s.status === 'left' && gTeams.includes(s.team) && (S.showOldLeft || !isOldLeft(s)))
+      .sort((a, b) => String(leftMap()[b.id] || '').localeCompare(String(leftMap()[a.id] || '')));
+    const leftRows = lefts.length ? `<tr class="grp"><td colspan="7" style="color:var(--mute)">퇴사 · ${lefts.length}명</td></tr>` + lefts.map(row).join('') : '';
     return `<section class="box"><div class="bh"><h3>직원 전체</h3><div class="acts" style="margin:0"><button class="btn sm" data-a="stNew">+ 직원 추가</button><button class="btn sm ghost" data-a="stCopyAll">전체 링크 목록 복사</button></div></div>
       <div class="tbl"><table><thead><tr><th>이름</th><th>팀</th><th>상태</th><th>지급 방식</th><th>연락처</th><th>마지막 접속</th><th></th></tr></thead><tbody>
       <tr class="boss"><td><b>권성환</b> <span class="note">대표</span></td><td><span class="tag" style="background:var(--navy)">HQ</span></td><td>${H.bossChip()}</td><td colspan="4" class="note">대표 상태는 직원 화면 맨 위에 보여요</td></tr>
-      ${groups}</tbody></table></div>
+      ${groups}${leftRows}</tbody></table></div>
       <p class="note">휴직(도급은 휴업)은 링크가 그대로 열려요. 퇴사(도급은 계약종료)로 바꾸면 일정판 링크가 바로 막혀요${S.owner?' · 부동산 직원은 매물노트 상태도 같이 바뀌어요':''}. 개인 링크는 카톡 1:1로만 보내 주세요. 퇴사자는 ${HIDE_DAYS}일 뒤 목록에서 숨겨져요.${hidden.length?` <button class="btn sm ghost" data-a="stOldLeft">${S.showOldLeft?'지난 퇴사자 숨기기':`지난 퇴사자 ${hidden.length}명 보기`}</button>`:''}</p></section>`;
   }
 });
