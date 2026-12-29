@@ -94,7 +94,8 @@ H.isPrt = sid => H.P(sid).team === 'PRT';
 // 도급 사장님이 확정되면 그 팀이 인원을 다 데려오니 자리 다 찬 걸로 (v30)
 H.prtOn = j => H.isPartner(j) && (j.assignments||[]).some(a => a.status === 'approved' && H.isPrt(a.staff_id));   // 도급 현장일 때만 — 우리 직영 현장에 도급 사장님이 '지원'으로 오면 일반 인원으로 셈
 H.crewN = j => H.prtOn(j) ? Math.max(j.headcount||0, 1) : (j.assignments||[]).filter(a => a.status === 'approved').length + (j.boss_on && !H.S.needV4 ? 1 : 0) + H.helpers(j).length;
-H.jobLabor = j => (j.assignments||[]).filter(a => a.status === 'approved' && !H.isFixed(a.staff_id)).reduce((n,a) => n + (+a.pay_amount||0) + (+a.extra_amount||0), 0)
+// 1229 금액을 아직 안 넣은 직원은 정산 탭처럼 직급 기본 일당으로 셈 (경영·정산 숫자 맞춤)
+H.jobLabor = j => (j.assignments||[]).filter(a => a.status === 'approved' && !H.isFixed(a.staff_id)).reduce((n,a) => n + (a.pay_amount != null ? +a.pay_amount : H.payBase ? H.payBase(H.P(a.staff_id), a) : 0) + (+a.extra_amount||0), 0)
   + H.helpers(j).reduce((n,x) => n + (+x.pay||0) + (+x.extra||0), 0);
 // 1107: 대표님이 직접 뛴 현장의 대표님 몫 = 잔금 − 그 현장 직원 지급액 (예약금은 회사 몫)
 H.bossShare = j => { if (!j || !j.boss_on || H.prtOnly(j) || ['cancelled','quote'].includes(j.status)) return 0;
