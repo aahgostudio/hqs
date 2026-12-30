@@ -53,12 +53,13 @@ H.two = n => { n = String(n||'?').trim(); return n.length >= 3 ? n.slice(1,3) : 
 H.av = (s, size, cls) => { size = size||34; s = s||{}; const st = `width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px`;
   return s.avatar_path ? `<span class="hav ${cls||''}" style="${st}"><img src="${C.SUPABASE_URL}/storage/v1/object/public/avatars/${H.esc(s.avatar_path)}" alt="" loading="lazy"></span>` : `<span class="hav ${cls||''}" style="${st}">${H.esc(H.two(s.name))}</span>`; };
 H.GROUPS = [
+  {key:'EP', label:'어닝플레이스', teams:['EP']},   // 1231 이사·고문 등 회사 전체 인원 — 맨 위
   {key:'RES', label:'리츠부동산', teams:['RES']},
   {key:'CLEAN', label:'리츠종합클린', teams:['OPS','SPT','PRT']},
   {key:'AGO', label:'아고스튜디오', teams:['AGO']}
 ];
 // 직급 순서 (모든 직원 목록 공통): 실장이 팀장보다 위
-H.RANK = ['대표','소장','실장','특수팀장','상가팀장','팀장','고정팀원','팀원','파트너','지원','사원','교육생'];
+H.RANK = ['대표','이사','고문','소장','실장','특수팀장','상가팀장','팀장','고정팀원','팀원','파트너','지원','사원','교육생'];
 H.rankOf = r => { r = r || ''; const i = H.RANK.findIndex(x => r.includes(x)); return i < 0 ? H.RANK.length : i; };
 H.rankSort = list => (list || []).slice().sort((a, b) => H.rankOf(a.role) - H.rankOf(b.role));
 H.ST = {active:'근무', leave:'휴직', left:'퇴사'};
