@@ -294,9 +294,9 @@
       } else out.push(m); });
     return out;
   }
-  function grid(ps, pub, o){ o = o || {}; const n = ps.length, show = ps.slice(0, 9);
+  function grid(ps, pub, o){ o = o || {}; const n = ps.length, show = ps.slice(0, 30);
     return `<div class="kit-grid${n >= 5 ? ' g3' : ''}">${show.map((m, i) => { const u = pub(m.photo);
-      return `<a href="${esc(u)}" target="_blank" rel="noopener" data-view="${esc(u)}" data-dl="${esc(u)}?download=" ${o.own ? `data-own="${m.id}"` : ''} class="${n === 1 ? 'one' : ''}">${timg(u)}${i === 8 && n > 9 ? `<span class="more">+${n - 9}</span>` : ''}${o.sec ? `<button type="button" class="sec" data-a="chSecure" data-id="${m.id}" title="인사카드로 옮기기">🔒</button>` : ''}</a>`; }).join('')}</div>`; }
+      return `<a href="${esc(u)}" target="_blank" rel="noopener" data-view="${esc(u)}" data-dl="${esc(u)}?download=" ${o.own ? `data-own="${m.id}"` : ''} class="${n === 1 ? 'one' : ''}">${timg(u)}${i === 29 && n > 30 ? `<span class="more">+${n - 30}</span>` : ''}${o.sec ? `<button type="button" class="sec" data-a="chSecure" data-id="${m.id}" title="인사카드로 옮기기">🔒</button>` : ''}</a>`; }).join('')}</div>`; }
   // 🖼 썸네일 (2026-11-07 대화 속도 개선): 사진을 올릴 때 작은 미리보기(긴 쪽 640px)를 '원본경로.t.jpg'로 같이 올리고,
   //    대화창 목록에선 미리보기를 먼저 보여줌. 누르면 원본. 예전 사진(미리보기 없음)은 자동으로 원본을 보여줌.
   async function thumb(f){
