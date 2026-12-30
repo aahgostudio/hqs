@@ -1334,6 +1334,8 @@ table.bmt{font-size:12.5px}table.bmt td,table.bmt th{white-space:nowrap}
   .appnav button span{font-size:21px;filter:grayscale(1);opacity:.55}.appnav button.on{color:var(--navy)}.appnav button.on span{filter:none;opacity:1}
   .appnav button i{position:absolute;top:-1px;left:calc(50% + 6px);background:#EF4444;color:#fff;font-style:normal;font-size:9.5px;border-radius:99px;padding:0 5px;line-height:15px}
   body.appui #main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.appui.chroom .appnav,body.appui.chroom .apptop,body.appui.chroom .fab{display:none}   /* 1230a 대화방 안에선 아래 탭 숨김 → 입력칸 가림 해결 */
+  body.appui.chroom #main{padding-bottom:0}
   body.appui .fab{bottom:calc(78px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:17px}
   .ast{display:grid;gap:8px}.ast button{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;font:inherit;font-size:15px;cursor:pointer;text-align:left}.ast button i{width:26px;height:26px;border-radius:8px;background:var(--k)}.ast button span{font-size:22px}.ast button small{margin-left:auto;color:var(--mute);font-size:12px}
   .amg{margin-bottom:12px}.amg h4{margin:0 0 6px;font-size:13px;color:var(--k,var(--ink2))}.amg div{display:flex;flex-wrap:wrap;gap:6px}.amg a{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;color:var(--ink);text-decoration:none;background:#fff;cursor:pointer}.amg a.on{background:var(--navy);color:#fff;border-color:var(--navy)}
