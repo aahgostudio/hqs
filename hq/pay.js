@@ -22,6 +22,8 @@ async function loadMonth(){
   P.mLabel = base.getMonth() + 1;
   P.mJobs = (await H.q(sb.from('jobs').select('id,job_date,title,kind,status,helpers,extras,refunds,boss_on,contract_mode,prt_hq_extra,total_amount,deposit_amount,balance_amount,work_done_at,collected_at,assignments(*)').gte('job_date', H.ymd(from)).lte('job_date', H.ymd(to)).order('job_date')).then(H.payMerge))
     .filter(j => j.status !== 'cancelled' && j.status !== 'quote');
+  // 0101: 입금 기록(payouts)도 같이 — 날짜별 정산에서 '입금 완료'인데 월별에서 '남은 돈'으로 뜨던 것 맞춤
+  P.mPays = H.S.needV9 ? [] : await H.q(sb.from('payouts').select('staff_id,amount,paid_on').eq('void', false).gte('paid_on', H.ymd(from)).lte('paid_on', H.ymd(to === T ? T : m1))).catch(() => []);
   // 1109: 이 달에 받은 예약금 (받은 날 기준 — 대표님 공식: 예약금 + 잔금 − 인건비)
   P.mDeps = H.S.owner ? await H.q(sb.from('jobs').select('id,deposit_amount,kind,title,deposit_paid_at').eq('deposit_paid', true).neq('status', 'cancelled')
     .gte('deposit_paid_at', H.ymd(base) + 'T00:00:00+09:00').lte('deposit_paid_at', H.ymd(to === T ? T : m1) + 'T23:59:59+09:00')).catch(() => null) : null;
@@ -36,6 +38,11 @@ function monthRows(){
       p.items.push({j, ym, g: (+x.pay||0) + (+x.extra||0), paid: !!x.paid, set: x.pay != null}); }); });
   return Object.values(by).map(p => { const pt = p.s.ext ? 'none' : p.s.pay_type, D = (g, n) => pt === 'salary' ? 0 : H.deduct(pt, g, n);
     const netOf = arr => { const g = arr.reduce((a,i) => a + i.g, 0); return g - D(g, arr.length); }, grossOf = arr => arr.reduce((a,i) => a + i.g, 0);
+    if (!p.s.ext && p.s.id && (P.mPays||[]).length) {   // 0101: 그날 입금 기록 합계 ≥ 그날 받을 돈이면 그날 현장은 '보냄'
+      const days = {}; p.items.forEach(i => (days[i.j.job_date] = days[i.j.job_date] || []).push(i));
+      Object.entries(days).forEach(([d, arr]) => { if (arr.every(i => i.paid)) return;
+        const sent = P.mPays.filter(x => x.staff_id === p.s.id && x.paid_on === d).reduce((a,x) => a + (+x.amount||0), 0);
+        if (sent && sent >= netOf(arr)) arr.forEach(i => i.paid = true); }); }
     const mon = P.mKeys.map(k => { const it = p.items.filter(i => i.ym === k); return {k, n: it.length, net: netOf(it), gross: grossOf(it)}; });
     const ci = p.items.filter(i => i.ym === cur);
     // 이번 달(진행 중)은 전월 '같은 날짜까지'와 비교 — 월초에 무조건 ▼로 나오지 않게
