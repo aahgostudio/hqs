@@ -370,11 +370,13 @@ function toBottom(){ const go = () => { const b = document.getElementById('chMsg
   const vv = window.visualViewport; if (!vv) return;
   // 1108: 화면을 끌어올리지 않고(scrollTo 없음) 방을 보이는 화면에 고정 → 키보드 올라올 때 잔상·출렁임 없앰
   const R = document.documentElement.style;
-  const fit = () => { if (!document.body.classList.contains('chroom')) { R.removeProperty('--vvh'); R.removeProperty('--vvt'); return; }
+  const typing = () => { const a = document.activeElement; return !!(a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')); };
+  const fit = () => { if (!document.body.classList.contains('chroom') || !typing()) { R.removeProperty('--vvh'); R.removeProperty('--vvt'); return; }
     const b = document.getElementById('chMsgs'), atB = !b || b.scrollHeight - b.scrollTop - b.clientHeight < 80, h0 = R.getPropertyValue('--vvh');
     R.setProperty('--vvh', vv.height + 'px'); R.setProperty('--vvt', vv.offsetTop + 'px');
     if (atB && h0 !== vv.height + 'px') toBottom(); };
   vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+  document.addEventListener('focusout', () => { setTimeout(fit, 200); setTimeout(fit, 700); });   // 0102 키보드 내린 뒤 높이 원래대로
 })();
 // 🔒 계좌·통장 → 인사카드 대표 전용 칸 (암호화) + 대화에서 완전히 지우기
 H.ACT.chSecure = async el => {

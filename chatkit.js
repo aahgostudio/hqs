@@ -173,8 +173,14 @@
 
   // 아이폰 키보드: 보이는 화면 높이·위치를 CSS 변수로 (--kit-vvh, --kit-vvt)
   (function(){ const vv = window.visualViewport; if (!vv) return; const R = document.documentElement.style;
-    const f = () => { R.setProperty('--kit-vvh', vv.height + 'px'); R.setProperty('--kit-vvt', vv.offsetTop + 'px'); };
-    vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
+    // 0102: 키보드가 내려갔는데 줄어든 높이가 남아 입력칸이 화면 중간에 떠 있던 것 → 입력 중일 때만 줄이고, 아니면 원래 높이(100%)
+    const typing = () => { const a = document.activeElement; return !!(a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')); };
+    const f = () => { if (!typing()) { R.removeProperty('--kit-vvh'); R.removeProperty('--kit-vvt'); return; }
+      R.setProperty('--kit-vvh', vv.height + 'px'); R.setProperty('--kit-vvt', vv.offsetTop + 'px'); };
+    vv.addEventListener('resize', f); vv.addEventListener('scroll', f);
+    document.addEventListener('focusin', () => setTimeout(f, 50));
+    document.addEventListener('focusout', () => { setTimeout(f, 200); setTimeout(f, 700); });
+    window.addEventListener('orientationchange', () => setTimeout(f, 300)); f(); })();
 
   // 1130 폰 키보드가 올라오면(갤럭시·카톡 안 브라우저는 화면이 확 줄어듦) 안내 띠·작업 끝 버튼·도구줄을 잠깐 숨겨 대화가 보이게
   (function(){ const H = document.documentElement, on = e => e && e.target && e.target.tagName === 'TEXTAREA' && e.target.closest('.epc,.kit-bar') && matchMedia('(pointer:coarse)').matches;
